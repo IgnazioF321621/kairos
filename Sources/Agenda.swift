@@ -41,7 +41,7 @@ final class AgendaReader {
         if calOK {
             for c in store.calendars(for: .event) {
                 // Compleanni e calendari in abbonamento (es. festività) partono spenti.
-                sources.append(["id": c.calendarIdentifier, "title": (c.title ?? "") as String, "kind": "cal",
+                sources.append(["id": c.calendarIdentifier, "title": c.title, "kind": "cal",
                                 "on": c.type != .birthday && c.type != .subscription])
             }
             let found = store.events(matching: store.predicateForEvents(withStart: dayStart, end: dayEnd, calendars: nil))
@@ -68,7 +68,7 @@ final class AgendaReader {
             finish(out, done); return
         }
         for c in store.calendars(for: .reminder) {
-            sources.append(["id": c.calendarIdentifier, "title": (c.title ?? "") as String, "kind": "rem", "on": true])
+            sources.append(["id": c.calendarIdentifier, "title": c.title, "kind": "rem", "on": true])
         }
         out["sources"] = sources
         let partial = out

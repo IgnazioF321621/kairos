@@ -32,7 +32,7 @@ jobs:
           cp Support/Info.plist /Applications/Focus.app/Contents/
           bash installa.sh build/Kairos.zip
           sleep 15
-          pgrep -x Kairos
+          pgrep -x Kairos || { echo 'Kairos non è in esecuzione'; exit 1; }
           grep -q "Prova migrazione" "$S/Kairos/data.json"
           grep -q '"plan"' "$S/Kairos/data.json"
           test ! -e /Applications/Focus.app
@@ -53,3 +53,23 @@ jobs:
           V=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Support/Info.plist)
           if gh release view "v$V" >/dev/null 2>&1; then echo "La $V è già pubblicata"; exit 0; fi
           gh release create "v$V" build/Kairos.zip --target "$GITHUB_SHA" --title "Kairos $V" --notes "Compilata automaticamente." || gh release view "v$V"
+
+      - name: Prova il pulsante Aggiorna
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          V=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Support/Info.plist)
+          A=/Applications/Kairos.app
+          pkill -x Kairos; sleep 2
+          # Finge che sia installata una versione vecchia: deve scaricare, sostituire e riaprire quella nuova.
+          /usr/libexec/PlistBuddy -c "Set CFBundleShortVersionString 0.0.1" $A/Contents/Info.plist
+          codesign --force -s - --identifier local.ignazio.focus $A
+          $A/Contents/MacOS/Kairos --prova-aggiornamento > aggiorna.log 2>&1 &
+          for i in $(seq 30); do
+            sleep 2
+            [ "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' $A/Contents/Info.plist)" = "$V" ] && break
+          done
+          sleep 8; cat aggiorna.log
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' $A/Contents/Info.plist)" = "$V"
+          codesign --verify --deep --strict $A
+          pgrep -x Kairos
+          grep -q "Prova migrazione" "$HOME/Library/Application Support/Kairos/data.json"

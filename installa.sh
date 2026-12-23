@@ -4,7 +4,7 @@
 # Uso: installa.sh [Kairos.zip già scaricato]
 set -euo pipefail
 main() {
-  local T DEST SAVE
+  local DEST SAVE
   T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
   if [ -n "${1:-}" ]; then cp "$1" "$T/Kairos.zip"
   else echo "Scarico Kairos…"; curl -fsSL -o "$T/Kairos.zip" https://github.com/IgnazioF321621/kairos/releases/latest/download/Kairos.zip; fi

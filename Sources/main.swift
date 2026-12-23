@@ -81,6 +81,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         // Se cambi qualcosa in Calendario o Promemoria, Kairos si aggiorna dopo pochi secondi.
         NotificationCenter.default.addObserver(self, selector: #selector(agendaChanged), name: .EKEventStoreChanged, object: agenda.store)
         NSApp.activate(ignoringOtherApps: true)
+        // Usato solo dalla prova automatica su GitHub: aggiorna subito, senza chiedere.
+        if CommandLine.arguments.contains("--prova-aggiornamento") { updater.install { print("aggiornamento:", $0, $1); fflush(stdout) } }
     }
 
     @objc func agendaChanged() {
