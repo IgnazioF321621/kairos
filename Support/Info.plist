@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleName</key><string>Kairos</string>
+  <key>CFBundleDisplayName</key><string>Kairos</string>
+  <key>CFBundleIdentifier</key><string>local.ignazio.focus</string>
+  <key>CFBundleExecutable</key><string>Kairos</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>2.1.0</string>
+  <key>CFBundleVersion</key><string>7</string>
+  <key>CFBundleDevelopmentRegion</key><string>it</string>
+  <key>LSMinimumSystemVersion</key><string>13.0</string>
+  <key>NSCalendarsFullAccessUsageDescription</key><string>Kairos legge gli impegni di oggi per proporti le attività. Non modifica nulla.</string>
+  <key>NSCalendarsUsageDescription</key><string>Kairos legge gli impegni di oggi per proporti le attività. Non modifica nulla.</string>
+  <key>NSRemindersFullAccessUsageDescription</key><string>Kairos legge i promemoria da fare per proporti le attività. Non modifica nulla.</string>
+  <key>NSRemindersUsageDescription</key><string>Kairos legge i promemoria da fare per proporti le attività. Non modifica nulla.</string>
+  <key>NSHighResolutionCapable</key><true/>
+  <key>NSPrincipalClass</key><string>NSApplication</string>
+</dict></plist>

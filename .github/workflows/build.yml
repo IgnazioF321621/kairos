@@ -1,0 +1,50 @@
+name: Compila Kairos
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compila e crea l'app
+        run: bash scripts/make-app.sh
+
+      - name: Prova l'installazione al posto di Focus
+        run: |
+          S="$HOME/Library/Application Support"
+          mkdir -p "$S/Focus" /Applications/Focus.app/Contents
+          echo '{"tasks":[{"id":"a","name":"Prova migrazione","est":2,"done":1,"completed":false}],"log":[{"t":1,"min":25}]}' > "$S/Focus/data.json"
+          cp Support/Info.plist /Applications/Focus.app/Contents/
+          bash installa.sh build/Kairos.zip
+          sleep 15
+          pgrep -x Kairos
+          grep -q "Prova migrazione" "$S/Kairos/data.json"
+          grep -q '"plan"' "$S/Kairos/data.json"
+          test ! -e /Applications/Focus.app
+          test -f "$S/Kairos/prima-di-kairos/Focus.app.zip"
+          codesign -d -r- /Applications/Kairos.app
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Kairos
+          path: build/Kairos.zip
+          retention-days: 30
+
+      - name: Pubblica la versione
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Support/Info.plist)
+          if gh release view "v$V" >/dev/null 2>&1; then echo "La $V è già pubblicata"; exit 0; fi
+          gh release create "v$V" build/Kairos.zip --target "$GITHUB_SHA" --title "Kairos $V" --notes "Compilata automaticamente."

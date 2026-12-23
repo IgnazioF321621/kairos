@@ -1,0 +1,13 @@
+# Kairos
+
+App personale per Mac di Ignazio: timer del pomodoro e piano della giornata da Calendario e Promemoria. Prima si chiamava Focus.
+
+- `Sources/Kairos.html`: interfaccia, timer e pianificazione. `VERSIONS` contiene lo storico delle novità.
+- `Sources/*.swift`: finestra, barra dei menu, lettura di Calendario e Promemoria, aggiornamenti.
+- `scripts/make-app.sh`: compila l'app. Lo esegue GitHub a ogni modifica su `main`.
+- `installa.sh`: prima installazione.
+- `tests/piano.test.js`: prova dell'interfaccia (`node tests/piano.test.js`, serve Playwright).
+
+**Nuova versione:** aumenta il numero in `Support/Info.plist` (anche `CFBundleVersion`) e aggiungi una riga in `VERSIONS`. GitHub la pubblica e in Kairos compare il pulsante **Aggiorna**.
+
+Il codice dell'app resta `local.ignazio.focus`, così macOS la riconosce come la stessa app di prima.
