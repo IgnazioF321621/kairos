@@ -26,6 +26,10 @@ assert(await pg.evaluate(()=>sent.filter(m=>m.type=='sync').length)==2);
 await sync(mk(23,E,R));console.log(await pg.evaluate(()=>sent.filter(m=>m.type=='notify')));
 await pg.screenshot({path:OUT+'/a.png'});
 const act=(name,btn)=>pg.locator('.prop',{hasText:name}).getByRole('button',{name:btn,exact:true}).click();
+const box=async s=>(await pg.locator(s).boundingBox()).y;
+assert(await box('#tasks')<await box('#planCard')); // attività sopra, proposte sotto
+await act('Riunione team','Conferma');s=await st();assert(s.t.some(t=>t.n=='Riunione team')&&!s.p.some(p=>p.n=='Riunione team'));
+assert(await box('li.task:has-text("Riunione team")')<await box('#planCard'));await pg.screenshot({path:OUT+'/f.png'});
 await act('Bollette','Elimina');await act('Cliente Rossi','Domani');
 await pg.click('#okAll');
 await sync(mk(23,E,R));s=await st();assert.equal(s.p.length,0);assert.equal(s.t.length,4);

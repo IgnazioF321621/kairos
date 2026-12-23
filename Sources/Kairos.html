@@ -207,12 +207,6 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
   </div>
 
   <div class="col">
-    <section class="card" id="planCard" style="display:none">
-      <div class="cardhead"><h2>Proposte per oggi</h2><button class="link" id="okAll">Conferma tutte</button></div>
-      <div id="syncWarn"></div>
-      <div id="props"></div>
-      <div class="foot"><span id="syncInfo"></span><button class="link" id="syncNow">Sincronizza ora</button></div>
-    </section>
     <section class="card">
       <h2>Attività</h2>
       <form class="addtask" id="addForm">
@@ -223,6 +217,12 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
       <ul id="tasks"></ul>
       <div class="note" id="clearDoneWrap" style="display:none"><button class="link" id="clearDone">Rimuovi le attività completate</button></div>
       <div class="note" id="sortWrap" style="display:none"><button class="link" id="sortTime">Ordina per orario</button> · <button class="link" id="sortPrio">Ordina per priorità</button></div>
+    </section>
+    <section class="card" id="planCard" style="display:none">
+      <div class="cardhead"><h2>Proposte per oggi</h2><button class="link" id="okAll">Conferma tutte</button></div>
+      <div id="syncWarn"></div>
+      <div id="props"></div>
+      <div class="foot"><span id="syncInfo"></span><button class="link" id="syncNow">Sincronizza ora</button></div>
     </section>
   
   <details class="card">
@@ -266,6 +266,7 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
 <script>
 // Versione standard: grande cambiamento . novità . correzione. Aggiornare anche Info.plist
 const VERSIONS = [
+  ['2.1.1','23 dicembre 2026','Le attività programmate stanno sopra, le proposte sotto. Quando confermi una proposta, sale tra le attività.'],
   ['2.1.0','23 dicembre 2026','L’app ora si chiama Kairos, il momento giusto. Si aggiorna da sola con il pulsante Aggiorna.'],
   ['2.0.0','23 dicembre 2026','Attività proposte da Calendario e Promemoria con orari automatici, priorità e importanza, nuova dashboard con la linea della giornata, obiettivo e progressi.'],
   ['1.4.0','2 dicembre 2026','Attività da riordinare e rinominare.'],
