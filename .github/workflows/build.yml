@@ -11,12 +11,8 @@ permissions:
 
 jobs:
   build:
-    # Due tipi di Mac in parallelo: a volte uno dei due resta in coda a lungo. Pubblica il primo che finisce.
-    strategy:
-      fail-fast: false
-      matrix:
-        mac: [macos-15, macos-15-intel]
-    runs-on: ${{ matrix.mac }}
+    # Mac Intel di GitHub: partono subito, gli altri restano spesso in coda. L'app è comunque per Apple Silicon e Intel.
+    runs-on: macos-15-intel
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -41,7 +37,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Kairos-${{ matrix.mac }}
+          name: Kairos
           path: build/Kairos.zip
           retention-days: 30
 
@@ -52,7 +48,7 @@ jobs:
         run: |
           V=$(/usr/libexec/PlistBuddy -c "Print CFBundleShortVersionString" Support/Info.plist)
           if gh release view "v$V" >/dev/null 2>&1; then echo "La $V è già pubblicata"; exit 0; fi
-          gh release create "v$V" build/Kairos.zip --target "$GITHUB_SHA" --title "Kairos $V" --notes "Compilata automaticamente." || gh release view "v$V"
+          gh release create "v$V" build/Kairos.zip --target "$GITHUB_SHA" --title "Kairos $V" --notes "Compilata automaticamente."
 
       - name: Prova il pulsante Aggiorna
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
