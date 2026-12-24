@@ -107,6 +107,11 @@ details.card summary{cursor:pointer;font-weight:600;list-style:none} details.car
 .star{border:0;background:none;color:var(--muted);cursor:pointer;font-size:15px;line-height:1;padding:0 2px} .star.on{color:#e0a100}
 .ask{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:13px} .ask b{font-weight:600;width:100%}
 li.task.wait .nm{color:var(--muted)} .spent{color:var(--muted);font-size:12px}
+.lrow{padding:10px 0;border-top:1px solid var(--line)} .lrow:first-child{border-top:0}
+.lrow .l1{display:flex;gap:8px;align-items:center;flex-wrap:wrap} .lrow input[type=text]{flex:1 1 120px;min-width:0} .lrow input[type=time]{padding:7px 8px}
+.lrow .l2{display:flex;gap:4px;align-items:center;margin-top:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)} .lrow .l2 .link{margin-left:auto;font-size:13px}
+.dbtn{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:0} .dbtn.on{background:var(--short);border-color:var(--short);color:#fff}
+.lrow.off .l1{opacity:.5}
 .sm.ok{background:var(--short);border-color:var(--short);color:#fff}
 .cardhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .warn{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px}
@@ -216,6 +221,13 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
     <div class="dots" id="dots"></div>
   </section>
 
+  <section class="card" id="lifeCard" style="display:none">
+    <div class="cardhead"><h2><button class="fold" data-fold="life">Tempo per me <span id="nLife"></span></button></h2></div>
+    <p class="p12">Kairos tiene liberi questi momenti e mette il lavoro attorno.</p>
+    <div id="life"></div>
+    <button class="sm" id="lifeAdd">Aggiungi un momento</button>
+  </section>
+
   <section class="card">
     <h2>I tuoi progressi</h2>
     <div class="stats">
@@ -296,6 +308,7 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
 <script>
 // Versione standard: grande cambiamento . novità . correzione. Aggiornare anche Info.plist
 const VERSIONS = [
+  ['2.5.0','24 dicembre 2026','Gli orari contano pause brevi e lunghe. Con Tempo per me, pranzo e altri momenti restano liberi e il lavoro si organizza attorno.'],
   ['2.4.0','24 dicembre 2026','Se spunti un’attività nata da un promemoria, si completa anche in Promemoria. Quelle non finite si riprendono il giorno dopo con i pomodori rimasti. Kairos si apre da sola quando accendi il Mac.'],
   ['2.3.0','24 dicembre 2026','Pannello di controllo in alto: quadrante della giornata, indicatori di attività e pomodori, conto alla rovescia e pulsante di avvio.'],
   ['2.2.0','24 dicembre 2026','Parte alta più chiara: cosa fai adesso, cosa viene dopo e a che punto è la giornata. Attività e Proposte si aprono e si chiudono con un clic. Le ultime 12 settimane ora hanno giorni, mesi e legenda.'],
@@ -314,7 +327,10 @@ const defaults = {
   tasks:[], currentTask:null, log:[], // log: [{t:timestamp, min:number, task:id}]
   timer:{mode:'focus', endAt:null, remaining:null, count:0},
   // Pianificazione: proposte da confermare, rimandate, eliminate, nascoste per oggi, stime imparate, impegni di oggi
-  ui:{tasks:true, props:true, day:false}, // sezioni aperte o chiuse
+  // Tempo per me: momenti protetti, il lavoro si organizza attorno (days: 0 = domenica)
+  life:[{id:'pranzo', name:'Pranzo', from:'13:00', to:'14:00', days:[0,1,2,3,4,5,6]}, {id:'passeggiata', name:'Passeggiata', from:'16:30', to:'17:00', days:[0,1,2,3,4,5,6]}],
+  lifeSkip:{}, lifeTold:{},
+  ui:{tasks:true, props:true, day:false, life:true}, // sezioni aperte o chiuse
   props:[], later:[], dismissed:{}, hidden:{}, learn:{}, auto:{}, carry:{}, // carry: pomodori già fatti e rimasti dei promemoria spostati a un'altra data
   busy:[],
   plan:{last:0, brief:null, every:60, start:'09:00', end:'18:00', def:2, undated:false, on:{}, sources:[], err:null}
@@ -544,7 +560,7 @@ const toMin = s => { const [h,m] = String(s).split(':').map(Number); return h*60
 const minOf = ms => { const d = new Date(ms); return d.getHours()*60+d.getMinutes(); };
 const nowMin = () => minOf(Date.now());
 const slot = () => S.settings.focus + S.settings.short; // un pomodoro con la sua pausa
-let slots = new Map(); // attività -> {from,to,parts} oppure null se oggi non c'è posto
+let slots = new Map(); // attività -> {from,to,segs,breaks} oppure null se oggi non c'è posto
 
 function setEst(t, d){
   t.est = Math.max(1, Math.min(20, t.est + d));
@@ -581,32 +597,69 @@ const series = key => key.split('@')[0];
 function remember(t){ if(t.src?.kind==='cal' && /@\d+$/.test(t.src.key) && S.tasks.includes(t)) S.auto[series(t.src.key)] = {prio:t.prio||0, prioSet:!!t.prioSet, star:!!t.star}; }
 const estFrom = min => Math.max(1, Math.min(20, Math.round(min/slot())));
 
-// Mette in fila le attività negli spazi liberi della giornata, attorno agli impegni.
+// Durata di n pomodori di fila, con le pause in mezzo
+const isLong = k => k % S.settings.every === 0;
+function spanOf(n){ let m = n*S.settings.focus; for(let k=1;k<n;k++) m += isLong(k) ? S.settings.long : S.settings.short; return m; }
+
+// Momenti di oggi per sé. Se ci cade sopra una riunione, il momento si sposta nello spazio libero più vicino (entro 2 ore).
+let lifeToday = [];
+function placeLife(fixed){
+  const wd = new Date().getDay(), taken = [...fixed];
+  lifeToday = [];
+  const list = S.life.filter(l=>l.days.includes(wd) && S.lifeSkip[l.id]!==S.day && toMin(l.to)>toMin(l.from)).sort((a,b)=>toMin(a.from)-toMin(b.from));
+  // gli altri momenti restano al loro posto: chi si sposta non deve coprirli
+  for(const l of list){
+    const a = toMin(l.from), len = toMin(l.to)-a, others = list.filter(o=>o!==l && !lifeToday.some(x=>x.id===o.id)).map(o=>[toMin(o.from),toMin(o.to)]);
+    const free = (x,busy) => x>=0 && x+len<=1440 && !busy.some(([p,q])=>p<x+len && q>x);
+    let at = a;
+    if(!free(a,taken)) for(let d=5; d<=120; d+=5){ const hit = [a+d,a-d].find(x=>free(x,[...taken,...others])); if(hit!=null){ at = hit; break; } }
+    lifeToday.push({id:l.id, name:l.name, a:at, b:at+len, moved:at!==a}); taken.push([at,at+len]);
+  }
+}
+
+// Mette in fila i pomodori negli spazi liberi della giornata, con le pause, attorno a impegni e tempo per sé.
 function computePlan(){
-  slots = new Map();
+  slots = new Map(); longBreaks = [];
   const open = S.tasks.filter(todo), all = [...open, ...S.props];
   const moved = new Set([...all.filter(t=>t.src && t.moved).map(t=>t.src.key), ...S.later.map(l=>l.src.key)]);
-  const busy = S.busy.filter(b=>!moved.has(b.key)).map(b=>[b.from,b.to]);
-  const length = t => t.dur || Math.max(1, t.est-(t.done||0))*slot();
+  const F = S.settings.focus, short = S.settings.short, long = S.settings.long, left = t => Math.max(1, t.est-(t.done||0));
+  const fixed = S.busy.filter(b=>!moved.has(b.key)).map(b=>[b.from,b.to]);
   for(const t of all) if(t.at!=null){
-    const to = Math.min(1440, t.at + length(t));
-    slots.set(t, {from:t.at, to, parts:1, segs:[[t.at,to]]}); busy.push([t.at,to]);
+    const to = Math.min(1440, t.at + (t.dur || spanOf(left(t))));
+    slots.set(t, {from:t.at, to, segs:[[t.at,to]], breaks:t.dur ? 0 : left(t)-1}); fixed.push([t.at,to]);
   }
-  const first = Math.max(toMin(S.plan.start), Math.ceil(nowMin()/5)*5), end = toMin(S.plan.end), u = slot();
-  const free = (from) => { // primo spazio libero per un pomodoro
-    let at = from;
-    for(;;){ const hit = busy.find(([a,b]) => a < at+u && b > at); if(!hit) return at+u <= end ? at : null; at = hit[1]; }
-  };
+  placeLife(fixed);
+  // dopo un impegno si riprende fiato per una pausa breve
+  const busy = [...fixed.map(([a,b])=>[a,b+short]), ...lifeToday.map(l=>[l.a,l.b])];
+  const end = toMin(S.plan.end), free = at => { for(;;){ const hit = busy.find(([a,b]) => a < at+F && b > at); if(!hit) return at+F <= end ? at : null; at = hit[1]; } };
+  let at = Math.max(toMin(S.plan.start), Math.ceil(nowMin()/5)*5), row = T.count % S.settings.every, last = null;
+  if(T.endAt && T.mode!=='focus') at = Math.max(at, minOf(T.endAt)); // pausa in corso
   const floating = all.filter(t=>t.at==null).sort((a,b)=>rankOf(b)-rankOf(a));
   if(T.endAt && T.mode==='focus') floating.sort((a,b)=>(b.id===S.currentTask)-(a.id===S.currentTask));
   for(const t of floating){
-    const n = Math.max(1, t.est-(t.done||0)), got = []; let at = first;
-    for(let i=0;i<n;i++){ const f = free(at); if(f==null) break; got.push([f,f+u]); at = f+u; }
-    if(got.length < n){ slots.set(t, null); continue; }
-    busy.push(...got);
-    const segs = []; got.forEach(g => { const l = segs[segs.length-1]; if(l && l[1]===g[0]) l[1] = g[1]; else segs.push([...g]); });
-    slots.set(t, {from:got[0][0], to:got[n-1][1], parts:segs.length, segs});
+    const back = [at,row,last,longBreaks.length], got = [], n = left(t);
+    for(let i=0;i<n;i++){
+      const f = free(at); if(f==null) break;
+      if(last!=null && f-last >= long) row = 0; // ti sei già riposato: il conto verso la pausa lunga riparte
+      got.push([f,f+F]); last = f+F; row++;
+      if(isLong(row)){ longBreaks.push({a:last,b:last+long}); at = last+long; } else at = last+short;
+    }
+    if(got.length < n){ slots.set(t, null); [at,row,last] = back; longBreaks.length = back[3]; continue; }
+    // le pause restano dentro lo stesso blocco, un'interruzione più lunga lo divide
+    const segs = []; let breaks = 0;
+    got.forEach(g => { const l = segs[segs.length-1]; if(l && g[0]-l[1] <= long){ l[1] = g[1]; breaks++; } else segs.push([...g]); });
+    slots.set(t, {from:got[0][0], to:got[n-1][1], segs, breaks});
   }
+  // la pausa lunga si mostra solo se dopo si lavora ancora
+  longBreaks = longBreaks.filter(p => last!=null && p.b < last && !busy.some(([a,b])=>a<p.b && b>p.a));
+}
+let longBreaks = [];
+// Negli orari del giorno un'attività si interrompe dove c'è la pausa lunga
+function cutAtBreaks(i){
+  if(i.busy || i.life) return [i];
+  const out = []; let a = i.a;
+  for(const p of longBreaks) if(p.a>a && p.b<i.b){ out.push({...i,a,b:p.a}); a = p.b; }
+  return [...out, {...i,a}];
 }
 // Orario cliccabile: si scrive un'ora per fissarla, si svuota per tornare all'automatico
 function whenButton(t){
@@ -618,7 +671,7 @@ function whenButton(t){
   }
   b.className = 'when' + (s ? '' : ' no'); b.type = 'button';
   b.title = 'Clicca per spostare l’orario';
-  b.textContent = s ? hm(s.from)+'–'+hm(s.to)+(s.parts>1 ? ' in '+s.parts+' parti' : '')+(t.at!=null ? ' · fisso' : '') : 'Oggi non c’è posto';
+  b.textContent = s ? hm(s.from)+'–'+hm(s.to)+(s.segs.length>1 ? ' in '+s.segs.length+' parti' : '')+(s.breaks ? ' · pause incluse' : '')+(t.at!=null ? ' · fisso' : '') : 'Oggi non c’è posto';
   b.ondblclick = e => e.stopPropagation();
   b.onclick = e => {
     e.stopPropagation();
@@ -720,10 +773,38 @@ function renderPlan(){
 }
 const sourceOn = id => S.plan.on[id] ?? (S.plan.sources.find(c=>c.id===id)?.on ?? true);
 
+// ----- tempo per me -----
+function renderLife(){
+  if(!HOST) return;
+  $('lifeCard').style.display = ''; $('nLife').textContent = lifeToday.length ? `(${lifeToday.length} oggi)` : '';
+  const box = $('life'); box.innerHTML = ''; const wd = new Date().getDay();
+  S.life.forEach(l=>{
+    const d = document.createElement('div'), today = l.days.includes(wd), skip = S.lifeSkip[l.id]===S.day, now = lifeToday.find(x=>x.id===l.id);
+    d.className = 'lrow'+(skip||!today ? ' off' : '');
+    d.innerHTML = '<div class="l1"><input type="text" aria-label="Nome"><input type="time" aria-label="Dalle"><input type="time" aria-label="Alle"><button class="x" title="Elimina">×</button></div><div class="l2"></div>';
+    const [name,from,to] = d.querySelectorAll('input'), l2 = d.querySelector('.l2');
+    name.value = l.name; from.value = l.from; to.value = l.to;
+    const keep = (el,fn) => { el.onblur = () => { fn(); save(); setTimeout(()=>{ if(!editing()) render(); }); }; el.onkeydown = e => { if(e.key==='Enter') el.blur(); }; };
+    keep(name, () => { l.name = name.value.trim() || l.name; });
+    // cambiando l'inizio la durata resta uguale; una fine prima dell'inizio non vale
+    keep(from, () => { if(!from.value) return; const len = toMin(l.to)-toMin(l.from); l.from = from.value; l.to = hm(Math.min(1439, toMin(l.from)+len)); if(!to.matches(':focus')) to.value = l.to; });
+    keep(to, () => { if(to.value && toMin(to.value) > toMin(l.from)) l.to = to.value; else to.value = l.to; });
+    d.querySelector('.x').onclick = () => { S.life = S.life.filter(x=>x!==l); save(); render(); };
+    [[1,'L','lunedì'],[2,'M','martedì'],[3,'M','mercoledì'],[4,'G','giovedì'],[5,'V','venerdì'],[6,'S','sabato'],[0,'D','domenica']].forEach(([n,c,full])=>{
+      const b = document.createElement('button'), on = l.days.includes(n); b.className = 'dbtn'+(on?' on':''); b.textContent = c; b.title = full; b.setAttribute('aria-pressed', on);
+      b.onclick = () => { l.days = on ? l.days.filter(x=>x!==n) : [...l.days,n]; save(); render(); }; l2.append(b);
+    });
+    if(now?.moved){ const m = document.createElement('span'); m.textContent = `Oggi alle ${hm(now.a)}`; m.style.marginLeft = '8px'; l2.append(m); }
+    if(today){ const b = document.createElement('button'); b.className = 'link'; b.textContent = skip ? 'Rimetti oggi' : 'Salta oggi'; b.onclick = () => { if(skip) delete S.lifeSkip[l.id]; else S.lifeSkip[l.id] = S.day; save(); render(); }; l2.append(b); }
+    box.append(d);
+  });
+}
+$('lifeAdd').onclick = () => { S.life.push({id:newId(), name:'Nuovo momento', from:'18:00', to:'18:30', days:[0,1,2,3,4,5,6]}); save(); render(); const i = [...document.querySelectorAll('#life input[type=text]')].at(-1); i.focus(); i.select(); };
+
 // ----- sincronizzazione -----
 let lastAsk = 0, pending = null, lastPlanSlot = null;
 function requestSync(){ if(!HOST) return; lastAsk = Date.now(); HOST.post({type:'sync'}); }
-const editing = () => dragIndex !== null || !!document.activeElement?.closest?.('#tasks input, #props input');
+const editing = () => dragIndex !== null || !!document.activeElement?.closest?.('#tasks input, #props input, #life input');
 window.focusAgendaChanged = requestSync;
 window.focusSync = data => { if(editing()){ pending = data; return; } applySync(data); };
 
@@ -804,6 +885,8 @@ function planTick(){
   if(pending){ const d = pending; pending = null; applySync(d); }
   const now = nowMin(), idle = Date.now()-lastAsk;
   if((S.plan.brief !== S.day && now >= toMin(S.plan.start) && idle > 60000) || (+S.plan.every && idle >= S.plan.every*60000)) requestSync();
+  const start = lifeToday.find(l=>now>=l.a && now<l.a+3 && S.lifeTold[l.id]!==S.day);
+  if(start){ S.lifeTold[start.id] = S.day; save(); notify('È il tuo momento', `${start.name}, fino alle ${hm(start.b)}.`); }
   if(now !== lastPlanSlot){ lastPlanSlot = now; render(); } // gli orari seguono l'orologio
 }
 $('syncNow').onclick = () => { $('syncInfo').textContent = 'Sincronizzo…'; requestSync(); };
@@ -868,7 +951,7 @@ function dayItems(){
   const mine = S.tasks.filter(t=>todo(t) && slots.get(t));
   const shown = new Set([...S.tasks, ...S.props].filter(t=>t.src).map(t=>t.src.key));
   return [...mine.flatMap(t=>slots.get(t).segs.map(([a,b])=>({a,b,t,name:t.name}))),
-    ...S.busy.filter(b=>!shown.has(b.key)).map(b=>({a:b.from,b:b.to,name:b.name||'Impegno',busy:true}))].sort((x,y)=>x.a-y.a);
+    ...S.busy.filter(b=>!shown.has(b.key)).map(b=>({a:b.from,b:b.to,name:b.name||'Impegno',busy:true})), ...lifeToday.map(l=>({...l,life:true}))].sort((x,y)=>x.a-y.a);
 }
 let panelTask = null;
 function renderHero(){
@@ -885,8 +968,9 @@ function renderHero(){
   $('panel').classList.toggle('run', run);
   $('goBtn').innerHTML = run ? '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M8 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 8 4.500z"/></svg>';
   $('goBtn').title = run ? 'Metti in pausa' : 'Avvia'; $('goBtn').setAttribute('aria-label', $('goBtn').title);
+  const me = show && here.life;
   const doing = T.mode!=='focus' ? LABEL[T.mode] : cur ? cur.name : 'Scegli un’attività';
-  $('nState').textContent = run ? 'In corso' : show && here.t!==cur ? 'Adesso' : 'Pronta';
+  $('nState').textContent = run ? 'In corso' : me ? 'Tempo per me' : show && here.t!==cur ? 'Adesso' : 'Pronta';
   $('nNow').textContent = show ? here.name : doing;
   // prossima
   const busyWith = run && T.mode==='focus' ? cur : here ? here.t||here : null;
@@ -905,14 +989,14 @@ function renderHero(){
   // orari
   const box = $('agenda'); box.innerHTML = ''; box.style.display = S.ui.day ? '' : 'none';
   if(!items.length) box.innerHTML = '<div><span>Nessun orario per oggi.</span></div>';
-  items.forEach(i=>{
+  [...items.flatMap(cutAtBreaks), ...longBreaks.map(p=>({...p,name:'Pausa lunga',pause:true}))].sort((x,y)=>x.a-y.a).forEach(i=>{
     const d = document.createElement('div'), t = document.createElement('time'), x = document.createElement('span'), e = document.createElement('em');
-    t.textContent = hm(i.a)+'–'+hm(i.b); x.textContent = i.name; e.textContent = i.busy ? 'Calendario' : i.t.src ? (i.t.src.kind==='rem' ? 'Promemoria' : 'Calendario') : 'Tua attività';
+    t.textContent = hm(i.a)+'–'+hm(i.b); x.textContent = i.name; e.textContent = i.pause ? '' : i.life ? (i.moved ? 'Tempo per me, spostato' : 'Tempo per me') : i.busy ? 'Calendario' : i.t.src ? (i.t.src.kind==='rem' ? 'Promemoria' : 'Calendario') : 'Tua attività';
     if(i.a<=now && i.b>now) d.className = 'cur'; d.append(t,x,e); box.append(d);
   });
   // sezioni aperte o chiuse
   $('nTasks').textContent = S.tasks.length ? `(${open.length} da fare)` : ''; $('nProps').textContent = n ? `(${n})` : '';
-  $('taskCard').classList.toggle('closed', !S.ui.tasks); $('planCard').classList.toggle('closed', !S.ui.props);
+  $('taskCard').classList.toggle('closed', !S.ui.tasks); $('planCard').classList.toggle('closed', !S.ui.props); $('lifeCard').classList.toggle('closed', !S.ui.life);
   document.querySelectorAll('[data-fold]').forEach(f=>f.setAttribute('aria-expanded', S.ui[f.dataset.fold]));
 }
 // Quadrante della giornata: l'arco va dall'inizio alla fine, i tratti colorati sono gli impegni, la lancetta è adesso
@@ -923,13 +1007,14 @@ function renderDial(now, items){
   const arc = (a,b,r) => `M${pt(a,r)}A${r} ${r} 0 ${(b-a)/(to-from)*270>180?1:0} 1 ${pt(b,r)}`;
   let g = `<path d="${arc(from,to,92)}" fill="none" stroke="var(--track)" stroke-width="20" stroke-linecap="round"/>`;
   items.forEach(i=>{ const pad = (to-from)/270; // un grado di stacco tra un impegno e l'altro
-    g += `<path d="${arc(i.a, Math.max(i.a+pad, i.b-pad), 92)}" fill="none" stroke="var(--red)" stroke-width="20" opacity="${i.b<=now ? .35 : 1}"><title></title></path>`; });
+    g += `<path d="${arc(i.a, Math.max(i.a+pad, i.b-pad), 92)}" fill="none" stroke="var(${i.life?'--ok':'--red'})" stroke-width="20" opacity="${i.b<=now ? .35 : 1}"><title></title></path>`; });
   const step = [60,120,180,240].find(x=>(to-from)/x<=9);
   for(let m=from; m<=to; m+=step){ const [x,y] = pt(m,118); g += `<text x="${x}" y="${y}">${m/60}</text>`; }
   const [x1,y1] = pt(now,72), [x2,y2] = pt(now,107);
   g += `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#1f2a27" stroke-width="10" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>`;
   g += `<text class="t num" x="${cx}" y="${cy}">${hm(now)}</text>`;
-  $('dial').innerHTML = g; $('dial').setAttribute('aria-label', `Sono le ${hm(now)}, impegni di oggi: ${items.length}`);
+  g += `<circle cx="80" cy="238" r="5" style="fill:var(--red)"/><text x="109" y="238">lavoro</text><circle cx="150" cy="238" r="5" style="fill:var(--ok)"/><text x="181" y="238">per me</text>`;
+  $('dial').innerHTML = g; $('dial').setAttribute('aria-label', `Sono le ${hm(now)}, impegni di oggi: ${items.filter(i=>!i.life).length}`);
   $('dial').querySelectorAll('title').forEach((t,k)=>{ t.textContent = `${hm(items[k].a)}–${hm(items[k].b)} ${items[k].name}`; });
 }
 $('goBtn').onclick = () => { if(panelTask) S.currentTask = panelTask; $('startBtn').click(); }; // parte l'attività che si legge accanto
@@ -994,7 +1079,7 @@ function render(){
   $('curTask').textContent = T.mode!=='focus' ? 'Rilassati un momento' : (task ? task.name : 'Nessuna attività selezionata');
   const n = S.settings.every, pos = T.count % n;
   $('dots').innerHTML = Array.from({length:n},(_,i)=>`<i class="${i<pos?'f':''}"></i>`).join('') + ` &nbsp;pausa lunga tra ${n-pos} 🍅`;
-  computePlan(); renderHero(); renderClock(); renderPlan(); renderTasks(); renderStats();
+  computePlan(); renderHero(); renderClock(); renderLife(); renderPlan(); renderTasks(); renderStats();
 }
 // if the timer ran out while the page was closed
 newDayCheck();
