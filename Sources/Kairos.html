@@ -152,7 +152,7 @@ li.task.wait .nm{color:var(--muted)} .spent{color:var(--muted);font-size:12px}
 .agenda{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 18px;margin-top:10px}
 .agenda div{display:grid;grid-template-columns:110px 1fr auto;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px} .agenda div:first-child{border-top:0}
 .agenda time,.agenda em{color:var(--muted);font-variant-numeric:tabular-nums;font-style:normal;font-size:13px} .agenda span{overflow-wrap:anywhere}
-.agenda .cur span{font-weight:600}
+.agenda .cur span{font-weight:600} .agenda .did span{color:var(--muted)}
 .fold{border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;padding:0;cursor:pointer;display:flex;align-items:center;gap:8px}
 .fold::before{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;margin:0 3px}
 .fold[aria-expanded=true]::before{transform:rotate(45deg)}
@@ -336,6 +336,7 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
 <script>
 // Versione standard: grande cambiamento . novità . correzione. Aggiornare anche Info.plist
 const VERSIONS = [
+  ['2.7.1','24 dicembre 2026','Le attività fatte restano nella giornata, all’ora in cui le hai fatte, e nel calendario «Kairos». La spunta completa il promemoria anche nei casi in cui prima non lo trovava, e riprova da sola.'],
   ['2.7.0','24 dicembre 2026','Trascinando un’attività le dai il suo posto nella giornata e le altre scalano di orario. Fatte oggi raccoglie tutto quello che hai completato, anche da Promemoria, e puoi aggiungere il tempo a mano. In Tempo registrato oggi correggi l’attività di un pomodoro. I minuti di un pomodoro interrotto non si perdono più. Pulsanti sempre in alto in questa finestra.'],
   ['2.6.0','24 dicembre 2026','Risistema la giornata: nuovi orari quando qualcosa cambia e proposte su cosa spostare a domani. Dalla barra dei menu avvii, metti in pausa e cambi attività. Riepilogo della settimana con il tempo per attività e le stime. Le attività aggiunte a mano compaiono nel calendario «Kairos» dell’app Calendario.'],
   ['2.5.0','24 dicembre 2026','Gli orari contano pause brevi e lunghe. Con Tempo per me, pranzo e altri momenti restano liberi e il lavoro si organizza attorno.'],
@@ -779,7 +780,7 @@ function computePlan(){
 let longBreaks = [];
 // Negli orari del giorno un'attività si interrompe dove c'è la pausa lunga
 function cutAtBreaks(i){
-  if(i.busy || i.life) return [i];
+  if(i.busy || i.life || i.done) return [i];
   const out = []; let a = i.a;
   for(const p of longBreaks) if(p.a>a && p.b<i.b){ out.push({...i,a,b:p.a}); a = p.b; }
   return [...out, {...i,a}];
@@ -825,7 +826,27 @@ const todo = t => !t.completed && !waiting(t);
 const needsAnswer = t => todo(t) && t.done > 0 && t.done >= t.est; // pomodori previsti finiti: completata o no?
 function recordDone(t, at, extra=0){
   S.finished = S.finished.filter(f=>!(f.id===t.id && dayKey(f.t)===S.day));
-  S.finished.push({t:at, id:t.id, name:t.name, est:t.first ?? t.est, used:(t.spent||0)+(t.done||0)+extra});
+  const s = t.at!=null && slots.get(t), hour = s && s.from<minOf(at) ? {a:s.from, b:s.to} : {}; // con un orario fisso resta alla sua ora
+  S.finished.push({t:at, id:t.id, name:t.name, est:t.first ?? t.est, used:(t.spent||0)+(t.done||0)+extra, own:!t.src, meet:isMeeting(t), ...hour});
+}
+// Cosa è stato fatto in un giorno e quando: i pomodori veri, l'orario dell'impegno,
+// oppure, se spuntata senza timer, la durata prevista fino al momento della spunta
+function doneBlocks(day){
+  const out = [], [y,m,d] = day.split('-'), start = new Date(y,m-1,d).getTime(), gap = (S.settings.long+5)*60000, fin = S.finished.filter(f=>dayKey(f.t)===day);
+  const per = new Map(); S.log.forEach(l=>{ if(dayKey(l.t)===day){ if(!per.has(l.task)) per.set(l.task,[]); per.get(l.task).push(l); } });
+  for(const [id,list] of per){
+    if(fin.some(f=>f.id===id && f.meet && f.a!=null) || list.reduce((x,l)=>x+l.min,0)<=0) continue;
+    const t = S.tasks.find(x=>x.id===id), mine = [];
+    list.filter(l=>l.min>0).sort((a,b)=>a.t-b.t).forEach(l=>{ const a = Math.max(start, l.t-l.min*60000), p = mine[mine.length-1];
+      if(p && a-p.b<=gap){ p.b = Math.max(p.b,l.t); p.a = Math.min(p.a,a); } else mine.push({id, name:t?.name || fin.find(f=>f.id===id)?.name || l.name || 'Senza attività', own:!!l.own, a, b:l.t}); });
+    out.push(...mine);
+  }
+  for(const f of fin){
+    if(out.some(x=>x.id===f.id)) continue;
+    const t = S.tasks.find(x=>x.id===f.id), own = f.own ?? (!!t && !t.src);
+    out.push(f.a!=null ? {id:f.id, name:f.name, own, a:start+f.a*60000, b:start+f.b*60000} : {id:f.id, name:f.name, own, a:Math.max(start, f.t-spanOf(Math.max(1,f.est))*60000), b:f.t});
+  }
+  return out.sort((a,b)=>a.a-b.a);
 }
 // Minuti di un pomodoro interrotto: si segnano come tempo, ma non come pomodoro intero
 function logPart(){
@@ -860,8 +881,9 @@ function askDone(t){
 }
 function toast(text){ const b = $('banner'); b.textContent = text; b.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(()=>b.style.display='none', 15000); }
 window.focusReminder = (key, done, ok) => {
+  const t = S.tasks.find(x=>x.src?.key===key); if(t){ t.remSet = ok ? done : null; save(); }
   if(ok) return;
-  const t = S.tasks.find(x=>x.src?.key===key), n = t ? '«'+t.name+'»' : 'l’attività';
+  const n = t ? '«'+t.name+'»' : 'l’attività';
   toast(done ? `Non sono riuscita a completare ${n} in Promemoria: spuntala anche lì.` : `Non sono riuscita a riaprire ${n} in Promemoria: riaprila lì.`);
 };
 let idN = 0; const newId = () => Date.now().toString(36)+'-'+(idN++);
@@ -1074,6 +1096,8 @@ function applySync(data){
       if(t.src.kind==='rem' && spent && !t.recurs) S.carry[series(t.src.key)] = {spent, left:Math.max(1, t.est-(t.done||0))};
       return false;
     }
+    // spuntata in Kairos ma ancora aperta in Promemoria: si riprova
+    if(isTask && t.completed && t.src.kind==='rem' && t.remSet!==true && (t.tries||0)<3){ t.tries = (t.tries||0)+1; HOST.post({type:'reminder', key:t.src.key, done:true}); }
     if(t.orig !== f.name){ if(t.name === t.orig) t.name = f.name; t.orig = f.name; }
     t.from = f.from; t.late = f.late; if(t.src.kind==='rem' && !t.prioSet && (t.prio||0)!==f.prio){ t.prio = f.prio; if(isTask) moved.push(t); }
     if(!t.moved && (f.at != null || t.src.kind==='cal')){ t.at = f.at; if(t.dur && f.dur && t.dur !== f.dur){ t.dur = f.dur; t.est = f.est; } }
@@ -1103,13 +1127,14 @@ let calReady = false, calSent = null, calSig = null, calAt = 0, calSoon = 0;
 function calEntries(day, planned){
   const out = [], start = new Date(S.day.split('-')[0], S.day.split('-')[1]-1, S.day.split('-')[2]).getTime(), low = x => x.trim().toLowerCase();
   const per = new Map(), add = (id,name,from,to) => { if(!per.has(id)) per.set(id,{name,list:[]}); per.get(id).list.push([from,to]); };
-  for(const l of S.log) if(l.own && l.min>0 && dayKey(l.t)===day) add(l.task, l.name, l.t-l.min*60000, l.t); // pomodori fatti davvero
+  for(const x of doneBlocks(day)) if(x.own) add(x.id, x.name, x.a, x.b); // le cose fatte restano
   if(planned){
     const seen = new Set([...S.busy, ...S.tasks.filter(t=>t.src), ...S.props].map(x=>low(x.name||'')));
     for(const t of S.tasks) if(!t.src && todo(t) && slots.get(t)) slots.get(t).segs.forEach(([a,b])=>add(t.id, t.name, start+a*60000, start+b*60000));
     for(const t of S.tasks) if(per.has(t.id)) per.get(t.id).name = t.name;
-    for(const [id,p] of per) if(seen.has(low(p.name||''))) per.delete(id); // c'è già un impegno o un promemoria con lo stesso nome
+    S.plan.skip = [...seen];
   }
+  for(const [id,p] of per) if((S.plan.skip||[]).includes(low(p.name||''))) per.delete(id); // c'è già un impegno o un promemoria con lo stesso nome
   for(const {name,list} of per.values()){
     list.sort((a,b)=>a[0]-b[0]); const join = [];
     for(const [a,b] of list){ const l = join[join.length-1]; if(l && a-l[1] <= (S.settings.long+5)*60000) l[1] = Math.max(l[1],b); else join.push([a,b]); }
@@ -1125,7 +1150,7 @@ function calTick(){
   const list = P.write ? calEntries(S.day,true) : [], j = JSON.stringify(list);
   if(j===calSent || (!list.length && !P.wrote)) return;
   // un cambiamento tuo arriva dopo pochi secondi; se scorre solo l'orologio basta ogni quarto d'ora
-  const sig = JSON.stringify([P.write, S.hold, S.settings, T.mode, !!T.endAt, S.currentTask, S.tasks.map(t=>[t.id,t.name,t.est,t.done,t.at,t.completed,t.wait,t.prio,t.star]), S.busy, S.life, S.lifeSkip]);
+  const sig = JSON.stringify([P.write, S.hold, S.settings, T.mode, !!T.endAt, S.currentTask, S.tasks.map(t=>[t.id,t.name,t.est,t.done,t.at,t.completed,t.wait]), S.log.length, S.finished.length, S.busy, S.life, S.lifeSkip]);
   if(sig!==calSig){ calSig = sig; calSoon = now+4000; }
   if(!(calSoon && now>=calSoon) && now-calAt < 15*60000) return;
   calSoon = 0; calAt = now; calSent = j; P.wrote = list.length ? S.day : null; save();
@@ -1249,7 +1274,7 @@ const gauge = (label, val, max) => { const full = val>=max && max>0, f = max ? M
 // Attività confermate e impegni di calendario di oggi, in ordine di orario
 function dayItems(){
   const mine = S.tasks.filter(t=>todo(t) && slots.get(t));
-  const shown = new Set([...S.tasks, ...S.props].filter(t=>t.src).map(t=>t.src.key));
+  const shown = new Set([...S.tasks, ...S.props.filter(p=>p.moved)].filter(t=>t.src).map(t=>t.src.key));
   return [...mine.flatMap(t=>slots.get(t).segs.map(([a,b])=>({a,b,t,name:t.name}))),
     ...S.busy.filter(b=>!shown.has(b.key)).map(b=>({a:b.from,b:b.to,name:b.name||'Impegno',busy:true})), ...lifeToday.map(l=>({...l,life:true}))].sort((x,y)=>x.a-y.a);
 }
@@ -1286,14 +1311,17 @@ function renderHero(){
   const min = open.reduce((x,t)=>x+Math.max(0,t.est-t.done)*S.settings.focus,0), ends = open.map(t=>slots.get(t)?.to);
   const end = open.length && ends.every(x=>x>now) ? Math.max(...ends) : null;
   $('nLeft').textContent = hours(min); $('nEnd').textContent = end ? hm(end) : '–';
-  renderDial(now, items);
+  // le cose già fatte restano nella giornata
+  const past = doneBlocks(S.day).filter(x=>!items.some(i=>i.t && i.t.id===x.id && isMeeting(i.t))).map(x=>({a:minOf(x.a), b:Math.max(minOf(x.a)+1, minOf(x.b)), name:x.name, done:true}));
+  const whole = [...past, ...items].sort((x,y)=>x.a-y.a);
+  renderDial(now, whole);
   // orari
   const box = $('agenda'); box.innerHTML = ''; box.style.display = S.ui.day ? '' : 'none';
-  if(!items.length) box.innerHTML = '<div><span>Nessun orario per oggi.</span></div>';
-  [...items.flatMap(cutAtBreaks), ...longBreaks.map(p=>({...p,name:'Pausa lunga',pause:true}))].sort((x,y)=>x.a-y.a).forEach(i=>{
+  if(!whole.length) box.innerHTML = '<div><span>Nessun orario per oggi.</span></div>';
+  [...whole.flatMap(cutAtBreaks), ...longBreaks.map(p=>({...p,name:'Pausa lunga',pause:true}))].sort((x,y)=>x.a-y.a).forEach(i=>{
     const d = document.createElement('div'), t = document.createElement('time'), x = document.createElement('span'), e = document.createElement('em');
-    t.textContent = hm(i.a)+'–'+hm(i.b); x.textContent = i.name; e.textContent = i.pause ? '' : i.life ? (i.moved ? 'Tempo per me, spostato' : 'Tempo per me') : i.busy ? 'Calendario' : i.t.src ? (i.t.src.kind==='rem' ? 'Promemoria' : 'Calendario') : 'Tua attività';
-    if(i.a<=now && i.b>now) d.className = 'cur'; d.append(t,x,e); box.append(d);
+    t.textContent = hm(i.a)+'–'+hm(i.b); x.textContent = (i.done ? '✓ ' : '')+i.name; e.textContent = i.done ? 'Fatta' : i.pause ? '' : i.life ? (i.moved ? 'Tempo per me, spostato' : 'Tempo per me') : i.busy ? 'Calendario' : i.t.src ? (i.t.src.kind==='rem' ? 'Promemoria' : 'Calendario') : 'Tua attività';
+    if(i.done) d.className = 'did'; else if(i.a<=now && i.b>now) d.className = 'cur'; d.append(t,x,e); box.append(d);
   });
   // sezioni aperte o chiuse
   $('nTasks').textContent = S.tasks.length ? `(${open.length} da fare)` : ''; $('nProps').textContent = n ? `(${n})` : '';
@@ -1308,13 +1336,13 @@ function renderDial(now, items){
   const arc = (a,b,r) => `M${pt(a,r)}A${r} ${r} 0 ${(b-a)/(to-from)*270>180?1:0} 1 ${pt(b,r)}`;
   let g = `<path d="${arc(from,to,92)}" fill="none" stroke="var(--track)" stroke-width="20" stroke-linecap="round"/>`;
   items.forEach(i=>{ const pad = (to-from)/270; // un grado di stacco tra un impegno e l'altro
-    g += `<path d="${arc(i.a, Math.max(i.a+pad, i.b-pad), 92)}" fill="none" stroke="var(${i.life?'--ok':'--red'})" stroke-width="20" opacity="${i.b<=now ? .35 : 1}"><title></title></path>`; });
+    g += `<path d="${arc(i.a, Math.max(i.a+pad, i.b-pad), 92)}" fill="none" stroke="var(${i.done?'--dim':i.life?'--ok':'--red'})" stroke-width="20" opacity="${i.b<=now && !i.done ? .35 : 1}"><title></title></path>`; });
   const step = [60,120,180,240].find(x=>(to-from)/x<=9);
   for(let m=from; m<=to; m+=step){ const [x,y] = pt(m,118); g += `<text x="${x}" y="${y}">${m/60}</text>`; }
   const [x1,y1] = pt(now,72), [x2,y2] = pt(now,107);
   g += `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#1f2a27" stroke-width="10" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>`;
   g += `<text class="t num" x="${cx}" y="${cy}">${hm(now)}</text>`;
-  g += `<circle cx="80" cy="238" r="5" style="fill:var(--red)"/><text x="109" y="238">lavoro</text><circle cx="150" cy="238" r="5" style="fill:var(--ok)"/><text x="181" y="238">per me</text>`;
+  g += [['--dim','fatto',52],['--red','lavoro',112],['--ok','per me',178]].map(([c,l,x])=>`<circle cx="${x-10}" cy="238" r="5" style="fill:var(${c})"/><text x="${x}" y="238" style="text-anchor:start">${l}</text>`).join('');
   $('dial').innerHTML = g; $('dial').setAttribute('aria-label', `Sono le ${hm(now)}, impegni di oggi: ${items.filter(i=>!i.life).length}`);
   $('dial').querySelectorAll('title').forEach((t,k)=>{ t.textContent = `${hm(items[k].a)}–${hm(items[k].b)} ${items[k].name}`; });
 }

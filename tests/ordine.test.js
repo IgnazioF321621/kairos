@@ -49,5 +49,25 @@ pg=await open('12:30',{currentTask:'x',tasks:[T('x','Pulizia Mac',2,{src,orig:'P
 await pg.evaluate(x=>focusSync(x),{day:at('00:00'),calOK:true,remOK:true,remDenied:false,sources:[],reminders:[],events:[],done:[{key:src.key,title:'Pulizia Mac',at:at('11:20')},{key:'rem:y',title:'Bolletta',at:at('12:00')}]});
 assert.match((await pg.innerText('#doneList')).replace(/\s+/g,' '),/Pulizia Mac alle 11:20 · 50 min .*Bolletta alle 12:00/);assert(!/Tolta/.test(await pg.innerText('#doneList')));
 assert.match(await pg.innerHTML('#gTasks'),/>2</);assert.match(await pg.innerText('#wkBars'),/Pulizia Mac/);assert(!await pg.evaluate(()=>sent.some(m=>m.type==='reminder')));
+// le cose fatte restano: nella giornata e nel calendario Kairos
+pg=await open('10:00',{tasks:[T('a','Scrivere',2),T('b','Posta',1),T('m','Riunione',2,{at:540,dur:45,src:{kind:'cal',key:'cal:m'},orig:'Riunione'}),T('r','Bolletta',1,{src:{kind:'rem',key:'rem:r'},orig:'Bolletta'})]});
+const sync=(h,rem=[{key:'rem:r',title:'Bolletta',cal:'q',priority:0,recurs:false,due:at('00:00')}])=>pg.evaluate(x=>focusSync(x),{day:at('00:00'),calOK:true,remOK:true,remDenied:false,sources:[],reminders:rem,events:[{key:'cal:m',title:'Riunione',cal:'q',allDay:false,free:false,from:at('09:00'),to:at('09:45')}],done:[]});
+const go=async h=>{for(const x of [0,5000]){await pg.clock.setFixedTime(new Date(at(h)+x));await pg.evaluate(()=>focusTick())}};
+const cal=()=>pg.evaluate(()=>sent.filter(m=>m.type==='calendar').at(-1).entries.map(e=>`${e.title} ${hm(minOf(e.from))}-${hm(minOf(e.to))}`));
+const agenda=async()=>(await pg.locator('#agenda div').allInnerTexts()).map(x=>x.replace(/\s+/g,' '));
+await sync();await pg.click('[data-fold=day]');
+await li('Riunione').locator('.chk').click();await li('Bolletta').locator('.chk').click();
+await pg.evaluate(()=>{S.currentTask='a';start()});await go('10:25');await pg.evaluate(()=>{setMode('focus')});await li('Scrivere').locator('.chk').click();
+await go('11:00');await li('Posta').locator('.chk').click();await go('11:01');
+console.log(await cal(),await agenda());
+assert.deepEqual(await cal(),['Scrivere 10:00-10:25','Posta 10:35-11:00']);
+let g=await agenda();for(const x of ['09:00–09:45 ✓ Riunione Fatta','10:00–10:25 ✓ Scrivere Fatta','10:35–11:00 ✓ Posta Fatta'])assert(g.includes(x),x);assert(g.some(x=>/✓ Bolletta/.test(x)));
+await pg.evaluate(()=>scrollTo(0,0));await pg.screenshot({path:tmp+'/d1.png',clip:{x:0,y:0,width:1040,height:640}});
+// spunta non arrivata in Promemoria: si riprova alla sincronizzazione, poi basta
+const posts=()=>pg.evaluate(()=>sent.filter(m=>m.type==='reminder').length);assert.equal(await posts(),1);
+await pg.evaluate(()=>focusReminder('rem:r',true,false));await sync();assert.equal(await posts(),2);await pg.evaluate(()=>focusReminder('rem:r',true,true));await sync();assert.equal(await posts(),2);
+// il giorno dopo ieri resta com'era
+await pg.clock.setFixedTime(new Date('2026-12-29T08:00:00+01:00'));await pg.evaluate(()=>{sent.length=0;focusTick();focusTick()});
+assert.deepEqual(await pg.evaluate(()=>sent.filter(m=>m.type==='calendar')[0].entries.map(e=>e.title)),['Scrivere','Posta']);
 assert.deepEqual(errs,[]);console.log('ordine ok');await b.close();
 })().catch(e=>{console.error(e);process.exit(1)});
