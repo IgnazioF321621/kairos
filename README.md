@@ -6,7 +6,7 @@ App personale per Mac di Ignazio: timer del pomodoro e piano della giornata da C
 - `Sources/*.swift`: finestra, barra dei menu, lettura di Calendario e Promemoria, aggiornamenti.
 - `scripts/make-app.sh`: compila l'app. Lo esegue GitHub a ogni modifica su `main`.
 - `installa.sh`: prima installazione.
-- `tests/piano.test.js`: prova dell'interfaccia (`node tests/piano.test.js`, serve Playwright).
+- `tests/*.test.js`: prove dell'interfaccia e della ripresa delle attività (`node tests/piano.test.js`, serve Playwright).
 
 **Nuova versione:** aumenta il numero in `Support/Info.plist` (anche `CFBundleVersion`) e aggiungi una riga in `VERSIONS`. GitHub la pubblica e in Kairos compare il pulsante **Aggiorna**.
 

@@ -1,7 +1,8 @@
 import Foundation
 import EventKit
 
-// Legge Calendario e Promemoria del Mac. Sola lettura: non modifica mai nulla.
+// Legge Calendario e Promemoria del Mac. L'unica modifica che fa è completare (o riaprire)
+// un promemoria quando Ignazio spunta l'attività in Kairos.
 final class AgendaReader {
     let store = EKEventStore()
 
@@ -78,7 +79,7 @@ final class AgendaReader {
             for r in openList ?? [] {
                 guard let c = r.calendar else { continue }
                 var item: [String: Any] = ["key": Self.key(r), "title": r.title ?? "Promemoria", "cal": c.calendarIdentifier,
-                                           "priority": r.priority, "notes": String((r.notes ?? "").prefix(500))]
+                                           "priority": r.priority, "recurs": r.hasRecurrenceRules, "notes": String((r.notes ?? "").prefix(500))]
                 if let comps = r.dueDateComponents, let due = cal.date(from: comps) {
                     if due >= dayEnd { continue }
                     item["due"] = due.timeIntervalSince1970 * 1000
@@ -92,6 +93,18 @@ final class AgendaReader {
             let result = full
             DispatchQueue.main.async { self.finish(result, done) }
         }
+    }
+
+    // Completa o riapre il promemoria con questa chiave. Restituisce false se non lo trova o non può salvarlo.
+    func setReminder(key: String, done: Bool) -> Bool {
+        guard key.hasPrefix("rem:") else { return false }
+        var id = String(key.dropFirst(4))
+        if let date = id.range(of: #"@\d+-\d+-\d+$"#, options: .regularExpression) { id.removeSubrange(date) }
+        let items = store.calendarItems(withExternalIdentifier: id) + [store.calendarItem(withIdentifier: id)].compactMap { $0 }
+        let matches = items.compactMap { $0 as? EKReminder }.filter { Self.key($0) == key }
+        guard let r = matches.first(where: { $0.isCompleted != done }) else { return !matches.isEmpty }
+        r.isCompleted = done
+        do { try store.save(r, commit: true); return true } catch { return false }
     }
 
     // La scadenza fa parte della chiave: un promemoria ripetuto è un'attività nuova ogni volta.

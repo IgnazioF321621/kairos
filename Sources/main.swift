@@ -5,6 +5,7 @@ import Cocoa
 import WebKit
 import UserNotifications
 import EventKit
+import ServiceManagement
 
 final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler, UNUserNotificationCenterDelegate, NSWindowDelegate {
     var window: NSWindow!
@@ -106,8 +107,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
 
     // Stato dell'aggiornamento per la pagina: "available", "latest", "working" oppure "failed".
     func tellUpdate(_ state: String, _ text: String) {
-        guard let d = try? JSONSerialization.data(withJSONObject: [state, text]), let json = String(data: d, encoding: .utf8) else { return }
-        web.evaluateJavaScript("window.focusUpdate && window.focusUpdate(...\(json))", completionHandler: nil)
+        call("focusUpdate", [state, text])
+    }
+
+    func call(_ function: String, _ args: [Any]) {
+        guard let d = try? JSONSerialization.data(withJSONObject: args), let json = String(data: d, encoding: .utf8) else { return }
+        web.evaluateJavaScript("window.\(function) && window.\(function)(...\(json))", completionHandler: nil)
+    }
+
+    // Apertura automatica all'accensione del Mac
+    func setLogin(_ on: Bool) {
+        do { if on { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() } } catch { NSLog("Apertura automatica: \(error)") }
+        tellLogin()
+    }
+
+    func tellLogin() {
+        let status = SMAppService.mainApp.status
+        call("focusLogin", [status == .enabled ? "on" : status == .requiresApproval ? "approve" : "off"])
     }
 
     // Chiudere la finestra non ferma il timer: l'app resta nel Dock.
@@ -124,6 +140,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             updateStatus(time: m["time"] as? String ?? "", mode: m["mode"] as? String ?? "focus", running: m["running"] as? Bool ?? false)
         } else if type == "sync" {
             syncAgenda()
+        } else if type == "reminder", let key = m["key"] as? String, let done = m["done"] as? Bool {
+            let ok = agenda.setReminder(key: key, done: done)
+            call("focusReminder", [key, done, ok])
+        } else if type == "login", let on = m["on"] as? Bool {
+            UserDefaults.standard.set(true, forKey: "loginChosen")
+            setLogin(on)
+        } else if type == "loginState" {
+            // La prima volta si attiva da sola, come chiesto; poi decide l'interruttore nelle Impostazioni.
+            if UserDefaults.standard.bool(forKey: "loginChosen") { tellLogin() }
+            else { UserDefaults.standard.set(true, forKey: "loginChosen"); setLogin(true) }
+        } else if type == "loginSettings" {
+            SMAppService.openSystemSettingsLoginItems()
         } else if type == "checkUpdate" {
             updater.check { [weak self] in self?.tellUpdate($0, $1) }
         } else if type == "installUpdate" {

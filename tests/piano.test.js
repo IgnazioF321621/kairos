@@ -53,6 +53,7 @@ s=await st();console.log(JSON.stringify(s.t));
 await pg.screenshot({path:OUT+'/b.png'});
 await pg.clock.setFixedTime(new Date('2026-12-23T21:30:00+01:00'));await tick();
 console.log('sera:',await pg.innerText('#panel'));await pg.screenshot({path:OUT+'/i.png'});
+await pg.locator('li.task',{hasText:'banca'}).locator('.chk').click(); // riaperta: deve tornare domani
 // giorno dopo: banca ancora aperta, Preventivo spostato, riunione ricorrente
 await pg.clock.setFixedTime(new Date('2026-12-24T09:01:00+01:00'));await tick();
 await sync(mk(24,[ev('cal:st@2','Riunione team',24,10,11)],[R[1]]));
