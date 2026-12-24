@@ -116,36 +116,44 @@ details.card summary{cursor:pointer;font-weight:600;list-style:none} details.car
 .ver{border:1px solid var(--line);background:none;color:var(--muted);border-radius:999px;font:inherit;font-size:12px;padding:2px 10px;cursor:pointer}
 .upd{border:0;background:var(--short);color:#fff;border-radius:999px;font:inherit;font-size:13px;font-weight:600;padding:4px 14px;cursor:pointer} .upd:disabled{opacity:.7;cursor:default}
 .ver:hover{color:var(--text)}
-.hero{grid-column:1/-1;border-radius:20px;padding:22px 24px;background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 15%,var(--card)),var(--card) 62%);border:1px solid var(--line)}
-.hero .hi{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;flex-wrap:wrap}
-.hero h2{font-size:28px;line-height:1.15;letter-spacing:-.6px;color:var(--text);text-transform:none;margin:0 0 4px;font-weight:650}
-.hero p{margin:0;color:var(--muted)}
-.kpis{display:flex;gap:26px}
-.kpi b{display:block;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.5px;font-weight:650} .kpi span{font-size:12px;color:var(--muted)}
-.day{position:relative;margin-top:20px}
-.lane{position:relative;border-radius:12px;background:var(--bg);overflow:hidden;border:1px solid var(--line)}
-.lane .hr{position:absolute;top:0;bottom:0;width:1px;background:var(--line)}
-.blk{position:absolute;height:32px;border-radius:8px;color:#fff;font-size:12px;line-height:30px;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid transparent;--c:#c44743;background:var(--c);cursor:pointer}
-.blk.cal{--c:#336cb3} .blk.rem{--c:#2c7f61}
-.blk.prop-b{background:color-mix(in srgb,var(--c) 16%,var(--card));border:1px dashed var(--c);color:var(--text)}
-.blk.busy{background:var(--line);color:var(--muted);cursor:default}
-.nowline{position:absolute;top:0;bottom:0;width:2px;background:var(--text);z-index:2}
-.hours{position:relative;height:18px;font-size:11px;color:var(--muted);margin-top:4px} .hours span{position:absolute;transform:translateX(-50%)}
-.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--muted);margin-top:6px}
-.key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--c)} .key i.d{background:none;border:1px dashed var(--muted)}
+.hero{grid-column:1/-1}
+.hello{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;flex-wrap:wrap;margin-bottom:14px}
+.hello h2{font-size:26px;line-height:1.2;letter-spacing:-.5px;color:var(--text);text-transform:none;margin:0;font-weight:650}
+.hello p{margin:0;color:var(--muted)}
+.now3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.n{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-width:0}
+.n.main{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--card))}
+.n small{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+.n b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:18px;line-height:1.3;font-weight:600;overflow-wrap:anywhere}
+.n span{display:block;font-size:14px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
+.pbar{height:8px;border-radius:4px;background:var(--line);margin-top:10px;overflow:hidden} .pbar i{display:block;height:100%;border-radius:4px;background:var(--short)}
+.agenda{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 18px;margin-top:10px}
+.agenda div{display:grid;grid-template-columns:110px 1fr auto;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px} .agenda div:first-child{border-top:0}
+.agenda time,.agenda em{color:var(--muted);font-variant-numeric:tabular-nums;font-style:normal;font-size:13px} .agenda span{overflow-wrap:anywhere}
+.agenda .cur span{font-weight:600}
+.fold{border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit;padding:0;cursor:pointer;display:flex;align-items:center;gap:8px}
+.fold::before{content:'';width:7px;height:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s;margin:0 3px}
+.fold[aria-expanded=true]::before{transform:rotate(45deg)}
+.fold:hover{color:var(--text)}
+.closed>:not(.cardhead){display:none!important} .closed .cardhead h2{margin:0} .closed .cardhead .link{display:none}
+.dayfold{margin-top:12px;color:var(--muted);font-size:14px}
 .goal{display:flex;gap:18px;align-items:center;margin-bottom:18px}
 .goal svg{flex:none} .goal svg circle{transition:stroke-dashoffset .5s}
 .goal text{font-size:24px;font-weight:650;fill:var(--text)}
 .goal strong{display:block;font-size:17px;font-weight:600} .goal span{color:var(--muted);font-size:13px}
 .bars{position:relative}
-.sub{font-size:12px;color:var(--muted);margin:20px 0 8px}
 .heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px}
-.heat i{aspect-ratio:1;border-radius:4px;background:var(--line)} .heat i.z{visibility:hidden}
-.heat i.l1{background:color-mix(in srgb,var(--focus) 32%,var(--card))} .heat i.l2{background:color-mix(in srgb,var(--focus) 58%,var(--card))} .heat i.l3{background:color-mix(in srgb,var(--focus) 80%,var(--card))} .heat i.l4{background:var(--focus)}
+.heat i{aspect-ratio:1;border-radius:4px;background:var(--line)} .heat i.z{visibility:hidden} .heat i.now{outline:2px solid var(--text);outline-offset:1px}
+.h12{font-size:15px;font-weight:600;margin:22px 0 2px} .p12{font-size:13px;color:var(--muted);margin:0 0 10px;min-height:1.4em}
+.heatbox{display:grid;grid-template-columns:28px 1fr;gap:4px 6px;max-width:400px}
+.hmonths{grid-column:2;display:grid;grid-template-columns:repeat(12,1fr);gap:4px;font-size:11px;color:var(--muted)} .hmonths span{white-space:nowrap;width:0}
+.hdays{display:grid;grid-template-rows:repeat(7,1fr);gap:4px;font-size:11px;color:var(--muted);align-items:center;line-height:1}
+.hleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin:12px 0 8px} .hleg span{display:flex;align-items:center;gap:6px} .hleg i{width:12px;height:12px;border-radius:3px;background:var(--line)}
+.heat i.l1,.hleg i.l1{background:color-mix(in srgb,var(--focus) 32%,var(--card))} .heat i.l2,.hleg i.l2{background:color-mix(in srgb,var(--focus) 58%,var(--card))} .heat i.l3,.hleg i.l3{background:color-mix(in srgb,var(--focus) 80%,var(--card))} .heat i.l4,.hleg i.l4{background:var(--focus)}
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);padding:22px 24px;max-width:460px;width:calc(100% - 32px)} dialog::backdrop{background:rgba(0,0,0,.35)}
 dialog h3{margin:0 0 12px;font-size:18px} dialog dt{font-weight:600;margin-top:12px} dialog dt small{color:var(--muted);font-weight:400;margin-left:6px} dialog dd{margin:2px 0 0;color:var(--muted);font-size:14px}
 dialog .sm{margin-top:18px}
-@media (max-width:760px){.kpis{gap:18px}.hero h2{font-size:23px}}
+@media (max-width:760px){.now3{grid-template-columns:1fr;gap:10px}.hello h2{font-size:23px}.agenda div{grid-template-columns:96px 1fr}.agenda em{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .col details.card{align-self:stretch}
 :root{color-scheme:light dark}
@@ -160,10 +168,14 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
   </header>
   <div class="banner" id="banner"></div>
   <section class="hero">
-    <div class="hi"><div><h2 id="hello"></h2><p id="helloSub"></p></div>
-      <div class="kpis"><div class="kpi"><b id="kLeft"></b><span>da fare</span></div><div class="kpi"><b id="kTime"></b><span>di focus previsto</span></div><div class="kpi"><b id="kEnd"></b><span>fine prevista</span></div></div></div>
-    <div class="day" id="day"><div class="lane" id="lane"></div><div class="hours" id="hours"></div>
-      <div class="key"><span><i style="--c:#c44743"></i>Tue attività</span><span><i style="--c:#336cb3"></i>Calendario</span><span><i style="--c:#2c7f61"></i>Promemoria</span><span><i class="d"></i>Da confermare</span></div></div>
+    <div class="hello"><div><h2 id="hello"></h2><p id="helloSub"></p></div><button class="sm ok" id="goProps"></button></div>
+    <div class="now3">
+      <div class="n main"><small>Adesso</small><b id="nNow"></b><span id="nNowSub"></span></div>
+      <div class="n"><small>Dopo</small><b id="nNext"></b><span id="nNextSub"></span></div>
+      <div class="n"><small>La tua giornata</small><b id="nDay"></b><div class="pbar"><i id="nBar"></i></div><span id="nDaySub"></span></div>
+    </div>
+    <button class="fold dayfold" data-fold="day">Vedi tutti gli orari di oggi</button>
+    <div class="agenda" id="agenda"></div>
   </section>
 
   <div class="col">
@@ -199,16 +211,20 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
       <div class="stat"><b id="sWeek">0</b><span>pomodori in 7 giorni</span></div>
       <div class="stat" title="Giorni di fila con almeno un pomodoro. Sabato e domenica senza pomodori non la interrompono."><b id="sStreak">0</b><span>giorni di fila</span></div>
     </div>
+    <h3 class="h12">Pomodori degli ultimi 7 giorni</h3>
     <div class="bars" id="bars"></div>
-    <div class="sub">Ultime 12 settimane</div>
-    <div class="heat" id="heat"></div>
+    <h3 class="h12">Le tue ultime 12 settimane</h3>
+    <p class="p12">Ogni quadratino è un giorno. Più è rosso, più pomodori hai completato.</p>
+    <div class="heatbox"><div class="hmonths" id="hMonths"></div><div class="hdays"><span>lun</span><span></span><span>mer</span><span></span><span>ven</span><span></span><span>dom</span></div><div class="heat" id="heat"></div></div>
+    <div class="hleg" id="hLeg"></div>
+    <p class="p12" id="hInfo" aria-live="polite"></p>
   </section>
 
   </div>
 
   <div class="col">
-    <section class="card">
-      <h2>Attività</h2>
+    <section class="card" id="taskCard">
+      <div class="cardhead"><h2><button class="fold" data-fold="tasks">Attività <span id="nTasks"></span></button></h2></div>
       <form class="addtask" id="addForm">
         <input type="text" id="taskName" placeholder="Nuova attività…" autocomplete="off">
         <input type="number" id="taskEst" min="1" max="20" value="1" title="Pomodori stimati">
@@ -219,7 +235,7 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
       <div class="note" id="sortWrap" style="display:none"><button class="link" id="sortTime">Ordina per orario</button> · <button class="link" id="sortPrio">Ordina per priorità</button></div>
     </section>
     <section class="card" id="planCard" style="display:none">
-      <div class="cardhead"><h2>Proposte per oggi</h2><button class="link" id="okAll">Conferma tutte</button></div>
+      <div class="cardhead"><h2><button class="fold" data-fold="props">Proposte per oggi <span id="nProps"></span></button></h2><button class="link" id="okAll">Conferma tutte</button></div>
       <div id="syncWarn"></div>
       <div id="props"></div>
       <div class="foot"><span id="syncInfo"></span><button class="link" id="syncNow">Sincronizza ora</button></div>
@@ -266,6 +282,7 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
 <script>
 // Versione standard: grande cambiamento . novità . correzione. Aggiornare anche Info.plist
 const VERSIONS = [
+  ['2.2.0','24 dicembre 2026','Parte alta più chiara: cosa fai adesso, cosa viene dopo e a che punto è la giornata. Attività e Proposte si aprono e si chiudono con un clic. Le ultime 12 settimane ora hanno giorni, mesi e legenda.'],
   ['2.1.1','23 dicembre 2026','Le attività programmate stanno sopra, le proposte sotto. Quando confermi una proposta, sale tra le attività.'],
   ['2.1.0','23 dicembre 2026','L’app ora si chiama Kairos, il momento giusto. Si aggiorna da sola con il pulsante Aggiorna.'],
   ['2.0.0','23 dicembre 2026','Attività proposte da Calendario e Promemoria con orari automatici, priorità e importanza, nuova dashboard con la linea della giornata, obiettivo e progressi.'],
@@ -281,6 +298,7 @@ const defaults = {
   tasks:[], currentTask:null, log:[], // log: [{t:timestamp, min:number, task:id}]
   timer:{mode:'focus', endAt:null, remaining:null, count:0},
   // Pianificazione: proposte da confermare, rimandate, eliminate, nascoste per oggi, stime imparate, impegni di oggi
+  ui:{tasks:true, props:true, day:false}, // sezioni aperte o chiuse
   props:[], later:[], dismissed:{}, hidden:{}, learn:{}, auto:{}, busy:[],
   plan:{last:0, brief:null, every:60, start:'09:00', end:'18:00', def:2, undated:false, on:{}, sources:[], err:null}
 };
@@ -292,6 +310,7 @@ try { S = Object.assign(structuredClone(defaults), JSON.parse(loadRaw())); }
 catch(e){ S = structuredClone(defaults); }
 S.settings = Object.assign({}, defaults.settings, S.settings);
 S.plan = Object.assign({}, defaults.plan, S.plan);
+S.ui = Object.assign({}, defaults.ui, S.ui);
 const save = () => { const j = JSON.stringify(S); if(HOST){ HOST.post({type:'save', data:j}); return; } try { localStorage.setItem(KEY, j); } catch(e){} };
 const $ = id => document.getElementById(id);
 
@@ -667,7 +686,7 @@ function applySync(data){
   if(data.calOK) S.busy = [];
   for(const e of data.events) if(sourceOn(e.cal)){
     const from = minOf(e.from), len = Math.round((e.to-e.from)/60000), to = Math.min(1440, from+len);
-    if(!e.allDay && !e.free && len>0) S.busy.push({key:e.key, from, to});
+    if(!e.allDay && !e.free && len>0) S.busy.push({key:e.key, name:e.title, from, to});
     const learned = S.learn[e.title.toLowerCase()];
     found.set(e.key, {name:e.title, from:'Calendario · '+nameOf(e.cal)+(e.allDay?' · tutto il giorno':''), at:e.allDay?null:from, dur:e.allDay||learned?undefined:Math.max(5,len),
       est: learned || (e.allDay ? P.def : estFrom(len)), src:{kind:'cal', key:e.key}, over: !e.allDay && e.to <= Date.now()});
@@ -765,53 +784,82 @@ function renderStats(){
   const names = ['dom','lun','mar','mer','gio','ven','sab'];
   $('bars').innerHTML = days.map((d,i)=>`<div class="bar${i===6?' today':''}"><em>${counts[i]||''}</em><div style="height:${counts[i]/max*75}%"></div><small>${i===6?'oggi':names[d.getDay()]}</small></div>`).join('');
   // 12 settimane, colonne da lunedì a domenica
-  const wd = (new Date().getDay()+6)%7, cells = [];
+  const wd = (new Date().getDay()+6)%7, cells = [], months = [], pom = k => `${k===0 ? 'nessun' : k} pomodor${k<2?'o':'i'}`;
+  const say = (d,k) => `${d.toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'})}: ${pom(k)}`;
+  let best = null, lastMonth = null;
   for(let n = 77+wd; n > wd-7; n--){
     if(n<0){ cells.push('<i class="z"></i>'); continue; }
     const d = back(n), k = cnt(d), l = k ? Math.min(4, Math.ceil(k/goal*4)) : 0;
-    cells.push(`<i class="l${l}" title="${d.toLocaleDateString('it-IT',{day:'numeric',month:'long'})}: ${k} pomodor${k===1?'o':'i'}"></i>`);
+    if(cells.length%7===0){ const m = d.getMonth(); months.push(m!==lastMonth ? d.toLocaleDateString('it-IT',{month:'short'}) : ''); lastMonth = m; }
+    if(k && (!best || k>=best.k)) best = {d,k};
+    cells.push(`<i class="l${l}${n===0?' now':''}" data-say="${say(d,k)}${n===0?' (oggi)':''}"></i>`);
   }
+  if(months[1]) months[0] = ''; // il primo mese ha una sola colonna: l'etichetta non ci sta
   $('heat').innerHTML = cells.join('');
+  $('hMonths').innerHTML = months.map(m=>`<span>${m}</span>`).join('');
+  // legenda con i numeri veri, ricavati dall'obiettivo
+  const steps = [1,2,3,4].map(l=>[l, Math.floor((l-1)*goal/4)+1, l===4 ? Infinity : Math.floor(l*goal/4)]).filter(([,a,b])=>a<=b);
+  $('hLeg').innerHTML = '<span><i></i>nessuno</span>'+steps.map(([l,a,b])=>`<span><i class="l${l}"></i>${b===Infinity ? a+' o più' : a===b ? a : a+'–'+b}</span>`).join('');
+  const rest = best ? `Il tuo giorno migliore: ${say(best.d,best.k).replace(':',' con')}.` : 'Qui vedrai crescere i tuoi giorni di lavoro.';
+  $('hInfo').textContent = rest;
+  $('heat').onmouseover = e => { $('hInfo').textContent = e.target.dataset.say ? e.target.dataset.say[0].toUpperCase()+e.target.dataset.say.slice(1) : rest; };
+  $('heat').onmouseleave = () => { $('hInfo').textContent = rest; };
 }
 // ---------- la giornata in alto ----------
+const span = (a,b) => `dalle ${hm(a)} alle ${hm(b)}`;
+const hours = m => m>=60 ? Math.floor(m/60)+' h'+(m%60 ? ' '+m%60+' min' : '') : m+' min';
+// Attività confermate e impegni di calendario di oggi, in ordine di orario
+function dayItems(){
+  const mine = S.tasks.filter(t=>!t.completed && slots.get(t));
+  const shown = new Set([...S.tasks, ...S.props].filter(t=>t.src).map(t=>t.src.key));
+  return [...mine.flatMap(t=>slots.get(t).segs.map(([a,b])=>({a,b,t,name:t.name}))),
+    ...S.busy.filter(b=>!shown.has(b.key)).map(b=>({a:b.from,b:b.to,name:b.name||'Impegno',busy:true}))].sort((x,y)=>x.a-y.a);
+}
 function renderHero(){
-  const h = new Date().getHours(), open = S.tasks.filter(t=>!t.completed), done = S.tasks.length-open.length;
+  const h = new Date().getHours(), now = nowMin(), items = dayItems();
+  const open = S.tasks.filter(t=>!t.completed), done = S.tasks.length-open.length, n = S.props.length;
   $('hello').textContent = (h<5||h>=18 ? 'Buonasera' : h<13 ? 'Buongiorno' : 'Buon pomeriggio')+(HOST?.name ? ', '+HOST.name : '');
   const date = new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
-  const n = S.props.length;
-  $('helloSub').textContent = date[0].toUpperCase()+date.slice(1)+(n ? ` · ${n} propost${n===1?'a':'e'} da confermare` : S.tasks.length && !open.length ? ' · tutto fatto per oggi' : done ? ` · ${done} complet${done===1?'ata':'ate'}` : '');
-  const min = open.reduce((a,t)=>a+Math.max(0,t.est-t.done)*S.settings.focus,0);
+  $('helloSub').textContent = date[0].toUpperCase()+date.slice(1);
+  $('goProps').style.display = n ? '' : 'none';
+  $('goProps').textContent = n===1 ? '1 proposta da confermare' : n+' proposte da confermare';
+  // adesso
+  const cur = S.tasks.find(t=>t.id===S.currentTask), here = items.find(i=>i.a<=now && i.b>now);
+  let busyWith = null, a, b;
+  if(T.endAt && T.mode==='focus'){ busyWith = cur || {}; a = cur ? cur.name : 'Concentrazione'; b = 'Timer avviato, fino alle '+hm(minOf(T.endAt)); }
+  else if(T.endAt){ a = LABEL[T.mode]; b = 'Fino alle '+hm(minOf(T.endAt)); }
+  else if(here){ busyWith = here.t || here; a = here.name; b = 'Fino alle '+hm(here.b); }
+  else { a = 'Niente in corso'; b = cur && !cur.completed ? `Premi Avvia per «${cur.name}»` : open.length ? 'Scegli un’attività e premi Avvia' : 'Nessuna attività da fare'; }
+  $('nNow').textContent = a; $('nNowSub').textContent = b;
+  // dopo
+  const next = items.find(i=>i.a>=now && (i.t||i)!==busyWith), left = open.filter(t=>t!==busyWith);
+  const late = left.find(t=>slots.get(t)?.to<=now) || left.find(t=>!slots.get(t));
+  if(next){ a = next.name; b = !next.busy && next.t.at==null && next.a-now<=5 ? 'Puoi iniziare subito, circa '+hours(next.b-next.a) : span(next.a,next.b).replace('d','D'); }
+  else if(late && slots.get(late)){ a = late.name; b = 'Era prevista alle '+hm(slots.get(late).from)+', ancora da fare'; }
+  else if(late){ a = late.name; b = now>=toMin(S.plan.end) ? `La tua giornata finisce alle ${S.plan.end}` : 'Oggi non c’è più posto'; }
+  else { a = 'Nient’altro oggi'; b = n ? 'Puoi confermare una proposta' : ''; }
+  $('nNext').textContent = a; $('nNextSub').textContent = b;
+  // giornata
+  const total = S.tasks.length, min = open.reduce((x,t)=>x+Math.max(0,t.est-t.done)*S.settings.focus,0);
   const ends = open.map(t=>slots.get(t)?.to).filter(x=>x!=null);
-  $('kLeft').textContent = open.length;
-  $('kTime').textContent = min>=60 ? Math.floor(min/60)+'h'+(min%60 ? ' '+min%60+'m' : '') : min+'m';
-  $('kEnd').textContent = ends.length ? hm(Math.max(...ends)) : '–';
-  // linea della giornata
-  const items = [];
-  for(const [t,s] of slots) if(s) s.segs.forEach(([a,b])=>items.push({a,b,t,prop:S.props.includes(t)}));
-  const shown = new Set([...slots.keys()].filter(t=>t.src).map(t=>t.src.key));
-  S.busy.filter(b=>!shown.has(b.key)).forEach(b=>items.push({a:b.from,b:b.to,busy:true}));
-  items.sort((x,y)=>x.a-y.a);
-  const now = nowMin();
-  const from = Math.floor(Math.min(toMin(S.plan.start), now, ...items.map(i=>i.a))/60)*60, to = Math.max(from+60, Math.min(1440, Math.ceil(Math.max(toMin(S.plan.end), now, ...items.map(i=>i.b))/60)*60));
-  const pc = m => (m-from)/(to-from)*100, lanes = [], lane = $('lane');
-  lane.innerHTML = ''; $('hours').innerHTML = '';
-  const step = (to-from)/60 > 12 || innerWidth < 640 ? 120 : 60;
-  for(let m=from; m<=to; m+=step){
-    if(m>from && m<to){ const l = document.createElement('div'); l.className='hr'; l.style.left=pc(m)+'%'; lane.append(l); }
-    if(m>from && m<to){ const x = document.createElement('span'); x.style.left=pc(m)+'%'; x.textContent=Math.floor(m/60); $('hours').append(x); }
-  }
+  $('nDay').textContent = !total ? 'Ancora vuota' : !open.length ? 'Tutto fatto' : done===1 ? `1 attività fatta su ${total}` : `${done} attività fatte su ${total}`;
+  $('nBar').style.width = (total ? done/total*100 : 0)+'%';
+  $('nDaySub').textContent = !open.length ? '' : `Restano ${hours(min)} di lavoro`+(ends.length===open.length && Math.max(...ends)>now ? `, finisci verso le ${hm(Math.max(...ends))}` : '');
+  // orari
+  const box = $('agenda'); box.innerHTML = ''; box.style.display = S.ui.day ? '' : 'none';
+  if(!items.length) box.innerHTML = '<div><span>Nessun orario per oggi.</span></div>';
   items.forEach(i=>{
-    let k = lanes.findIndex(e=>e<=i.a); if(k<0) k = lanes.length; lanes[k] = i.b;
-    const d = document.createElement('div');
-    d.className = 'blk '+(i.busy ? 'busy' : (i.t.src?.kind==='rem' ? 'rem' : i.t.src ? 'cal' : '')+(i.prop?' prop-b':''));
-    d.style.cssText = `left:${pc(i.a)}%;width:calc(${pc(i.b)-pc(i.a)}% - 2px);top:${6+k*36}px`;
-    d.textContent = i.busy ? 'Impegno' : i.t.name; d.title = `${hm(i.a)}–${hm(i.b)} ${d.textContent}`;
-    if(!i.busy && !i.prop) d.onclick = () => { S.currentTask = i.t.id; save(); render(); };
-    lane.append(d);
+    const d = document.createElement('div'), t = document.createElement('time'), x = document.createElement('span'), e = document.createElement('em');
+    t.textContent = hm(i.a)+'–'+hm(i.b); x.textContent = i.name; e.textContent = i.busy ? 'Calendario' : i.t.src ? (i.t.src.kind==='rem' ? 'Promemoria' : 'Calendario') : 'Tua attività';
+    if(i.a<=now && i.b>now) d.className = 'cur'; d.append(t,x,e); box.append(d);
   });
-  lane.style.height = 12+Math.max(1,lanes.length)*36-4+'px';
-  const nl = document.createElement('div'); nl.className='nowline'; nl.style.left=pc(now)+'%'; nl.title='Adesso'; lane.append(nl);
+  // sezioni aperte o chiuse
+  $('nTasks').textContent = total ? `(${open.length} da fare)` : ''; $('nProps').textContent = n ? `(${n})` : '';
+  $('taskCard').classList.toggle('closed', !S.ui.tasks); $('planCard').classList.toggle('closed', !S.ui.props);
+  document.querySelectorAll('[data-fold]').forEach(f=>f.setAttribute('aria-expanded', S.ui[f.dataset.fold]));
 }
+document.querySelectorAll('[data-fold]').forEach(f=>f.onclick = () => { S.ui[f.dataset.fold] = !S.ui[f.dataset.fold]; save(); render(); });
+$('goProps').onclick = () => { S.ui.props = true; save(); render(); $('planCard').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block:'start'}); };
 $('verBtn').textContent = 'v'+VERSIONS[0][0];
 VERSIONS.forEach(([v,d,x])=>{ const t = document.createElement('dt'), m = document.createElement('small'), y = document.createElement('dd'); t.textContent = v; m.textContent = d; t.append(m); y.textContent = x; $('verList').append(t,y); });
 // ---------- aggiornamenti ----------

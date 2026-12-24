@@ -30,6 +30,13 @@ const box=async s=>(await pg.locator(s).boundingBox()).y;
 assert(await box('#tasks')<await box('#planCard')); // attività sopra, proposte sotto
 await act('Riunione team','Conferma');s=await st();assert(s.t.some(t=>t.n=='Riunione team')&&!s.p.some(p=>p.n=='Riunione team'));
 assert(await box('li.task:has-text("Riunione team")')<await box('#planCard'));await pg.screenshot({path:OUT+'/f.png'});
+// sezioni richiudibili, stato ricordato
+await pg.click('[data-fold=props]');assert(!await pg.isVisible('#props'));assert(await pg.evaluate(()=>JSON.parse(sent.filter(m=>m.type=='save').at(-1).data).ui.props===false));
+await pg.click('#goProps');assert(await pg.isVisible('#props'));
+await pg.click('[data-fold=tasks]');assert(!await pg.isVisible('#tasks'));await pg.click('[data-fold=tasks]');assert(await pg.isVisible('#tasks'));
+await pg.locator('#heat i.now').hover();assert.match(await pg.textContent('#hInfo'),/Mercoledì 23 dicembre: 3 pomodori \(oggi\)/);await pg.locator('#heat').screenshot({path:OUT+'/heat0.png'});
+await pg.click('[data-fold=day]');await pg.mouse.move(0,0);await pg.evaluate(()=>scrollTo(0,0));await pg.screenshot({path:OUT+'/g.png',fullPage:true});
+await pg.click('[data-fold=day]');
 await act('Bollette','Elimina');await act('Cliente Rossi','Domani');
 await pg.click('#okAll');
 await sync(mk(23,E,R));s=await st();assert.equal(s.p.length,0);assert.equal(s.t.length,4);
@@ -40,9 +47,12 @@ await pg.locator('li.task input[type=time]').fill('17:00');
 await sync(mk(23,E,R));assert(await pg.evaluate(()=>!!pending)); // non interrompe
 await pg.keyboard.press('Enter');await tick();
 await pg.locator('li.task',{hasText:'banca'}).locator('.chk').click();
+await pg.click('#startBtn');assert.match(await pg.textContent('#nNowSub'),/Timer avviato/);await pg.screenshot({path:OUT+'/h.png'});await pg.click('#resetBtn');
 await pg.click('#sortTime');
 s=await st();console.log(JSON.stringify(s.t));
 await pg.screenshot({path:OUT+'/b.png'});
+await pg.clock.setFixedTime(new Date('2026-12-23T21:30:00+01:00'));await tick();
+console.log('sera:',await pg.innerText('.now3'));await pg.screenshot({path:OUT+'/i.png'});
 // giorno dopo: banca ancora aperta, Preventivo spostato, riunione ricorrente
 await pg.clock.setFixedTime(new Date('2026-12-24T09:01:00+01:00'));await tick();
 await sync(mk(24,[ev('cal:st@2','Riunione team',24,10,11)],[R[1]]));
