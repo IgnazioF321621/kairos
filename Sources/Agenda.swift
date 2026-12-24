@@ -5,6 +5,7 @@ import EventKit
 // quando Ignazio spunta l'attività, e scrive le attività aggiunte a mano nel calendario "Kairos".
 final class AgendaReader {
     let store = EKEventStore()
+    private var localID: [String: String] = [:] // chiave del promemoria -> identificativo su questo Mac
 
     // Chiede i permessi (solo la prima volta compare la finestra di macOS) e poi legge la giornata.
     func read(_ done: @escaping (String) -> Void) {
@@ -78,8 +79,10 @@ final class AgendaReader {
         let open = store.predicateForIncompleteReminders(withDueDateStarting: nil, ending: nil, calendars: nil)
         store.fetchReminders(matching: open) { openList in
             var reminders: [[String: Any]] = []
+            var ids: [String: String] = [:]
             for r in openList ?? [] {
                 guard let c = r.calendar else { continue }
+                ids[Self.key(r)] = r.calendarItemIdentifier
                 var item: [String: Any] = ["key": Self.key(r), "title": r.title ?? "Promemoria", "cal": c.calendarIdentifier,
                                            "priority": r.priority, "recurs": r.hasRecurrenceRules, "notes": String((r.notes ?? "").prefix(500))]
                 if let comps = r.dueDateComponents, let due = cal.date(from: comps) {
@@ -93,6 +96,8 @@ final class AgendaReader {
             full["remOK"] = openList != nil
             full["reminders"] = reminders
             let withOpen = full
+            let known = ids
+            DispatchQueue.main.async { self.localID.merge(known) { $1 } }
             // Completati oggi: servono a contare tra le cose fatte anche quelli spuntati nell'app Promemoria.
             let closed = self.store.predicateForCompletedReminders(withCompletionDateStarting: dayStart, ending: dayEnd, calendars: nil)
             self.store.fetchReminders(matching: closed) { closedList in
@@ -180,16 +185,32 @@ final class AgendaReader {
         }
     }
 
-    // Completa o riapre il promemoria con questa chiave. Restituisce false se non lo trova o non può salvarlo.
-    func setReminder(key: String, done: Bool) -> Bool {
-        guard key.hasPrefix("rem:") else { return false }
+    // Completa o riapre il promemoria con questa chiave, senza mai eliminarlo.
+    // Risponde false se non lo trova o non può salvarlo.
+    func setReminder(key: String, done: Bool, _ reply: @escaping (Bool) -> Void) {
+        guard key.hasPrefix("rem:") else { reply(false); return }
         var id = String(key.dropFirst(4))
         if let date = id.range(of: #"@\d+-\d+-\d+$"#, options: .regularExpression) { id.removeSubrange(date) }
-        let items = store.calendarItems(withExternalIdentifier: id) + [store.calendarItem(withIdentifier: id)].compactMap { $0 }
-        let matches = items.compactMap { $0 as? EKReminder }.filter { Self.key($0) == key }
-        guard let r = matches.first(where: { $0.isCompleted != done }) else { return !matches.isEmpty }
+        var near: [EKCalendarItem] = []
+        if let local = localID[key], let item = store.calendarItem(withIdentifier: local) { near.append(item) }
+        near += store.calendarItems(withExternalIdentifier: id)
+        let matches = near.compactMap { $0 as? EKReminder }.filter { Self.key($0) == key }
+        if !matches.isEmpty { reply(mark(matches, done)); return }
+        // Non sempre il Mac lo trova per identificativo: allora si cerca tra tutti i promemoria.
+        store.fetchReminders(matching: store.predicateForReminders(in: nil)) { all in
+            let found = (all ?? []).filter { Self.key($0) == key }
+            DispatchQueue.main.async { reply(!found.isEmpty && self.mark(found, done)) }
+        }
+    }
+
+    private func mark(_ items: [EKReminder], _ done: Bool) -> Bool {
+        guard let r = items.first(where: { $0.isCompleted != done }) else { return true }
         r.isCompleted = done
-        do { try store.save(r, commit: true); return true } catch { return false }
+        do { try store.save(r, commit: true); return true } catch {
+            NSLog("Promemoria: \(error)")
+            store.reset()
+            return false
+        }
     }
 
     // La scadenza fa parte della chiave: un promemoria ripetuto è un'attività nuova ogni volta.
