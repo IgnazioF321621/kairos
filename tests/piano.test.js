@@ -47,12 +47,12 @@ await pg.locator('li.task input[type=time]').fill('17:00');
 await sync(mk(23,E,R));assert(await pg.evaluate(()=>!!pending)); // non interrompe
 await pg.keyboard.press('Enter');await tick();
 await pg.locator('li.task',{hasText:'banca'}).locator('.chk').click();
-await pg.click('#startBtn');assert.match(await pg.textContent('#nNowSub'),/Timer avviato/);await pg.screenshot({path:OUT+'/h.png'});await pg.click('#resetBtn');
+await pg.click('#goBtn');assert.equal(await pg.textContent('#nState'),'In corso');await pg.screenshot({path:OUT+'/h.png'});await pg.click('#resetBtn');
 await pg.click('#sortTime');
 s=await st();console.log(JSON.stringify(s.t));
 await pg.screenshot({path:OUT+'/b.png'});
 await pg.clock.setFixedTime(new Date('2026-12-23T21:30:00+01:00'));await tick();
-console.log('sera:',await pg.innerText('.now3'));await pg.screenshot({path:OUT+'/i.png'});
+console.log('sera:',await pg.innerText('#panel'));await pg.screenshot({path:OUT+'/i.png'});
 // giorno dopo: banca ancora aperta, Preventivo spostato, riunione ricorrente
 await pg.clock.setFixedTime(new Date('2026-12-24T09:01:00+01:00'));await tick();
 await sync(mk(24,[ev('cal:st@2','Riunione team',24,10,11)],[R[1]]));

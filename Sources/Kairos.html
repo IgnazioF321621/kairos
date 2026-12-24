@@ -117,16 +117,23 @@ details.card summary{cursor:pointer;font-weight:600;list-style:none} details.car
 .upd{border:0;background:var(--short);color:#fff;border-radius:999px;font:inherit;font-size:13px;font-weight:600;padding:4px 14px;cursor:pointer} .upd:disabled{opacity:.7;cursor:default}
 .ver:hover{color:var(--text)}
 .hero{grid-column:1/-1}
-.hello{display:flex;justify-content:space-between;align-items:center;gap:8px 20px;flex-wrap:wrap;margin-bottom:14px}
-.hello h2{font-size:26px;line-height:1.2;letter-spacing:-.5px;color:var(--text);text-transform:none;margin:0;font-weight:650}
-.hello p{margin:0;color:var(--muted)}
-.now3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-.n{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-width:0}
-.n.main{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--card))}
-.n small{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
-.n b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:18px;line-height:1.3;font-weight:600;overflow-wrap:anywhere}
-.n span{display:block;font-size:14px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
-.pbar{height:8px;border-radius:4px;background:var(--line);margin-top:10px;overflow:hidden} .pbar i{display:block;height:100%;border-radius:4px;background:var(--short)}
+/* Pannello di controllo: colori presi dal logo, uguale con tema chiaro e scuro */
+.panel{--ink:#eef3f0;--dim:#9db0a8;--track:#374641;--red:#ee7468;--ok:#45c294;background:#1f2a27;color:var(--ink);border-radius:24px;padding:20px 26px 22px}
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:30px;font-size:14px;color:var(--dim)}
+.ptop button{border:0;border-radius:999px;background:var(--ok);color:#10201a;font:inherit;font-weight:650;padding:5px 14px;cursor:pointer}
+.pgrid{display:grid;grid-template-columns:1fr 270px 1fr;gap:28px;align-items:center}
+.num{font-family:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-weight:600;letter-spacing:-.02em;line-height:1}
+.panel .lab{font-size:13px;color:var(--dim)}
+.pname{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-size:17px;font-weight:600;line-height:1.25}
+.pnow{display:flex;align-items:center;gap:16px;min-height:72px}
+.go{flex:none;width:68px;height:68px;border-radius:50%;border:0;background:var(--red);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 0 6px color-mix(in srgb,var(--red) 22%,transparent)}
+.go:hover{filter:brightness(1.08)} .go:focus-visible,.ptop button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.go svg{fill:#1f2a27;width:28px;height:28px} .panel.run .go{background:var(--ok);box-shadow:0 0 0 6px color-mix(in srgb,var(--ok) 22%,transparent)}
+.pnext{margin-top:26px} .pnext .num{font-size:42px;margin:4px 0 8px} .pnext.late .num{color:var(--red);font-size:32px}
+.dial{display:block;width:100%;height:auto} .dial text{fill:var(--dim);font-size:12px;text-anchor:middle;dominant-baseline:central} .dial .t{fill:var(--ink);font-size:46px;font-weight:600}
+.gs{display:grid;grid-template-columns:1fr 1fr;gap:16px} .g{text-align:center} .g svg{width:100%;max-width:118px;height:auto} .g text{fill:var(--ink);text-anchor:middle;font-size:30px;font-weight:600} .g .of{font-size:13px;fill:var(--dim)}
+.g circle{transition:stroke-dashoffset .5s}
+.pend{display:grid;grid-template-columns:1fr 1fr;gap:16px;text-align:center;margin-top:20px} .pend .num{font-size:28px;margin-bottom:5px}
 .agenda{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 18px;margin-top:10px}
 .agenda div{display:grid;grid-template-columns:110px 1fr auto;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px} .agenda div:first-child{border-top:0}
 .agenda time,.agenda em{color:var(--muted);font-variant-numeric:tabular-nums;font-style:normal;font-size:13px} .agenda span{overflow-wrap:anywhere}
@@ -137,10 +144,6 @@ details.card summary{cursor:pointer;font-weight:600;list-style:none} details.car
 .fold:hover{color:var(--text)}
 .closed>:not(.cardhead){display:none!important} .closed .cardhead h2{margin:0} .closed .cardhead .link{display:none}
 .dayfold{margin-top:12px;color:var(--muted);font-size:14px}
-.goal{display:flex;gap:18px;align-items:center;margin-bottom:18px}
-.goal svg{flex:none} .goal svg circle{transition:stroke-dashoffset .5s}
-.goal text{font-size:24px;font-weight:650;fill:var(--text)}
-.goal strong{display:block;font-size:17px;font-weight:600} .goal span{color:var(--muted);font-size:13px}
 .bars{position:relative}
 .heat{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,1fr);gap:4px}
 .heat i{aspect-ratio:1;border-radius:4px;background:var(--line)} .heat i.z{visibility:hidden} .heat i.now{outline:2px solid var(--text);outline-offset:1px}
@@ -153,7 +156,7 @@ details.card summary{cursor:pointer;font-weight:600;list-style:none} details.car
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);padding:22px 24px;max-width:460px;width:calc(100% - 32px)} dialog::backdrop{background:rgba(0,0,0,.35)}
 dialog h3{margin:0 0 12px;font-size:18px} dialog dt{font-weight:600;margin-top:12px} dialog dt small{color:var(--muted);font-weight:400;margin-left:6px} dialog dd{margin:2px 0 0;color:var(--muted);font-size:14px}
 dialog .sm{margin-top:18px}
-@media (max-width:760px){.now3{grid-template-columns:1fr;gap:10px}.hello h2{font-size:23px}.agenda div{grid-template-columns:96px 1fr}.agenda em{display:none}}
+@media (max-width:760px){.panel{padding:18px}.pgrid{grid-template-columns:1fr;gap:22px}.dial{max-width:280px;margin:0 auto;grid-row:1}.pgrid>:nth-child(2){grid-row:1}.agenda div{grid-template-columns:96px 1fr}.agenda em{display:none}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 .col details.card{align-self:stretch}
 :root{color-scheme:light dark}
@@ -168,13 +171,24 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
   </header>
   <div class="banner" id="banner"></div>
   <section class="hero">
-    <div class="hello"><div><h2 id="hello"></h2><p id="helloSub"></p></div><button class="sm ok" id="goProps"></button></div>
-    <div class="now3">
-      <div class="n main"><small>Adesso</small><b id="nNow"></b><span id="nNowSub"></span></div>
-      <div class="n"><small>Dopo</small><b id="nNext"></b><span id="nNextSub"></span></div>
-      <div class="n"><small>La tua giornata</small><b id="nDay"></b><div class="pbar"><i id="nBar"></i></div><span id="nDaySub"></span></div>
+    <div class="panel" id="panel">
+      <div class="ptop"><span id="hello"></span><button id="goProps"></button></div>
+      <div class="pgrid">
+        <div>
+          <div class="pnow"><button class="go" id="goBtn"></button><div><div class="lab" id="nState"></div><div class="pname" id="nNow"></div></div></div>
+          <div class="pnext" id="nNextBox"><div class="lab">Prossima</div><div class="num" id="nIn"></div><div class="pname" id="nNext"></div></div>
+        </div>
+        <svg class="dial" id="dial" viewBox="0 0 270 250" role="img"></svg>
+        <div>
+          <div class="gs">
+            <div class="g" id="gTasks"></div>
+            <div class="g" id="gPom"></div>
+          </div>
+          <div class="pend"><div><div class="num" id="nLeft"></div><div class="lab">da fare</div></div><div><div class="num" id="nEnd"></div><div class="lab">fine</div></div></div>
+        </div>
+      </div>
     </div>
-    <button class="fold dayfold" data-fold="day">Vedi tutti gli orari di oggi</button>
+    <button class="fold dayfold" data-fold="day">Orari di oggi</button>
     <div class="agenda" id="agenda"></div>
   </section>
 
@@ -202,10 +216,6 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
 
   <section class="card">
     <h2>I tuoi progressi</h2>
-    <div class="goal">
-      <svg width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" fill="none" stroke="var(--line)" stroke-width="9"/><circle id="gRing" cx="48" cy="48" r="40" fill="none" stroke="var(--focus)" stroke-width="9" stroke-linecap="round" transform="rotate(-90 48 48)"/><text id="gNum" x="48" y="56" text-anchor="middle"></text></svg>
-      <div><strong id="gText"></strong><span id="gSub"></span></div>
-    </div>
     <div class="stats">
       <div class="stat"><b id="sMin">0</b><span>minuti di focus oggi</span></div>
       <div class="stat"><b id="sWeek">0</b><span>pomodori in 7 giorni</span></div>
@@ -282,6 +292,7 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
 <script>
 // Versione standard: grande cambiamento . novità . correzione. Aggiornare anche Info.plist
 const VERSIONS = [
+  ['2.3.0','24 dicembre 2026','Pannello di controllo in alto: quadrante della giornata, indicatori di attività e pomodori, conto alla rovescia e pulsante di avvio.'],
   ['2.2.0','24 dicembre 2026','Parte alta più chiara: cosa fai adesso, cosa viene dopo e a che punto è la giornata. Attività e Proposte si aprono e si chiudono con un clic. Le ultime 12 settimane ora hanno giorni, mesi e legenda.'],
   ['2.1.1','23 dicembre 2026','Le attività programmate stanno sopra, le proposte sotto. Quando confermi una proposta, sale tra le attività.'],
   ['2.1.0','23 dicembre 2026','L’app ora si chiama Kairos, il momento giusto. Si aggiorna da sola con il pulsante Aggiorna.'],
@@ -748,7 +759,7 @@ function planTick(){
   if(pending){ const d = pending; pending = null; applySync(d); }
   const now = nowMin(), idle = Date.now()-lastAsk;
   if((S.plan.brief !== S.day && now >= toMin(S.plan.start) && idle > 60000) || (+S.plan.every && idle >= S.plan.every*60000)) requestSync();
-  const s = Math.ceil(now/5); if(s !== lastPlanSlot){ lastPlanSlot = s; render(); } // gli orari seguono l'orologio
+  if(now !== lastPlanSlot){ lastPlanSlot = now; render(); } // gli orari seguono l'orologio
 }
 $('syncNow').onclick = () => { $('syncInfo').textContent = 'Sincronizzo…'; requestSync(); };
 $('okAll').onclick = () => { [...S.props].sort((a,b)=>(slots.get(a)?.from ?? 9999)-(slots.get(b)?.from ?? 9999)).forEach(confirmProp); save(); render(); };
@@ -767,13 +778,6 @@ function renderStats(){
   const back = n => { const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()-n); return d; };
   const cnt = d => per.get(dayKey(d)) || 0, today = cnt(Date.now()), goal = S.settings.goal;
   $('sMin').textContent = S.log.filter(l=>dayKey(l.t)===dayKey(Date.now())).reduce((a,l)=>a+l.min,0);
-  // obiettivo
-  const c = 2*Math.PI*40, g = $('gRing'), part = Math.min(1, today/goal);
-  g.style.display = today ? '' : 'none'; g.setAttribute('stroke-dasharray', c); g.setAttribute('stroke-dashoffset', c*(1-part));
-  $('gNum').textContent = today;
-  const left = goal-today;
-  $('gText').textContent = left<=0 ? 'Obiettivo raggiunto 🎉' : today===0 ? 'Si parte dal primo' : left===1 ? 'Ne manca uno solo' : `Ne mancano ${left}`;
-  $('gSub').textContent = `Obiettivo di oggi: ${goal} pomodor${goal===1?'o':'i'}`;
   // giorni di fila
   let streak = today ? 1 : 0;
   for(let n=1; n<3650; n++){ const d = back(n); if(cnt(d)) streak++; else if(d.getDay()%6 !== 0) break; }
@@ -806,8 +810,11 @@ function renderStats(){
   $('heat').onmouseleave = () => { $('hInfo').textContent = rest; };
 }
 // ---------- la giornata in alto ----------
-const span = (a,b) => `dalle ${hm(a)} alle ${hm(b)}`;
-const hours = m => m>=60 ? Math.floor(m/60)+' h'+(m%60 ? ' '+m%60+' min' : '') : m+' min';
+const hours = m => m>=60 ? Math.floor(m/60)+'h'+(m%60 ? ' '+m%60 : '') : m+' min';
+// Indicatore ad arco (270 gradi) con il numero al centro
+const GA = 2*Math.PI*44*.75;
+const gauge = (label, val, max) => { const full = val>=max && max>0, f = max ? Math.min(1, val/max) : 0;
+  return `<svg viewBox="0 0 110 104" role="img" aria-label="${label}: ${val} di ${max}"><g fill="none" stroke-width="11" stroke-linecap="round" transform="rotate(135 55 55)"><circle cx="55" cy="55" r="44" stroke="var(--track)" stroke-dasharray="${GA} 999"/>${f ? `<circle cx="55" cy="55" r="44" stroke="var(${full?'--ok':'--red'})" stroke-dasharray="${GA*f} 999"/>` : ''}</g><text class="num" x="55" y="62">${val}</text><text class="of" x="55" y="82">su ${max}</text></svg><div class="lab">${label}</div>`; };
 // Attività confermate e impegni di calendario di oggi, in ordine di orario
 function dayItems(){
   const mine = S.tasks.filter(t=>!t.completed && slots.get(t));
@@ -818,33 +825,32 @@ function dayItems(){
 function renderHero(){
   const h = new Date().getHours(), now = nowMin(), items = dayItems();
   const open = S.tasks.filter(t=>!t.completed), done = S.tasks.length-open.length, n = S.props.length;
-  $('hello').textContent = (h<5||h>=18 ? 'Buonasera' : h<13 ? 'Buongiorno' : 'Buon pomeriggio')+(HOST?.name ? ', '+HOST.name : '');
   const date = new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
-  $('helloSub').textContent = date[0].toUpperCase()+date.slice(1);
+  $('hello').textContent = (h<5||h>=18 ? 'Buonasera' : h<13 ? 'Buongiorno' : 'Buon pomeriggio')+(HOST?.name ? ', '+HOST.name : '')+' · '+date;
   $('goProps').style.display = n ? '' : 'none';
-  $('goProps').textContent = n===1 ? '1 proposta da confermare' : n+' proposte da confermare';
-  // adesso
-  const cur = S.tasks.find(t=>t.id===S.currentTask), here = items.find(i=>i.a<=now && i.b>now);
-  let busyWith = null, a, b;
-  if(T.endAt && T.mode==='focus'){ busyWith = cur || {}; a = cur ? cur.name : 'Concentrazione'; b = 'Timer avviato, fino alle '+hm(minOf(T.endAt)); }
-  else if(T.endAt){ a = LABEL[T.mode]; b = 'Fino alle '+hm(minOf(T.endAt)); }
-  else if(here){ busyWith = here.t || here; a = here.name; b = 'Fino alle '+hm(here.b); }
-  else { a = 'Niente in corso'; b = cur && !cur.completed ? `Premi Avvia per «${cur.name}»` : open.length ? 'Scegli un’attività e premi Avvia' : 'Nessuna attività da fare'; }
-  $('nNow').textContent = a; $('nNowSub').textContent = b;
-  // dopo
+  $('goProps').textContent = n===1 ? '1 proposta' : n+' proposte';
+  // adesso: il pulsante avvia o ferma il timer
+  const cur = open.find(t=>t.id===S.currentTask), here = items.find(i=>i.a<=now && i.b>now), run = !!T.endAt;
+  $('panel').classList.toggle('run', run);
+  $('goBtn').innerHTML = run ? '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="1.5"/><rect x="14" y="4" width="5" height="16" rx="1.5"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M8 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 8 4.500z"/></svg>';
+  $('goBtn').title = run ? 'Metti in pausa' : 'Avvia'; $('goBtn').setAttribute('aria-label', $('goBtn').title);
+  const doing = T.mode!=='focus' ? LABEL[T.mode] : cur ? cur.name : 'Scegli un’attività';
+  $('nState').textContent = run ? 'In corso' : here && here.t!==cur ? 'Adesso' : 'Pronta';
+  $('nNow').textContent = !run && here ? here.name : doing;
+  // prossima
+  const busyWith = run && T.mode==='focus' ? cur : here ? here.t||here : null;
   const next = items.find(i=>i.a>=now && (i.t||i)!==busyWith), left = open.filter(t=>t!==busyWith);
   const late = left.find(t=>slots.get(t)?.to<=now) || left.find(t=>!slots.get(t));
-  if(next){ a = next.name; b = !next.busy && next.t.at==null && next.a-now<=5 ? 'Puoi iniziare subito, circa '+hours(next.b-next.a) : span(next.a,next.b).replace('d','D'); }
-  else if(late && slots.get(late)){ a = late.name; b = 'Era prevista alle '+hm(slots.get(late).from)+', ancora da fare'; }
-  else if(late){ a = late.name; b = now>=toMin(S.plan.end) ? `La tua giornata finisce alle ${S.plan.end}` : 'Oggi non c’è più posto'; }
-  else { a = 'Nient’altro oggi'; b = n ? 'Puoi confermare una proposta' : ''; }
-  $('nNext').textContent = a; $('nNextSub').textContent = b;
-  // giornata
-  const total = S.tasks.length, min = open.reduce((x,t)=>x+Math.max(0,t.est-t.done)*S.settings.focus,0);
-  const ends = open.map(t=>slots.get(t)?.to).filter(x=>x!=null);
-  $('nDay').textContent = !total ? 'Ancora vuota' : !open.length ? 'Tutto fatto' : done===1 ? `1 attività fatta su ${total}` : `${done} attività fatte su ${total}`;
-  $('nBar').style.width = (total ? done/total*100 : 0)+'%';
-  $('nDaySub').textContent = !open.length ? '' : `Restano ${hours(min)} di lavoro`+(ends.length===open.length && Math.max(...ends)>now ? `, finisci verso le ${hm(Math.max(...ends))}` : '');
+  $('nNextBox').classList.toggle('late', !next && !!late);
+  $('nIn').textContent = next ? (next.a-now<=5 && !next.busy && next.t.at==null ? 'Subito' : next.a===now ? 'Ora' : 'tra '+hours(next.a-now)) : late ? 'In ritardo' : '–';
+  $('nNext').textContent = next ? next.name : late ? late.name : 'Libero';
+  // indicatori
+  const today = S.log.filter(l=>dayKey(l.t)===dayKey(Date.now())).length;
+  $('gTasks').innerHTML = gauge('Attività', done, S.tasks.length); $('gPom').innerHTML = gauge('Pomodori', today, S.settings.goal);
+  const min = open.reduce((x,t)=>x+Math.max(0,t.est-t.done)*S.settings.focus,0), ends = open.map(t=>slots.get(t)?.to);
+  const end = open.length && ends.every(x=>x>now) ? Math.max(...ends) : null;
+  $('nLeft').textContent = hours(min); $('nEnd').textContent = end ? hm(end) : '–';
+  renderDial(now, items);
   // orari
   const box = $('agenda'); box.innerHTML = ''; box.style.display = S.ui.day ? '' : 'none';
   if(!items.length) box.innerHTML = '<div><span>Nessun orario per oggi.</span></div>';
@@ -854,10 +860,28 @@ function renderHero(){
     if(i.a<=now && i.b>now) d.className = 'cur'; d.append(t,x,e); box.append(d);
   });
   // sezioni aperte o chiuse
-  $('nTasks').textContent = total ? `(${open.length} da fare)` : ''; $('nProps').textContent = n ? `(${n})` : '';
+  $('nTasks').textContent = S.tasks.length ? `(${open.length} da fare)` : ''; $('nProps').textContent = n ? `(${n})` : '';
   $('taskCard').classList.toggle('closed', !S.ui.tasks); $('planCard').classList.toggle('closed', !S.ui.props);
   document.querySelectorAll('[data-fold]').forEach(f=>f.setAttribute('aria-expanded', S.ui[f.dataset.fold]));
 }
+// Quadrante della giornata: l'arco va dall'inizio alla fine, i tratti colorati sono gli impegni, la lancetta è adesso
+function renderDial(now, items){
+  const from = Math.floor(Math.min(toMin(S.plan.start), now, ...items.map(i=>i.a))/60)*60, to = Math.max(from+60, Math.min(1440, Math.ceil(Math.max(toMin(S.plan.end), now+1, ...items.map(i=>i.b))/60)*60));
+  const cx = 135, cy = 132, ang = m => (135+(m-from)/(to-from)*270)*Math.PI/180;
+  const pt = (m,r) => [(cx+r*Math.cos(ang(m))).toFixed(1), (cy+r*Math.sin(ang(m))).toFixed(1)];
+  const arc = (a,b,r) => `M${pt(a,r)}A${r} ${r} 0 ${(b-a)/(to-from)*270>180?1:0} 1 ${pt(b,r)}`;
+  let g = `<path d="${arc(from,to,92)}" fill="none" stroke="var(--track)" stroke-width="20" stroke-linecap="round"/>`;
+  items.forEach(i=>{ const pad = (to-from)/270; // un grado di stacco tra un impegno e l'altro
+    g += `<path d="${arc(i.a, Math.max(i.a+pad, i.b-pad), 92)}" fill="none" stroke="var(--red)" stroke-width="20" opacity="${i.b<=now ? .35 : 1}"><title></title></path>`; });
+  const step = [60,120,180,240].find(x=>(to-from)/x<=9);
+  for(let m=from; m<=to; m+=step){ const [x,y] = pt(m,118); g += `<text x="${x}" y="${y}">${m/60}</text>`; }
+  const [x1,y1] = pt(now,72), [x2,y2] = pt(now,107);
+  g += `<path d="M${x1} ${y1}L${x2} ${y2}" stroke="#1f2a27" stroke-width="10" stroke-linecap="round"/><path d="M${x1} ${y1}L${x2} ${y2}" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>`;
+  g += `<text class="t num" x="${cx}" y="${cy}">${hm(now)}</text>`;
+  $('dial').innerHTML = g; $('dial').setAttribute('aria-label', `Sono le ${hm(now)}, impegni di oggi: ${items.length}`);
+  $('dial').querySelectorAll('title').forEach((t,k)=>{ t.textContent = `${hm(items[k].a)}–${hm(items[k].b)} ${items[k].name}`; });
+}
+$('goBtn').onclick = () => $('startBtn').click();
 document.querySelectorAll('[data-fold]').forEach(f=>f.onclick = () => { S.ui[f.dataset.fold] = !S.ui[f.dataset.fold]; save(); render(); });
 $('goProps').onclick = () => { S.ui.props = true; save(); render(); $('planCard').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block:'start'}); };
 $('verBtn').textContent = 'v'+VERSIONS[0][0];
