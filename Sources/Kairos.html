@@ -112,6 +112,12 @@ li.task.wait .nm{color:var(--muted)} .spent{color:var(--muted);font-size:12px}
 .lrow .l2{display:flex;gap:4px;align-items:center;margin-top:8px;flex-wrap:wrap;font-size:13px;color:var(--muted)} .lrow .l2 .link{margin-left:auto;font-size:13px}
 .dbtn{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:0} .dbtn.on{background:var(--short);border-color:var(--short);color:#fff}
 .lrow.off .l1{opacity:.5}
+.fixbtns{display:flex;gap:8px;align-items:center} .ptop #goFix{background:none;box-shadow:inset 0 0 0 1px var(--track);color:var(--ink)} .ptop #goFix.off{background:var(--red);color:#1f2a27;box-shadow:none}
+#fixBox{max-width:560px} #fixBox .lead{margin:0 0 8px;color:var(--muted);font-size:14px} .seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px} #fixBox .seg .sm{margin:0} .seg .on{background:var(--text);border-color:var(--text);color:var(--card)}
+.frow{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;padding:9px 0;border-top:1px solid var(--line)} .frow b{font-weight:600;overflow-wrap:anywhere} .frow small{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;grid-column:1} .frow select{grid-column:2;grid-row:1/3} .frow.tom b{color:var(--muted)} .frow small.no{color:var(--focus)}
+.wknav{display:flex;align-items:center;gap:8px;font-size:14px;margin-bottom:12px} .wknav span{flex:1;text-align:center;font-weight:600}
+.wrow{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:14px;margin-bottom:10px} .wrow span{overflow-wrap:anywhere} .wrow em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums} .wrow i{grid-column:1/-1;height:8px;border-radius:4px;background:var(--line);overflow:hidden} .wrow i::before{content:'';display:block;height:100%;width:var(--w);background:var(--focus);border-radius:4px}
+.erow{display:grid;grid-template-columns:1fr auto;gap:12px;font-size:14px;padding:7px 0;border-top:1px solid var(--line)} .erow span{overflow-wrap:anywhere} .erow em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums}
 .sm.ok{background:var(--short);border-color:var(--short);color:#fff}
 .cardhead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .warn{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:13px;margin-bottom:10px}
@@ -179,7 +185,7 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
   <div class="banner" id="banner"></div>
   <section class="hero">
     <div class="panel" id="panel">
-      <div class="ptop"><span id="hello"></span><button id="goProps"></button></div>
+      <div class="ptop"><span id="hello"></span><span class="fixbtns"><button id="goFix" style="display:none">Risistema la giornata</button><button id="goProps"></button></span></div>
       <div class="pgrid">
         <div>
           <div class="pnow"><button class="go" id="goBtn"></button><div><div class="lab" id="nState"></div><div class="pname" id="nNow"></div></div></div>
@@ -226,6 +232,17 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
     <p class="p12">Kairos tiene liberi questi momenti e mette il lavoro attorno.</p>
     <div id="life"></div>
     <button class="sm" id="lifeAdd">Aggiungi un momento</button>
+  </section>
+
+  <section class="card" id="weekCard">
+    <div class="cardhead"><h2><button class="fold" data-fold="week">Riepilogo della settimana</button></h2></div>
+    <div class="wknav"><button class="sm" id="wkPrev" aria-label="Settimana precedente">‹</button><span id="wkName"></span><button class="sm" id="wkNext" aria-label="Settimana successiva">›</button></div>
+    <div class="stats"><div class="stat"><b id="wkTime"></b><span>di concentrazione</span></div><div class="stat"><b id="wkBefore"></b><span>la settimana prima</span></div><div class="stat"><b id="wkDone"></b><span>attività completate</span></div></div>
+    <h3 class="h12">Dove è andato il tempo</h3>
+    <div id="wkBars" style="margin-top:10px"></div>
+    <h3 class="h12">Le tue stime</h3>
+    <p class="p12" id="wkSay"></p>
+    <div id="wkEst"></div>
   </section>
 
   <section class="card">
@@ -295,6 +312,8 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
         <label for="pDef">Pomodori per un promemoria senza durata</label><input type="number" id="pDef" min="1" max="20">
         <label for="pUndated">Proponi anche i promemoria senza data</label><input type="checkbox" id="pUndated">
       </div>
+      <div class="set"><label for="pWrite">Scrivi le attività aggiunte a mano nel calendario «Kairos»</label><input type="checkbox" id="pWrite"></div>
+      <p class="note" id="writeNote"></p>
       <div class="srcs" id="srcs"></div>
       <p class="note"><button class="link" id="undismiss">Riproponi le attività eliminate</button></p>
     </div>
@@ -303,11 +322,13 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
   </div>
 </div>
 <dialog id="verBox"><h3>Novità di Kairos</h3><dl id="verList" style="margin:0"></dl><p class="note" id="updInfo"></p><button class="sm" id="verClose">Chiudi</button> <button class="sm" id="updCheck">Cerca aggiornamenti</button></dialog>
+<dialog id="fixBox"><h3>Risistema la giornata</h3><p class="lead" id="fixLead"></p><div class="seg" id="fixFrom"></div><div id="fixList"></div><button class="sm" id="fixNo">Annulla</button> <button class="sm ok" id="fixYes">Applica</button></dialog>
 <dialog id="updBox"><h3 id="updTitle"></h3><p style="margin:0">Kairos scarica la nuova versione, la installa e si riapre da sola. Attività e statistiche restano.</p><button class="sm" id="updNo">Più tardi</button> <button class="sm ok" id="updYes">Aggiorna e riapri</button></dialog>
 
 <script>
 // Versione standard: grande cambiamento . novità . correzione. Aggiornare anche Info.plist
 const VERSIONS = [
+  ['2.6.0','24 dicembre 2026','Risistema la giornata: nuovi orari quando qualcosa cambia e proposte su cosa spostare a domani. Dalla barra dei menu avvii, metti in pausa e cambi attività. Riepilogo della settimana con il tempo per attività e le stime. Le attività aggiunte a mano compaiono nel calendario «Kairos» dell’app Calendario.'],
   ['2.5.0','24 dicembre 2026','Gli orari contano pause brevi e lunghe. Con Tempo per me, pranzo e altri momenti restano liberi e il lavoro si organizza attorno.'],
   ['2.4.0','24 dicembre 2026','Se spunti un’attività nata da un promemoria, si completa anche in Promemoria. Quelle non finite si riprendono il giorno dopo con i pomodori rimasti. Kairos si apre da sola quando accendi il Mac.'],
   ['2.3.0','24 dicembre 2026','Pannello di controllo in alto: quadrante della giornata, indicatori di attività e pomodori, conto alla rovescia e pulsante di avvio.'],
@@ -330,10 +351,11 @@ const defaults = {
   // Tempo per me: momenti protetti, il lavoro si organizza attorno (days: 0 = domenica)
   life:[{id:'pranzo', name:'Pranzo', from:'13:00', to:'14:00', days:[0,1,2,3,4,5,6]}, {id:'passeggiata', name:'Passeggiata', from:'16:30', to:'17:00', days:[0,1,2,3,4,5,6]}],
   lifeSkip:{}, lifeTold:{},
-  ui:{tasks:true, props:true, day:false, life:true}, // sezioni aperte o chiuse
+  ui:{tasks:true, props:true, day:false, life:true, week:true}, // sezioni aperte o chiuse
   props:[], later:[], dismissed:{}, hidden:{}, learn:{}, auto:{}, carry:{}, // carry: pomodori già fatti e rimasti dei promemoria spostati a un'altra data
-  busy:[],
-  plan:{last:0, brief:null, every:60, start:'09:00', end:'18:00', def:2, undated:false, on:{}, sources:[], err:null}
+  busy:[], hold:null, fixTold:null, // hold: oggi si riparte non prima di quest'ora
+  finished:[], // attività completate: [{t, id, name, est:previsti all'inizio, used:fatti}]
+  plan:{last:0, brief:null, every:60, start:'09:00', end:'18:00', def:2, undated:false, write:true, wrote:null, on:{}, sources:[], err:null}
 };
 let S;
 // Quando gira dentro l'app per Mac, i dati arrivano dall'app (window.FocusHost)
@@ -418,16 +440,16 @@ function setMode(m, autostart=false){
   if(autostart) start();
   save(); render();
 }
-function start(){ audio(); T.endAt = Date.now() + remaining()*1000; T.remaining = null; save(); render(); }
+function start(){ audio(); if(T.mode==='focus') S.hold = null; T.endAt = Date.now() + remaining()*1000; T.remaining = null; save(); render(); }
 function pause(){ T.remaining = remaining(); T.endAt = null; save(); render(); }
 function finish(natural){
   const was = T.mode; let over = null;
   if(was==='focus'){
     if(natural){
       T.count++;
-      S.log.push({t:Date.now(), min:S.settings.focus, task:S.currentTask});
       const task = S.tasks.find(x=>x.id===S.currentTask);
-      if(task){ task.done++; over = needsAnswer(task) ? task : null; }
+      S.log.push({t:Date.now(), min:S.settings.focus, task:S.currentTask, name:task?.name, own:!!task && !task.src});
+      if(task){ task.first ??= task.est; task.done++; over = needsAnswer(task) ? task : null; }
     }
     const next = (natural && T.count % S.settings.every === 0) ? 'long' : 'short';
     if(natural){ playSound('break'); notify('Pomodoro completato 🍅', over ? `Pomodori previsti finiti per «${over.name}»: l’hai completata?` : next==='long' ? `Ottimo lavoro! Pausa lunga di ${S.settings.long} minuti.` : `Fai una pausa di ${S.settings.short} minuti.`); }
@@ -544,6 +566,7 @@ function renderTasks(){
       // aggiorna senza ridisegnare la lista (così il doppio clic per rinominare funziona)
       document.querySelectorAll('li.task').forEach(x => x.classList.toggle('cur', x === li));
       if(T.mode === 'focus') $('curTask').textContent = t.name;
+      pushMenu();
     };
     li.querySelector('.chk').onclick = e => { e.stopPropagation(); setCompleted(t, !t.completed); };
     li.querySelectorAll('.est').forEach(b => b.onclick = e => { e.stopPropagation(); setEst(t, +b.dataset.d); });
@@ -634,8 +657,13 @@ function computePlan(){
   const end = toMin(S.plan.end), free = at => { for(;;){ const hit = busy.find(([a,b]) => a < at+F && b > at); if(!hit) return at+F <= end ? at : null; at = hit[1]; } };
   let at = Math.max(toMin(S.plan.start), Math.ceil(nowMin()/5)*5), row = T.count % S.settings.every, last = null;
   if(T.endAt && T.mode!=='focus') at = Math.max(at, minOf(T.endAt)); // pausa in corso
-  const floating = all.filter(t=>t.at==null).sort((a,b)=>rankOf(b)-rankOf(a));
-  if(T.endAt && T.mode==='focus') floating.sort((a,b)=>(b.id===S.currentTask)-(a.id===S.currentTask));
+  if(S.hold?.day===S.day) at = Math.max(at, S.hold.at);
+  // prima le attività confermate, poi le proposte: una proposta non toglie il posto a ciò che hai già deciso
+  const floating = all.filter(t=>t.at==null).sort((a,b)=>open.includes(b)-open.includes(a) || rankOf(b)-rankOf(a));
+  if(T.endAt && T.mode==='focus'){
+    floating.sort((a,b)=>(b.id===S.currentTask)-(a.id===S.currentTask));
+    if(floating[0] && floating[0].id===S.currentTask) at = Math.max(0, minOf(T.endAt)-F); // il pomodoro in corso conta da quando è partito
+  }
   for(const t of floating){
     const back = [at,row,last,longBreaks.length], got = [], n = left(t);
     for(let i=0;i<n;i++){
@@ -681,7 +709,7 @@ function whenButton(t){
     let over = false; const was = i.value;
     const end = ok => {
       if(over) return; over = true;
-      if(ok && i.value !== was){ t.at = i.value ? toMin(i.value) : null; t.moved = true; if(t.at==null) delete t.dur; save(); }
+      if(ok && i.value !== was){ t.at = i.value ? toMin(i.value) : null; t.moved = true; delete t.home; if(t.at==null) delete t.dur; save(); }
       render();
     };
     i.onclick = ev => ev.stopPropagation();
@@ -702,6 +730,8 @@ const todo = t => !t.completed && !waiting(t);
 const needsAnswer = t => todo(t) && t.done > 0 && t.done >= t.est; // pomodori previsti finiti: completata o no?
 function setCompleted(t, yes){
   t.completed = yes; t.wait = null;
+  S.finished = S.finished.filter(f=>!(f.id===t.id && dayKey(f.t)===S.day));
+  const used = (t.spent||0)+(t.done||0); if(yes) S.finished.push({t:Date.now(), id:t.id, name:t.name, est:t.first ?? t.est, used});
   if(t.src?.kind==='rem'){
     delete S.carry[series(t.src.key)];
     if(HOST) HOST.post({type:'reminder', key:t.src.key, done:yes}); // la spunta vale anche in Promemoria
@@ -772,6 +802,91 @@ function renderPlan(){
   }
 }
 const sourceOn = id => S.plan.on[id] ?? (S.plan.sources.find(c=>c.id===id)?.on ?? true);
+
+// ----- risistema la giornata -----
+const running = t => !!T.endAt && T.mode==='focus' && t.id===S.currentTask;
+const isMeeting = t => t.src?.kind==='cal' && t.at!=null && !t.moved;
+// Fuori piano: non c'è più posto oggi, oppure l'orario fisso è già passato
+const offPlan = () => S.tasks.filter(t => todo(t) && !running(t) && !isMeeting(t) && (!slots.get(t) || slots.get(t).to<=nowMin()));
+let fix = null; // {wait: minuti in più prima di ripartire, pick: attività -> scelta di Ignazio}
+function fixStart(){ // da quando si può ripartire: adesso, o alla fine dell'impegno in corso
+  const now = nowMin(), meet = S.busy.filter(b=>b.from<=now && b.to>now).sort((a,b)=>b.to-a.to)[0];
+  return {meet, at:meet ? meet.to : Math.ceil(now/5)*5};
+}
+function fixApply(t, what, from){
+  if(what==='done') t.completed = true;
+  else if(what==='tomorrow') t.wait = S.day;
+  else if(t.at!=null && !running(t) && (isMeeting(t) ? slots.get(t)?.to<=nowMin() : t.at<from)){ if(!t.src) t.home ??= t.at; t.at = null; t.moved = true; delete t.dur; }
+}
+// Prova le scelte senza toccare niente e restituisce i nuovi orari
+function fixTry(){
+  const open = S.tasks.filter(todo), old = new Map(slots), from = fixStart().at+fix.wait, hold = S.hold, kept = open.map(t=>({...t}));
+  const plan = open.map(t => ({t, was:old.get(t), what:fix.pick.get(t) || (isMeeting(t) && old.get(t)?.to<=nowMin() ? 'done' : 'today')}));
+  const run = () => {
+    S.hold = fix.wait ? {day:S.day, at:from} : null;
+    plan.forEach(p=>fixApply(p.t, p.what, from)); computePlan(); plan.forEach(p=>{ p.now = p.what==='today' ? slots.get(p.t) : null; });
+    open.forEach((t,i)=>{ for(const k in t) if(!(k in kept[i])) delete t[k]; Object.assign(t, kept[i]); }); S.hold = hold; computePlan();
+  };
+  run();
+  const lost = plan.filter(p=>p.what==='today' && !p.now && !fix.pick.has(p.t) && !running(p.t));
+  if(lost.length){ lost.forEach(p=>{ p.what = 'tomorrow'; }); run(); }
+  return {plan, from};
+}
+function renderFix(){
+  const {meet, at} = fixStart(), {plan} = fixTry();
+  $('fixLead').textContent = meet ? `«${meet.name||'Impegno'}» finisce alle ${hm(meet.to)}. Se si allunga, scegli quando riparti.` : 'Quando riparti con il lavoro?';
+  $('fixFrom').replaceChildren(...[0,15,30,60].map(m=>{ const b = document.createElement('button'); b.type = 'button'; b.className = 'sm'+(fix.wait===m ? ' on' : ''); b.setAttribute('aria-pressed', fix.wait===m);
+    b.textContent = !m && !meet ? 'Subito' : 'Alle '+hm(Math.min(1439,at+m)); b.onclick = () => { fix.wait = m; renderFix(); }; return b; }));
+  const box = $('fixList'); box.replaceChildren(); const time = s => s ? hm(s.from)+'–'+hm(s.to) : '';
+  if(!plan.length) box.innerHTML = '<div class="empty">Nessuna attività da sistemare.</div>';
+  plan.sort((a,b)=>(a.now?.from ?? 9999)-(b.now?.from ?? 9999)).forEach(p=>{
+    const d = document.createElement('div'), n = document.createElement('b'), x = document.createElement('small'), c = document.createElement('select');
+    d.className = 'frow'+(p.what!=='today' ? ' tom' : ''); n.textContent = p.t.name;
+    const was = time(p.was), now = time(p.now);
+    x.textContent = p.what==='done' ? (p.t.src?.kind==='rem' ? 'Si completa anche in Promemoria' : 'Completata') : p.what==='tomorrow' ? (fix.pick.has(p.t) && was ? `Era alle ${was}` : 'Oggi non c’è più posto') : !now ? 'Oggi non c’è posto: resta senza orario' : was && was!==now ? `${now}, era ${was}` : now;
+    x.classList.toggle('no', p.what==='today' && !now);
+    c.setAttribute('aria-label', p.t.name); [['today','Oggi'],['tomorrow','Domani'],['done','Già fatta']].forEach(([v,l])=>c.add(new Option(l,v,false,v===p.what)));
+    c.disabled = running(p.t); c.onchange = () => { fix.pick.set(p.t, c.value); renderFix(); };
+    d.append(n,x,c); box.append(d);
+  });
+  $('fixYes').disabled = !plan.length;
+}
+function openFix(){ fix = {wait:0, pick:new Map()}; renderFix(); if(!$('fixBox').open) $('fixBox').showModal(); }
+$('goFix').onclick = openFix; $('fixNo').onclick = () => $('fixBox').close(); $('fixBox').addEventListener('close', () => { fix = null; });
+$('fixYes').onclick = () => {
+  const {plan, from} = fixTry(), tomorrow = new Date(); tomorrow.setHours(12,0,0,0); tomorrow.setDate(tomorrow.getDate()+1);
+  S.hold = fix.wait ? {day:S.day, at:from} : null;
+  for(const {t,what} of plan){
+    if(what==='done') setCompleted(t, true);
+    else if(what==='tomorrow' && t.src?.kind==='cal'){ S.tasks = S.tasks.filter(x=>x!==t); S.later.push(Object.assign(t,{day:tomorrow.getTime()})); } // gli eventi tornano domani tra le proposte
+    else fixApply(t, what, from);
+  }
+  computePlan();
+  if(!T.endAt && !S.tasks.some(t=>t.id===S.currentTask && todo(t))) S.currentTask = S.tasks.filter(t=>todo(t) && slots.get(t)).sort((a,b)=>slots.get(a).from-slots.get(b).from)[0]?.id ?? null;
+  const n = plan.filter(p=>p.what==='tomorrow').length;
+  $('fixBox').close(); save(); render(); toast('Giornata risistemata.'+(n ? ` ${n===1 ? 'Un’attività passa' : n+' attività passano'} a domani.` : ''));
+};
+
+// ----- barra dei menu del Mac -----
+function pushMenu(){
+  if(!HOST) return;
+  const open = S.tasks.filter(todo).sort((a,b)=>(slots.get(a)?.from ?? 9999)-(slots.get(b)?.from ?? 9999)), brk = T.mode!=='focus';
+  const cur = open.find(t=>t.id===(panelTask || S.currentTask));
+  const m = {type:'menu', toggle:T.endAt ? 'Metti in pausa' : (T.remaining!=null && T.remaining<dur(T.mode) ? 'Riprendi' : 'Avvia')+(brk ? ' la pausa' : cur ? ': '+cur.name : ''),
+    head:brk ? 'Dopo la pausa' : T.endAt ? 'Passa a' : 'Scegli e parti', current:cur?.name || '',
+    tasks:open.slice(0,10).map(t=>({id:t.id, name:t.name, count:`${t.done} di ${t.est}`, on:t===cur})), more:Math.max(0,open.length-10), off:offPlan().length>0};
+  const j = JSON.stringify(m); if(j !== pushMenu.last){ pushMenu.last = j; HOST.post(m); }
+}
+window.focusMenu = (what, id) => {
+  if(what==='toggle') $('goBtn').click();
+  else if(what==='skip') $('skipBtn').click();
+  else if(what==='fix') openFix();
+  else {
+    const t = S.tasks.find(x=>x.id===id); if(!t) return;
+    if(what==='done'){ setCompleted(t, true); return; }
+    S.currentTask = t.id; if(T.mode==='focus' && !T.endAt) start(); else { save(); render(); }
+  }
+};
 
 // ----- tempo per me -----
 function renderLife(){
@@ -863,14 +978,51 @@ function applySync(data){
     P.brief = S.day;
     if(S.props.length) notify('Il piano di oggi è pronto', S.props.length===1 ? 'C’è 1 proposta da confermare.' : `Ci sono ${S.props.length} proposte da confermare.`);
   } else if(added && P.brief === S.day) notify('Novità nel piano di oggi', added===1 ? 'C’è 1 nuova proposta da confermare.' : `Ci sono ${added} nuove proposte da confermare.`);
+  calReady = !!data.calOK;
   save(); render();
 }
+// ----- calendario «Kairos» -----
+// Solo le attività scritte a mano: eventi e promemoria con una data si vedono già nell'app Calendario.
+let calReady = false, calSent = null, calSig = null, calAt = 0, calSoon = 0;
+function calEntries(day, planned){
+  const out = [], start = new Date(S.day.split('-')[0], S.day.split('-')[1]-1, S.day.split('-')[2]).getTime(), low = x => x.trim().toLowerCase();
+  const per = new Map(), add = (id,name,from,to) => { if(!per.has(id)) per.set(id,{name,list:[]}); per.get(id).list.push([from,to]); };
+  for(const l of S.log) if(l.own && dayKey(l.t)===day) add(l.task, l.name, l.t-l.min*60000, l.t); // pomodori fatti davvero
+  if(planned){
+    const seen = new Set([...S.busy, ...S.tasks.filter(t=>t.src), ...S.props].map(x=>low(x.name||'')));
+    for(const t of S.tasks) if(!t.src && todo(t) && slots.get(t)) slots.get(t).segs.forEach(([a,b])=>add(t.id, t.name, start+a*60000, start+b*60000));
+    for(const t of S.tasks) if(per.has(t.id)) per.get(t.id).name = t.name;
+    for(const [id,p] of per) if(seen.has(low(p.name||''))) per.delete(id); // c'è già un impegno o un promemoria con lo stesso nome
+  }
+  for(const {name,list} of per.values()){
+    list.sort((a,b)=>a[0]-b[0]); const join = [];
+    for(const [a,b] of list){ const l = join[join.length-1]; if(l && a-l[1] <= (S.settings.long+5)*60000) l[1] = Math.max(l[1],b); else join.push([a,b]); }
+    join.forEach(([a,b])=>out.push({title:name||'Attività', from:Math.round(a/60000)*60000, to:Math.round(b/60000)*60000}));
+  }
+  return out.sort((a,b)=>a.from-b.from);
+}
+function calTick(){
+  if(!calReady || fix) return;
+  const P = S.plan, now = Date.now(), noon = k => { const [y,m,d] = k.split('-'); return new Date(y,m-1,d,12).getTime(); };
+  // ieri resta com'è andata davvero: via gli orari previsti e non fatti
+  if(P.write && P.wrote && P.wrote!==S.day){ HOST.post({type:'calendar', day:noon(P.wrote), entries:calEntries(P.wrote,false)}); P.wrote = null; save(); }
+  const list = P.write ? calEntries(S.day,true) : [], j = JSON.stringify(list);
+  if(j===calSent || (!list.length && !P.wrote)) return;
+  // un cambiamento tuo arriva dopo pochi secondi; se scorre solo l'orologio basta ogni quarto d'ora
+  const sig = JSON.stringify([P.write, S.hold, S.settings, T.mode, !!T.endAt, S.currentTask, S.tasks.map(t=>[t.id,t.name,t.est,t.done,t.at,t.completed,t.wait,t.prio,t.star]), S.busy, S.life, S.lifeSkip]);
+  if(sig!==calSig){ calSig = sig; calSoon = now+4000; }
+  if(!(calSoon && now>=calSoon) && now-calAt < 15*60000) return;
+  calSoon = 0; calAt = now; calSent = j; P.wrote = list.length ? S.day : null; save();
+  HOST.post({type:'calendar', day:noon(S.day), entries:list});
+}
+window.focusCalendar = ok => { $('writeNote').textContent = ok ? '' : 'Non riesco a scrivere nel calendario «Kairos». Controlla che Kairos abbia accesso completo al Calendario nelle impostazioni del Mac.'; if(!ok) calSent = null; };
 // Nuovo giorno: gli eventi di ieri escono, il resto riparte senza spunte
 function planNewDay(){
   S.tasks = S.tasks.filter(t => !t.src || (t.src.kind!=='cal' && !t.completed));
   // Non finita: si riprende da dove eri, con i pomodori rimasti (almeno uno)
   S.tasks.forEach(t => { if(t.src && t.done){ t.spent = (t.spent||0)+t.done; t.est = Math.max(1, t.est-t.done); delete t.dur; } t.wait = null; });
-  S.tasks.forEach(t => { if(t.src){ t.at = null; t.moved = false; } });
+  S.tasks.forEach(t => { if(t.src){ t.at = null; t.moved = false; } else { if(t.home!=null){ t.at = t.home; delete t.home; } delete t.first; } }); // l'orario fisso torna quello di sempre
+  S.hold = null;
   if(!S.tasks.some(t=>t.id===S.currentTask)) S.currentTask = null;
   S.props = S.props.filter(p=>p.src.kind==='moved'); S.props.forEach(p=>{ p.at = null; });
   S.busy = []; S.hidden = {};
@@ -887,7 +1039,13 @@ function planTick(){
   if((S.plan.brief !== S.day && now >= toMin(S.plan.start) && idle > 60000) || (+S.plan.every && idle >= S.plan.every*60000)) requestSync();
   const start = lifeToday.find(l=>now>=l.a && now<l.a+3 && S.lifeTold[l.id]!==S.day);
   if(start){ S.lifeTold[start.id] = S.day; save(); notify('È il tuo momento', `${start.name}, fino alle ${hm(start.b)}.`); }
-  if(now !== lastPlanSlot){ lastPlanSlot = now; render(); } // gli orari seguono l'orologio
+  if(now !== lastPlanSlot){
+    lastPlanSlot = now; render(); if(fix) renderFix();
+    // un solo avviso al giorno quando il piano non torna più
+    const off = offPlan();
+    if(off.length && !fix && S.fixTold!==S.day && S.plan.brief===S.day){ S.fixTold = S.day; save(); notify('Il piano di oggi non torna più', (off.length===1 ? `«${off[0].name}» non ha più posto.` : `${off.length} attività non hanno più posto.`)+' Apri Kairos e premi Risistema la giornata.'); }
+  } // gli orari seguono l'orologio
+  calTick();
 }
 $('syncNow').onclick = () => { $('syncInfo').textContent = 'Sincronizzo…'; requestSync(); };
 $('okAll').onclick = () => { [...S.props].sort((a,b)=>(slots.get(a)?.from ?? 9999)-(slots.get(b)?.from ?? 9999)).forEach(confirmProp); save(); render(); };
@@ -900,6 +1058,7 @@ $('undismiss').onclick = () => { S.dismissed = {}; save(); requestSync(); };
 $('pEvery').value = S.plan.every; $('pEvery').onchange = () => { S.plan.every = +$('pEvery').value; save(); };
 for(const [id,k] of [['pStart','start'],['pEnd','end']]){ $(id).value = S.plan[k]; $(id).onchange = () => { if($(id).value){ S.plan[k] = $(id).value; save(); render(); } }; }
 $('pDef').value = S.plan.def; $('pDef').onchange = () => { S.plan.def = Math.max(1, Math.min(20, Math.round(+$('pDef').value)||2)); $('pDef').value = S.plan.def; save(); requestSync(); };
+$('pWrite').checked = S.plan.write; $('pWrite').onchange = () => { S.plan.write = $('pWrite').checked; save(); };
 $('pUndated').checked = S.plan.undated; $('pUndated').onchange = () => { S.plan.undated = $('pUndated').checked; save(); requestSync(); };
 
 // ---------- stats ----------
@@ -940,6 +1099,32 @@ function renderStats(){
   $('heat').onmouseover = e => { $('hInfo').textContent = e.target.dataset.say ? e.target.dataset.say[0].toUpperCase()+e.target.dataset.say.slice(1) : rest; };
   $('heat').onmouseleave = () => { $('hInfo').textContent = rest; };
 }
+// ---------- riepilogo della settimana ----------
+let weekBack = null; // 0 = questa settimana; all'inizio della settimana si apre quella appena finita
+function renderWeek(){
+  const monday = n => { const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-(d.getDay()+6)%7-7*n); return d; };
+  const inWeek = (list,n) => { const a = monday(n).getTime(), b = monday(n-1).getTime(); return list.filter(x=>x.t>=a && x.t<b); };
+  const n = weekBack ?? (!inWeek(S.log,0).length && inWeek(S.log,1).length ? 1 : 0), sum = l => l.reduce((a,x)=>a+x.min,0);
+  const log = inWeek(S.log,n), total = sum(log), ended = inWeek(S.finished,n), last = monday(n-1); last.setDate(last.getDate()-1);
+  const short = d => d.toLocaleDateString('it-IT',{day:'numeric',month:'short'});
+  $('wkName').textContent = n===0 ? 'Questa settimana' : n===1 ? 'Settimana scorsa' : short(monday(n))+' – '+short(last);
+  $('wkNext').disabled = n===0; $('wkPrev').disabled = !S.log.some(l=>l.t<monday(n).getTime());
+  $('wkPrev').onclick = () => { weekBack = n+1; renderWeek(); }; $('wkNext').onclick = () => { weekBack = n-1; renderWeek(); };
+  $('wkTime').textContent = hours(total); $('wkBefore').textContent = hours(sum(inWeek(S.log,n+1))); $('wkDone').textContent = ended.length;
+  // tempo per attività: stesso nome, stessa riga
+  const per = new Map(), other = 'Altre attività';
+  for(const l of log){ const name = l.name || S.tasks.find(t=>t.id===l.task)?.name || other; per.set(name, (per.get(name)||0)+l.min); }
+  let rows = [...per].sort((a,b)=>(a[0]===other)-(b[0]===other) || b[1]-a[1]);
+  if(rows.length>7){ const rest = rows.slice(6); rows = [...rows.slice(0,6), [other, rest.reduce((a,x)=>a+x[1],0)]]; }
+  const max = Math.max(1,...rows.map(x=>x[1])), box = $('wkBars'); box.replaceChildren();
+  rows.forEach(([name,min])=>{ const d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('em'), i = document.createElement('i');
+    d.className = 'wrow'; a.textContent = name; b.textContent = `${hours(min)} · ${Math.round(min/total*100)}%`; i.style.setProperty('--w', min/max*100+'%'); d.append(a,b,i); box.append(d); });
+  if(!rows.length) box.innerHTML = '<div class="empty">Qui vedrai i pomodori finiti, divisi per attività.</div>';
+  // stime: pomodori previsti all'inizio e pomodori usati davvero
+  const est = ended.filter(f=>f.used>0), ok = est.filter(f=>f.est===f.used).length, A = est.reduce((a,f)=>a+f.est,0), B = est.reduce((a,f)=>a+f.used,0), diff = A ? Math.round((B/A-1)*100) : 0;
+  $('wkSay').textContent = !est.length ? 'Quando completi un’attività, qui confronti i pomodori previsti con quelli usati.' : `${ok} su ${est.length} giust${ok===1?'a':'e'}. `+(Math.abs(diff)<5 ? 'Nel complesso le tue stime tornano.' : diff>0 ? `In totale ti è servito il ${diff}% di tempo in più del previsto.` : `In totale ti è servito il ${-diff}% di tempo in meno del previsto.`);
+  $('wkEst').replaceChildren(...est.filter(f=>f.est!==f.used).sort((a,b)=>Math.abs(b.used-b.est)-Math.abs(a.used-a.est)).slice(0,5).map(f=>{ const d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('em'); d.className = 'erow'; a.textContent = f.name; b.textContent = `previsti ${f.est}, usati ${f.used} 🍅`; d.append(a,b); return d; }));
+}
 // ---------- la giornata in alto ----------
 const hours = m => m>=60 ? Math.floor(m/60)+'h'+(m%60 ? ' '+m%60 : '') : m+' min';
 // Indicatore ad arco (270 gradi) con il numero al centro
@@ -960,6 +1145,7 @@ function renderHero(){
   const date = new Date().toLocaleDateString('it-IT',{weekday:'long',day:'numeric',month:'long'});
   $('hello').textContent = (h<5||h>=18 ? 'Buonasera' : h<13 ? 'Buongiorno' : 'Buon pomeriggio')+(HOST?.name ? ', '+HOST.name : '')+' · '+date;
   $('goProps').style.display = n ? '' : 'none';
+  const off = offPlan().length; $('goFix').style.display = HOST && open.length ? '' : 'none'; $('goFix').classList.toggle('off', off>0);
   $('goProps').textContent = n===1 ? '1 proposta' : n+' proposte';
   // adesso: il pulsante avvia o ferma il timer
   const cur = open.find(t=>t.id===S.currentTask), here = items.find(i=>i.a<=now && i.b>now), run = !!T.endAt;
@@ -996,7 +1182,7 @@ function renderHero(){
   });
   // sezioni aperte o chiuse
   $('nTasks').textContent = S.tasks.length ? `(${open.length} da fare)` : ''; $('nProps').textContent = n ? `(${n})` : '';
-  $('taskCard').classList.toggle('closed', !S.ui.tasks); $('planCard').classList.toggle('closed', !S.ui.props); $('lifeCard').classList.toggle('closed', !S.ui.life);
+  $('taskCard').classList.toggle('closed', !S.ui.tasks); $('planCard').classList.toggle('closed', !S.ui.props); $('lifeCard').classList.toggle('closed', !S.ui.life); $('weekCard').classList.toggle('closed', !S.ui.week);
   document.querySelectorAll('[data-fold]').forEach(f=>f.setAttribute('aria-expanded', S.ui[f.dataset.fold]));
 }
 // Quadrante della giornata: l'arco va dall'inizio alla fine, i tratti colorati sono gli impegni, la lancetta è adesso
@@ -1041,7 +1227,7 @@ $('updYes').onclick = () => { $('updBox').close(); updAsked = true; save(); HOST
 $('updCheck').onclick = () => checkUpdate(true);
 if(!HOST) $('updCheck').style.display = 'none';
 $('verBtn').onclick = () => $('verBox').showModal(); $('verClose').onclick = () => $('verBox').close();
-$('resetStats').onclick = () => { if(confirm('Azzerare tutte le statistiche?')){ S.log=[]; T.count=0; save(); render(); } };
+$('resetStats').onclick = () => { if(confirm('Azzerare tutte le statistiche?')){ S.log=[]; S.finished=[]; T.count=0; save(); render(); } };
 
 // ---------- settings ----------
 const numF = {dFocus:'focus', dShort:'short', dLong:'long', every:'every', goal:'goal'};
@@ -1079,7 +1265,7 @@ function render(){
   $('curTask').textContent = T.mode!=='focus' ? 'Rilassati un momento' : (task ? task.name : 'Nessuna attività selezionata');
   const n = S.settings.every, pos = T.count % n;
   $('dots').innerHTML = Array.from({length:n},(_,i)=>`<i class="${i<pos?'f':''}"></i>`).join('') + ` &nbsp;pausa lunga tra ${n-pos} 🍅`;
-  computePlan(); renderHero(); renderClock(); renderLife(); renderPlan(); renderTasks(); renderStats();
+  computePlan(); renderHero(); renderClock(); renderLife(); renderPlan(); renderTasks(); renderStats(); renderWeek(); pushMenu();
 }
 // if the timer ran out while the page was closed
 newDayCheck();

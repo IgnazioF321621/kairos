@@ -7,14 +7,14 @@ import UserNotifications
 import EventKit
 import ServiceManagement
 
-final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler, UNUserNotificationCenterDelegate, NSWindowDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler, UNUserNotificationCenterDelegate, NSWindowDelegate, NSMenuDelegate {
     var window: NSWindow!
     var web: WKWebView!
     var ticker: Timer?
     var activity: NSObjectProtocol?
     var useSystemNotifications = false
     var statusItem: NSStatusItem!
-    var toggleItem: NSMenuItem!
+    var menuState: [String: Any] = [:] // ultimo stato mandato dalla pagina: attività, testo di avvio
     let agenda = AgendaReader()
     let updater = Updater()
     var syncing = false
@@ -138,11 +138,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             try? data.write(to: dataURL, atomically: true, encoding: .utf8)
         } else if type == "status" {
             updateStatus(time: m["time"] as? String ?? "", mode: m["mode"] as? String ?? "focus", running: m["running"] as? Bool ?? false)
+        } else if type == "menu" {
+            menuState = m
         } else if type == "sync" {
             syncAgenda()
         } else if type == "reminder", let key = m["key"] as? String, let done = m["done"] as? Bool {
             let ok = agenda.setReminder(key: key, done: done)
             call("focusReminder", [key, done, ok])
+        } else if type == "calendar", let day = m["day"] as? Double, let entries = m["entries"] as? [[String: Any]] {
+            call("focusCalendar", [agenda.writeDay(Date(timeIntervalSince1970: day / 1000), entries)])
         } else if type == "login", let on = m["on"] as? Bool {
             UserDefaults.standard.set(true, forKey: "loginChosen")
             setLogin(on)
@@ -194,14 +198,60 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         statusItem.isVisible = true
         statusItem.button?.imagePosition = .imageLeading
         let menu = NSMenu()
-        toggleItem = menu.addItem(withTitle: "Avvia", action: #selector(toggleTimer), keyEquivalent: "")
-        menu.addItem(withTitle: "Salta al prossimo intervallo", action: #selector(skipTimer), keyEquivalent: "")
-        menu.addItem(.separator())
-        menu.addItem(withTitle: "Mostra Kairos", action: #selector(showWindow), keyEquivalent: "")
-        menu.addItem(withTitle: "Esci da Kairos", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
-        for item in menu.items where item.action != #selector(NSApplication.terminate(_:)) { item.target = self }
+        menu.autoenablesItems = false
+        menu.delegate = self
         statusItem.menu = menu
         updateStatus(time: "25:00", mode: "focus", running: false)
+    }
+
+    // Il menu si ricostruisce ogni volta che lo apri, con le attività di adesso.
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        menu.removeAllItems()
+        func add(_ title: String, _ what: String, _ id: String = "") -> NSMenuItem {
+            let item = NSMenuItem(title: title, action: #selector(menuPick(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = [what, id]
+            menu.addItem(item)
+            return item
+        }
+        func label(_ title: String) {
+            let item = NSMenuItem(title: title, action: nil, keyEquivalent: "")
+            item.isEnabled = false
+            menu.addItem(item)
+        }
+        // I nomi lunghi non devono allargare il menu a tutto lo schermo.
+        func cut(_ s: String) -> String { s.count > 48 ? String(s.prefix(47)) + "…" : s }
+
+        _ = add(cut(menuState["toggle"] as? String ?? "Avvia"), "toggle")
+        _ = add("Salta al prossimo intervallo", "skip")
+        let tasks = menuState["tasks"] as? [[String: Any]] ?? []
+        if !tasks.isEmpty {
+            menu.addItem(.separator())
+            label(menuState["head"] as? String ?? "Attività")
+            for t in tasks {
+                guard let id = t["id"] as? String, let name = t["name"] as? String else { continue }
+                let item = add(cut(name) + "  (" + (t["count"] as? String ?? "") + ")", "task", id)
+                item.state = (t["on"] as? Bool ?? false) ? .on : .off
+            }
+            let more = menuState["more"] as? Int ?? 0
+            if more > 0 { label("Altre \(more) nella finestra") }
+            menu.addItem(.separator())
+            if let now = tasks.first(where: { $0["on"] as? Bool ?? false }), let id = now["id"] as? String, let name = now["name"] as? String {
+                _ = add("Completa: " + cut(name), "done", id)
+            }
+            _ = add((menuState["off"] as? Bool ?? false) ? "Risistema la giornata (serve)…" : "Risistema la giornata…", "fix")
+        }
+        menu.addItem(.separator())
+        let show = NSMenuItem(title: "Mostra Kairos", action: #selector(showWindow), keyEquivalent: "")
+        show.target = self
+        menu.addItem(show)
+        menu.addItem(withTitle: "Esci da Kairos", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
+    }
+
+    @objc func menuPick(_ sender: NSMenuItem) {
+        guard let pick = sender.representedObject as? [String], pick.count == 2 else { return }
+        if pick[0] == "fix" { showWindow() }
+        call("focusMenu", pick)
     }
 
     func updateStatus(time: String, mode: String, running: Bool) {
@@ -215,15 +265,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         button.attributedTitle = NSAttributedString(string: " " + time, attributes: [
             .font: NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .medium)
         ])
-        toggleItem?.title = running ? "Metti in pausa" : "Avvia"
         // Minuti rimanenti anche sull'icona nel Dock (sempre visibile)
         let parts = time.split(separator: ":").compactMap { Int($0) }
         let secs = parts.count == 2 ? parts[0] * 60 + parts[1] : 0
         NSApp.dockTile.badgeLabel = running ? "\((secs + 59) / 60)" : nil
     }
 
-    @objc func toggleTimer() { web.evaluateJavaScript("document.getElementById('startBtn').click()", completionHandler: nil) }
-    @objc func skipTimer() { web.evaluateJavaScript("document.getElementById('skipBtn').click()", completionHandler: nil) }
     @objc func showWindow() { NSApp.activate(ignoringOtherApps: true); window.makeKeyAndOrderFront(nil) }
 
     func buildMenu() {

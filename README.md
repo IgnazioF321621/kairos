@@ -3,7 +3,7 @@
 App personale per Mac di Ignazio: timer del pomodoro e piano della giornata da Calendario e Promemoria. Prima si chiamava Focus.
 
 - `Sources/Kairos.html`: interfaccia, timer e pianificazione. `VERSIONS` contiene lo storico delle novità.
-- `Sources/*.swift`: finestra, barra dei menu, lettura di Calendario e Promemoria, aggiornamenti.
+- `Sources/*.swift`: finestra, barra dei menu, Calendario e Promemoria (compreso il calendario «Kairos»), aggiornamenti.
 - `scripts/make-app.sh`: compila l'app. Lo esegue GitHub a ogni modifica su `main`.
 - `installa.sh`: prima installazione.
 - `tests/*.test.js`: prove dell'interfaccia e della ripresa delle attività e degli orari con pause e tempo per sé (`node tests/piano.test.js`, serve Playwright).

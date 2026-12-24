@@ -1,8 +1,8 @@
 import Foundation
 import EventKit
 
-// Legge Calendario e Promemoria del Mac. L'unica modifica che fa è completare (o riaprire)
-// un promemoria quando Ignazio spunta l'attività in Kairos.
+// Legge Calendario e Promemoria del Mac. Modifica solo due cose: completa (o riapre) un promemoria
+// quando Ignazio spunta l'attività, e scrive le attività aggiunte a mano nel calendario "Kairos".
 final class AgendaReader {
     let store = EKEventStore()
 
@@ -40,7 +40,8 @@ final class AgendaReader {
         var events: [[String: Any]] = []
 
         if calOK {
-            for c in store.calendars(for: .event) {
+            let own = ownCalendar()?.calendarIdentifier
+            for c in store.calendars(for: .event) where c.calendarIdentifier != own {
                 // Compleanni e calendari in abbonamento (es. festività) partono spenti.
                 sources.append(["id": c.calendarIdentifier, "title": c.title, "kind": "cal",
                                 "on": c.type != .birthday && c.type != .subscription])
@@ -48,6 +49,7 @@ final class AgendaReader {
             let found = store.events(matching: store.predicateForEvents(withStart: dayStart, end: dayEnd, calendars: nil))
             for e in found {
                 guard let start = e.startDate, let end = e.endDate, let c = e.calendar else { continue }
+                if c.calendarIdentifier == own || e.notes == Self.mark { continue } // voci scritte da Kairos: non sono impegni nuovi
                 if e.status == .canceled { continue }
                 if (e.attendees ?? []).contains(where: { $0.isCurrentUser && $0.participantStatus == .declined }) { continue }
                 let base: String = e.eventIdentifier ?? e.calendarItemIdentifier
@@ -92,6 +94,79 @@ final class AgendaReader {
             full["reminders"] = reminders
             let result = full
             DispatchQueue.main.async { self.finish(result, done) }
+        }
+    }
+
+    // ---------- Calendario "Kairos" ----------
+    static let mark = "Creato da Kairos"
+
+    private func ownCalendar() -> EKCalendar? {
+        let all = store.calendars(for: .event)
+        if let id = UserDefaults.standard.string(forKey: "calendarID"), let c = all.first(where: { $0.calendarIdentifier == id }) { return c }
+        return all.first { $0.title == "Kairos" && $0.allowsContentModifications && $0.type != .subscription }
+    }
+
+    // Lo crea accanto al calendario predefinito; se quell'account non lo permette, prova gli altri.
+    private func makeCalendar() -> EKCalendar? {
+        var places: [EKSource] = []
+        if let s = store.defaultCalendarForNewEvents?.source { places.append(s) }
+        places += store.sources.filter { $0.sourceType == .calDAV } + store.sources.filter { $0.sourceType == .local }
+        for place in places {
+            let c = EKCalendar(for: .event, eventStore: store)
+            c.title = "Kairos"
+            c.cgColor = CGColor(red: 0.85, green: 0.33, blue: 0.31, alpha: 1)
+            c.source = place
+            if (try? store.saveCalendar(c, commit: true)) != nil {
+                UserDefaults.standard.set(c.calendarIdentifier, forKey: "calendarID")
+                return c
+            }
+        }
+        return nil
+    }
+
+    // Porta le voci di un giorno a coincidere con l'elenco. Tocca solo quelle create da Kairos nel suo calendario.
+    func writeDay(_ day: Date, _ entries: [[String: Any]]) -> Bool {
+        struct Entry { let title: String; let from: Date; let to: Date }
+        var wanted: [Entry] = entries.compactMap {
+            guard let title = $0["title"] as? String, let from = $0["from"] as? Double, let to = $0["to"] as? Double, to > from else { return nil }
+            return Entry(title: title, from: Date(timeIntervalSince1970: from / 1000), to: Date(timeIntervalSince1970: to / 1000))
+        }
+        if #available(macOS 14.0, *) {
+            guard EKEventStore.authorizationStatus(for: .event) == .fullAccess else { return false }
+        } else {
+            guard EKEventStore.authorizationStatus(for: .event) == .authorized else { return false }
+        }
+        guard let calendar = ownCalendar() ?? (wanted.isEmpty ? nil : makeCalendar()) else { return wanted.isEmpty }
+        let start = Calendar.current.startOfDay(for: day)
+        let end = Calendar.current.date(byAdding: .day, value: 1, to: start)!
+        var old = store.events(matching: store.predicateForEvents(withStart: start, end: end, calendars: [calendar]))
+            .filter { $0.notes == Self.mark && $0.startDate >= start }
+        // quelle già giuste restano ferme
+        wanted.removeAll { w in
+            guard let i = old.firstIndex(where: { $0.title == w.title && $0.startDate == w.from && $0.endDate == w.to }) else { return false }
+            old.remove(at: i)
+            return true
+        }
+        do {
+            for w in wanted {
+                let i = old.firstIndex { $0.title == w.title }
+                let e = i.map { old.remove(at: $0) } ?? EKEvent(eventStore: store)
+                e.calendar = calendar
+                e.title = w.title
+                e.startDate = w.from
+                e.endDate = w.to
+                e.notes = Self.mark
+                e.alarms = nil
+                e.availability = .free
+                try store.save(e, span: .thisEvent, commit: false)
+            }
+            for e in old { try store.remove(e, span: .thisEvent, commit: false) }
+            try store.commit()
+            return true
+        } catch {
+            NSLog("Calendario Kairos: \(error)")
+            store.reset()
+            return false
         }
     }
 
