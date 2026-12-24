@@ -48,7 +48,6 @@ await sync(mk(23,E,R));assert(await pg.evaluate(()=>!!pending)); // non interrom
 await pg.keyboard.press('Enter');await tick();
 await pg.locator('li.task',{hasText:'banca'}).locator('.chk').click();
 await pg.click('#goBtn');assert.equal(await pg.textContent('#nState'),'In corso');await pg.screenshot({path:OUT+'/h.png'});await pg.click('#resetBtn');
-await pg.click('#sortTime');
 s=await st();console.log(JSON.stringify(s.t));
 await pg.screenshot({path:OUT+'/b.png'});
 await pg.clock.setFixedTime(new Date('2026-12-23T21:30:00+01:00'));await tick();

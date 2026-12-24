@@ -92,8 +92,18 @@ final class AgendaReader {
             var full = partial
             full["remOK"] = openList != nil
             full["reminders"] = reminders
-            let result = full
-            DispatchQueue.main.async { self.finish(result, done) }
+            let withOpen = full
+            // Completati oggi: servono a contare tra le cose fatte anche quelli spuntati nell'app Promemoria.
+            let closed = self.store.predicateForCompletedReminders(withCompletionDateStarting: dayStart, ending: dayEnd, calendars: nil)
+            self.store.fetchReminders(matching: closed) { closedList in
+                var result = withOpen
+                result["done"] = (closedList ?? []).map { r -> [String: Any] in
+                    let at: Date = r.completionDate ?? Date()
+                    return ["key": Self.key(r), "title": r.title ?? "Promemoria", "at": at.timeIntervalSince1970 * 1000]
+                }
+                let final = result
+                DispatchQueue.main.async { self.finish(final, done) }
+            }
         }
     }
 
