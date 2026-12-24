@@ -115,7 +115,7 @@ final class KairosController: UIViewController, WKScriptMessageHandler, WKNaviga
                 self?.run("window.focusSync && window.focusSync(\(result))")
             }
         } else if type == "reminder", let key = m["key"] as? String, let done = m["done"] as? Bool {
-            call("focusReminder", [key, done, agenda.setReminder(key: key, done: done)])
+            agenda.setReminder(key: key, done: done) { [weak self] ok in self?.call("focusReminder", [key, done, ok]) }
         } else if type == "privacy" {
             if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
         } else if type == "notify" {
