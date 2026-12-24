@@ -80,5 +80,9 @@ await pg.clock.setFixedTime(new Date(D('09:46')));await pg.evaluate(()=>focusTic
 await pg.clock.setFixedTime(new Date('2026-12-29T08:00:00+01:00'));await pg.evaluate(()=>{T.endAt=null;focusTick();focusTick()});c=await cal();console.log(c);assert(c.some(x=>x.length===1&&x[0]==='Scrivere il libro 09:20-09:45'));
 // spento: toglie le voci di oggi
 await pg.evaluate(()=>{S.plan.write=false});await pg.clock.setFixedTime(new Date('2026-12-29T08:01:00+01:00'));await pg.evaluate(()=>focusTick());await pg.clock.setFixedTime(new Date('2026-12-29T08:01:10+01:00'));await pg.evaluate(()=>focusTick());assert.deepEqual((await cal()).at(-1),[]);
+// finestra delle versioni: pulsanti sempre in vista, versioni vecchie richiuse
+await pg.setViewportSize({width:1040,height:600});await pg.click('#verBtn');await pg.screenshot({path:tmp+'/v1.png'});
+assert.equal(await pg.locator('#verList dt').count(),3);await pg.click('#verOld summary');await pg.evaluate(()=>{document.querySelector('.vlist').scrollTop=9999});await pg.screenshot({path:tmp+'/v2.png'});
+const box=await pg.locator('#verClose').boundingBox();assert(box.y>0&&box.y+box.height<300);await pg.click('#updCheck');await pg.evaluate(()=>focusUpdate('latest',''));assert.match(await pg.textContent('#updInfo'),/ultima versione/);await pg.click('#verClose');
 assert.deepEqual(errs,[]);console.log('adatta ok');await b.close();
 })().catch(e=>{console.error(e);process.exit(1)});
