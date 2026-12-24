@@ -75,9 +75,9 @@ await pg.clock.setFixedTime(new Date(D('09:08')));await pg.evaluate(()=>focusTic
 await pg.clock.setFixedTime(new Date(D('09:20')));await pg.evaluate(()=>focusTick());c=await cal();assert.deepEqual(c.at(-1),['Scrivere il libro 09:20-10:15']);
 // un pomodoro fatto resta dove è avvenuto e si unisce al resto
 await pg.evaluate(()=>{S.currentTask='a';start()});await pg.clock.setFixedTime(new Date(D('09:45')));await pg.evaluate(()=>focusTick());
-await pg.clock.setFixedTime(new Date(D('09:46')));await pg.evaluate(()=>focusTick());c=await cal();console.log(c.at(-1));assert.deepEqual(c.at(-1),['Scrivere il libro 09:20-10:15']);
+await pg.clock.setFixedTime(new Date(D('09:46')));await pg.evaluate(()=>focusTick());c=await cal();console.log(c.at(-1));assert.deepEqual(c.at(-1),['✓ Scrivere il libro 09:20-09:45','Scrivere il libro 09:50-10:15']);
 // il giorno dopo ieri mostra solo il fatto
-await pg.clock.setFixedTime(new Date('2026-12-29T08:00:00+01:00'));await pg.evaluate(()=>{T.endAt=null;focusTick();focusTick()});c=await cal();console.log(c);assert(c.some(x=>x.length===1&&x[0]==='Scrivere il libro 09:20-09:45'));
+await pg.clock.setFixedTime(new Date('2026-12-29T08:00:00+01:00'));await pg.evaluate(()=>{T.endAt=null;focusTick();focusTick()});c=await cal();console.log(c);assert(c.some(x=>x.length===1&&x[0]==='✓ Scrivere il libro 09:20-09:45'));
 // spento: toglie le voci di oggi
 await pg.evaluate(()=>{S.plan.write=false});await pg.clock.setFixedTime(new Date('2026-12-29T08:01:00+01:00'));await pg.evaluate(()=>focusTick());await pg.clock.setFixedTime(new Date('2026-12-29T08:01:10+01:00'));await pg.evaluate(()=>focusTick());assert.deepEqual((await cal()).at(-1),[]);
 // finestra delle versioni: pulsanti sempre in vista, versioni vecchie richiuse

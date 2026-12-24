@@ -60,7 +60,7 @@ await li('Riunione').locator('.chk').click();await li('Bolletta').locator('.chk'
 await pg.evaluate(()=>{S.currentTask='a';start()});await go('10:25');await pg.evaluate(()=>{setMode('focus')});await li('Scrivere').locator('.chk').click();
 await go('11:00');await li('Posta').locator('.chk').click();await go('11:01');
 console.log(await cal(),await agenda());
-assert.deepEqual(await cal(),['Scrivere 10:00-10:25','Posta 10:35-11:00']);
+assert.deepEqual(await cal(),['✓ Bolletta 09:45-10:00','✓ Scrivere 10:00-10:25','✓ Posta 10:35-11:00']);
 let g=await agenda();for(const x of ['09:00–09:45 ✓ Riunione Fatta','10:00–10:25 ✓ Scrivere Fatta','10:35–11:00 ✓ Posta Fatta'])assert(g.includes(x),x);assert(g.some(x=>/✓ Bolletta/.test(x)));
 await pg.evaluate(()=>scrollTo(0,0));await pg.screenshot({path:tmp+'/d1.png',clip:{x:0,y:0,width:1040,height:640}});
 // spunta non arrivata in Promemoria: si riprova alla sincronizzazione, poi basta
@@ -68,6 +68,8 @@ const posts=()=>pg.evaluate(()=>sent.filter(m=>m.type==='reminder').length);asse
 await pg.evaluate(()=>focusReminder('rem:r',true,false));await sync();assert.equal(await posts(),2);await pg.evaluate(()=>focusReminder('rem:r',true,true));await sync();assert.equal(await posts(),2);
 // il giorno dopo ieri resta com'era
 await pg.clock.setFixedTime(new Date('2026-12-29T08:00:00+01:00'));await pg.evaluate(()=>{sent.length=0;focusTick();focusTick()});
-assert.deepEqual(await pg.evaluate(()=>sent.filter(m=>m.type==='calendar')[0].entries.map(e=>e.title)),['Scrivere','Posta']);
+assert.deepEqual(await pg.evaluate(()=>sent.filter(m=>m.type==='calendar')[0].entries.map(e=>e.title)),['✓ Bolletta','✓ Scrivere','✓ Posta']);
+// e nessuno lo tocca più nei giorni seguenti
+await pg.evaluate(()=>{sent.length=0});await pg.clock.setFixedTime(new Date('2026-12-30T08:00:00+01:00'));await pg.evaluate(()=>{focusTick();focusTick()});assert(!await pg.evaluate(()=>sent.some(m=>m.type==='calendar'&&dayKey(m.day)==='2026-12-28')));
 assert.deepEqual(errs,[]);console.log('ordine ok');await b.close();
 })().catch(e=>{console.error(e);process.exit(1)});

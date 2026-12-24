@@ -320,7 +320,7 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
         <label for="pDef">Pomodori per un promemoria senza durata</label><input type="number" id="pDef" min="1" max="20">
         <label for="pUndated">Proponi anche i promemoria senza data</label><input type="checkbox" id="pUndated">
       </div>
-      <div class="set"><label for="pWrite">Scrivi le attività aggiunte a mano nel calendario «Kairos»</label><input type="checkbox" id="pWrite"></div>
+      <div class="set"><label for="pWrite">Scrivi nel calendario «Kairos» le attività aggiunte a mano e tutto quello che faccio</label><input type="checkbox" id="pWrite"></div>
       <p class="note" id="writeNote"></p>
       <div class="srcs" id="srcs"></div>
       <p class="note"><button class="link" id="undismiss">Riproponi le attività eliminate</button></p>
@@ -336,6 +336,7 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
 <script>
 // Versione standard: grande cambiamento . novità . correzione. Aggiornare anche Info.plist
 const VERSIONS = [
+  ['2.7.2','24 dicembre 2026','Il calendario «Kairos» diventa il diario delle tue giornate: tutto quello che fai, anche dai promemoria, resta per sempre con ✓ e l’ora in cui l’hai fatto.'],
   ['2.7.1','24 dicembre 2026','Le attività fatte restano nella giornata, all’ora in cui le hai fatte, e nel calendario «Kairos». La spunta completa il promemoria anche nei casi in cui prima non lo trovava, e riprova da sola.'],
   ['2.7.0','24 dicembre 2026','Trascinando un’attività le dai il suo posto nella giornata e le altre scalano di orario. Fatte oggi raccoglie tutto quello che hai completato, anche da Promemoria, e puoi aggiungere il tempo a mano. In Tempo registrato oggi correggi l’attività di un pomodoro. I minuti di un pomodoro interrotto non si perdono più. Pulsanti sempre in alto in questa finestra.'],
   ['2.6.0','24 dicembre 2026','Risistema la giornata: nuovi orari quando qualcosa cambia e proposte su cosa spostare a domani. Dalla barra dei menu avvii, metti in pausa e cambi attività. Riepilogo della settimana con il tempo per attività e le stime. Le attività aggiunte a mano compaiono nel calendario «Kairos» dell’app Calendario.'],
@@ -841,10 +842,10 @@ function doneBlocks(day){
       if(p && a-p.b<=gap){ p.b = Math.max(p.b,l.t); p.a = Math.min(p.a,a); } else mine.push({id, name:t?.name || fin.find(f=>f.id===id)?.name || l.name || 'Senza attività', own:!!l.own, a, b:l.t}); });
     out.push(...mine);
   }
-  for(const f of fin){
+  for(const f of fin.sort((a,b)=>(a.a==null)-(b.a==null) || a.t-b.t)){
     if(out.some(x=>x.id===f.id)) continue;
     const t = S.tasks.find(x=>x.id===f.id), own = f.own ?? (!!t && !t.src);
-    out.push(f.a!=null ? {id:f.id, name:f.name, own, a:start+f.a*60000, b:start+f.b*60000} : {id:f.id, name:f.name, own, a:Math.max(start, f.t-spanOf(Math.max(1,f.est))*60000), b:f.t});
+    out.push(f.a!=null ? {id:f.id, name:f.name, own, meet:!!f.meet, a:start+f.a*60000, b:start+f.b*60000} : {id:f.id, name:f.name, own, a:Math.min(f.t-5*60000, Math.max(start, f.t-spanOf(Math.max(1,f.est))*60000, ...out.map(x=>x.b).filter(b=>b<=f.t))), b:f.t}); // senza coprire quello che hai fatto prima
   }
   return out.sort((a,b)=>a.a-b.a);
 }
@@ -1122,24 +1123,20 @@ function applySync(data){
   save(); render();
 }
 // ----- calendario «Kairos» -----
-// Solo le attività scritte a mano: eventi e promemoria con una data si vedono già nell'app Calendario.
+// È il diario delle giornate: tutto ciò che è stato fatto, con ✓ e l'ora vera, resta per sempre.
+// Del programma ancora da fare entrano solo le attività scritte a mano: eventi e promemoria con una data
+// si vedono già nell'app Calendario. Gli impegni del Calendario non si riscrivono mai.
 let calReady = false, calSent = null, calSig = null, calAt = 0, calSoon = 0;
 function calEntries(day, planned){
-  const out = [], start = new Date(S.day.split('-')[0], S.day.split('-')[1]-1, S.day.split('-')[2]).getTime(), low = x => x.trim().toLowerCase();
-  const per = new Map(), add = (id,name,from,to) => { if(!per.has(id)) per.set(id,{name,list:[]}); per.get(id).list.push([from,to]); };
-  for(const x of doneBlocks(day)) if(x.own) add(x.id, x.name, x.a, x.b); // le cose fatte restano
+  const out = [], start = new Date(S.day.split('-')[0], S.day.split('-')[1]-1, S.day.split('-')[2]).getTime(), low = x => String(x||'').trim().toLowerCase();
+  const add = (title,from,to) => out.push({title, from:Math.round(from/60000)*60000, to:Math.max(Math.round(from/60000)+1, Math.round(to/60000))*60000});
   if(planned){
-    const seen = new Set([...S.busy, ...S.tasks.filter(t=>t.src), ...S.props].map(x=>low(x.name||'')));
-    for(const t of S.tasks) if(!t.src && todo(t) && slots.get(t)) slots.get(t).segs.forEach(([a,b])=>add(t.id, t.name, start+a*60000, start+b*60000));
-    for(const t of S.tasks) if(per.has(t.id)) per.get(t.id).name = t.name;
-    S.plan.skip = [...seen];
+    const moved = new Set(S.tasks.filter(t=>t.src && t.moved).map(t=>t.src.key));
+    S.plan.skip = S.busy.filter(b=>!moved.has(b.key)).map(b=>low(b.name)); // impegni già in calendario con lo stesso nome
+    const seen = new Set([...S.plan.skip, ...S.tasks.filter(t=>t.src).map(t=>low(t.name)), ...S.props.map(p=>low(p.name))]);
+    for(const t of S.tasks) if(!t.src && todo(t) && slots.get(t) && !seen.has(low(t.name))) slots.get(t).segs.forEach(([a,b])=>add(t.name, start+a*60000, start+b*60000));
   }
-  for(const [id,p] of per) if((S.plan.skip||[]).includes(low(p.name||''))) per.delete(id); // c'è già un impegno o un promemoria con lo stesso nome
-  for(const {name,list} of per.values()){
-    list.sort((a,b)=>a[0]-b[0]); const join = [];
-    for(const [a,b] of list){ const l = join[join.length-1]; if(l && a-l[1] <= (S.settings.long+5)*60000) l[1] = Math.max(l[1],b); else join.push([a,b]); }
-    join.forEach(([a,b])=>out.push({title:name||'Attività', from:Math.round(a/60000)*60000, to:Math.round(b/60000)*60000}));
-  }
+  for(const x of doneBlocks(day)) if(!x.meet && !(S.plan.skip||[]).includes(low(x.name))) add('✓ '+x.name, x.a, x.b);
   return out.sort((a,b)=>a.from-b.from);
 }
 function calTick(){
