@@ -35,6 +35,22 @@ jobs:
           test -f "$S/Kairos/prima-di-kairos/Focus.app.zip"
           codesign -d -r- /Applications/Kairos.app
 
+      - name: Prova che resti aperta una sola copia
+        run: |
+          V=/tmp/vecchia/Kairos.app
+          mkdir -p /tmp/vecchia && ditto /Applications/Kairos.app $V
+          /usr/libexec/PlistBuddy -c "Set CFBundleShortVersionString 1.0.0" $V/Contents/Info.plist
+          codesign --force -s - --identifier local.ignazio.focus $V
+          sola() { sleep 8; pgrep -lf Contents/MacOS/Kairos; [ "$(pgrep -x Kairos | wc -l)" -eq 1 ] && pgrep -f "^$1/Contents/MacOS/Kairos" >/dev/null || { echo "Copie sbagliate: $2"; exit 1; }; }
+          PRIMA=$(pgrep -x Kairos)
+          open -n /Applications/Kairos.app; sola /Applications/Kairos.app "stessa app aperta due volte"
+          open -n $V; sola /Applications/Kairos.app "si apre una copia vecchia"
+          [ "$(pgrep -x Kairos)" = "$PRIMA" ] || { echo "Non è rimasta quella aperta per prima"; exit 1; }
+          pkill -x Kairos; sleep 2; open -n $V; sola $V "copia vecchia da sola"
+          open -n /Applications/Kairos.app; sola /Applications/Kairos.app "la nuova chiude la vecchia"
+          grep -q "Prova migrazione" "$HOME/Library/Application Support/Kairos/data.json"
+          rm -rf /tmp/vecchia
+
       - uses: actions/upload-artifact@v4
         with:
           name: Kairos
