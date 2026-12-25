@@ -33,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     }()
 
     func applicationDidFinishLaunching(_ note: Notification) {
+        if !onlyCopy() { NSApp.terminate(nil); return }
         buildMenu()
         buildStatusItem()
         // Evita che il Mac "addormenti" l'app mentre il timer corre.
@@ -84,6 +85,40 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         NSApp.activate(ignoringOtherApps: true)
         // Usato solo dalla prova automatica su GitHub: aggiorna subito, senza chiedere.
         if CommandLine.arguments.contains("--prova-aggiornamento") { updater.install { print("aggiornamento:", $0, $1); fflush(stdout) } }
+    }
+
+    // ---------- Una sola Kairos aperta ----------
+    // Sul Mac possono esserci altre copie con lo stesso codice (la vecchia Focus, un backup). Due copie aperte
+    // scriverebbero negli stessi dati: resta la versione più nuova e, a parità, quella aperta per prima.
+    static func version(of a: NSRunningApplication) -> String { a.bundleURL.flatMap { Bundle(url: $0) }.map(Updater.version(of:)) ?? "0" }
+
+    func beatenBy(_ other: NSRunningApplication) -> Bool {
+        let mine = Updater.version(of: .main), its = Self.version(of: other)
+        if Updater.isNewer(its, than: mine) { return true }
+        return !Updater.isNewer(mine, than: its) && other.processIdentifier < ProcessInfo.processInfo.processIdentifier
+    }
+
+    func onlyCopy() -> Bool {
+        let me = ProcessInfo.processInfo.processIdentifier
+        let others = NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "").filter { $0.processIdentifier != me && !$0.isTerminated }
+        if let first = others.first(where: { beatenBy($0) }) { first.activate(options: [.activateIgnoringOtherApps]); return false }
+        // Prima di leggere i dati si aspetta che le copie vecchie siano chiuse.
+        others.forEach { $0.terminate() }
+        let limit = Date().addingTimeInterval(5)
+        while others.contains(where: { !$0.isTerminated }) && Date() < limit { RunLoop.current.run(until: Date().addingTimeInterval(0.1)) }
+        others.filter { !$0.isTerminated }.forEach { $0.forceTerminate() }
+        NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(otherOpened(_:)), name: NSWorkspace.didLaunchApplicationNotification, object: nil)
+        return true
+    }
+
+    @objc func otherOpened(_ note: Notification) {
+        guard let other = note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication,
+              other.bundleIdentifier == Bundle.main.bundleIdentifier,
+              other.processIdentifier != ProcessInfo.processInfo.processIdentifier, !beatenBy(other) else { return }
+        let path = other.bundleURL?.path ?? "", version = Self.version(of: other)
+        NSLog("Altra copia di Kairos chiusa: \(version) \(path)")
+        other.terminate()
+        if path != Bundle.main.bundleURL.path { call("toast", ["Si era aperta un’altra copia di Kairos, la \(version), e l’ho chiusa. Si trova qui: \(path)"]) }
     }
 
     @objc func agendaChanged() {
