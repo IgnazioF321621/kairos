@@ -7,7 +7,7 @@ async function open(when,data){
   const pg=await b.newPage({viewport:{width:1040,height:1500},timezoneId:'Europe/Rome',locale:'it-IT',deviceScaleFactor:2});pg.on('pageerror',e=>errs.push(e.message));
   await pg.clock.install({time:new Date(when)});
   await pg.addInitScript(d=>{window.sent=[];window.FocusHost={name:'Ignazio',data:d,post:m=>window.sent.push(m)}},JSON.stringify(data));
-  await pg.goto('file://'+require('path').resolve(__dirname,'../Sources/Kairos.html'));return pg;
+  await pg.goto('file://'+require('path').resolve(__dirname,'../Sources/Kairos.html'));await pg.addStyleTag({content:'.vista{display:flex!important;flex-direction:column}.duecol{display:grid!important}'}); /* tutte le sezioni insieme: la navigazione si prova in dashboard.test.js */return pg;
 }
 const T=(id,name,est,x={})=>({id,name,est,done:0,completed:false,...x});
 const rem=(id,name,est,x={})=>T(id,name,est,{src:{kind:'rem',key:'rem:'+id+'@2026-12-28'},orig:name,...x});

@@ -6,7 +6,7 @@ const pg=await b.newPage({viewport:{width:1040,height:1100},timezoneId:'Europe/R
 const errs=[];pg.on('pageerror',e=>errs.push(e.message));
 await pg.clock.install({time:new Date('2026-12-23T08:58:00+01:00')});
 await pg.addInitScript(()=>{window.sent=[];window.FocusHost={name:'Ignazio',data:JSON.stringify({day:'2026-12-23',tasks:[{id:'m1',name:'Inglese',est:1,done:1,completed:true}],log:Array.from({length:60},(_,i)=>({t:Date.now()-(i%27)*864e5,min:25}))}),post:m=>{window.sent.push(m)}}});
-await pg.goto('file://'+require('path').resolve(__dirname,'../Sources/Kairos.html'));
+await pg.goto('file://'+require('path').resolve(__dirname,'../Sources/Kairos.html'));await pg.addStyleTag({content:'.vista{display:flex!important;flex-direction:column}.duecol{display:grid!important}'}); /* tutte le sezioni insieme: la navigazione si prova in dashboard.test.js */
 const D=(d,h,m=0)=>new Date(2026,11,d,h,m).getTime()-(new Date().getTimezoneOffset()===0?3600e3:0);
 const src=[{id:'c',title:'Lavoro',kind:'cal',on:true},{id:'f',title:'Festività',kind:'cal',on:false},{id:'r',title:'Da fare',kind:'rem',on:true}];
 const ev=(key,title,d,h1,h2,x={})=>({key,title,cal:'c',allDay:false,free:false,from:D(d,h1),to:D(d,h2),...x});
@@ -26,10 +26,8 @@ assert(await pg.evaluate(()=>sent.filter(m=>m.type=='sync').length)==2);
 await sync(mk(23,E,R));console.log(await pg.evaluate(()=>sent.filter(m=>m.type=='notify')));
 await pg.screenshot({path:OUT+'/a.png'});
 const act=(name,btn)=>pg.locator('.prop',{hasText:name}).getByRole('button',{name:btn,exact:true}).click();
-const box=async s=>(await pg.locator(s).boundingBox()).y;
-assert(await box('#tasks')<await box('#planCard')); // attività sopra, proposte sotto
 await act('Riunione team','Conferma');s=await st();assert(s.t.some(t=>t.n=='Riunione team')&&!s.p.some(p=>p.n=='Riunione team'));
-assert(await box('li.task:has-text("Riunione team")')<await box('#planCard'));await pg.screenshot({path:OUT+'/f.png'});
+await pg.screenshot({path:OUT+'/f.png'});
 // sezioni richiudibili, stato ricordato
 await pg.click('[data-fold=props]');assert(!await pg.isVisible('#props'));assert(await pg.evaluate(()=>JSON.parse(sent.filter(m=>m.type=='save').at(-1).data).ui.props===false));
 await pg.click('#goProps');assert(await pg.isVisible('#props'));
@@ -66,7 +64,7 @@ await pg.locator('#syncWarn button').first().click();
 await sync(mk(24,[ev('cal:st@2','Riunione team',24,10,11)],[]));s=await st();assert.equal(s.t.length,2);
 // durate
 console.log(await pg.evaluate(()=>['1h30','2 ore','mezz\'ora','45 min','3 pomodori','1,5 ore','un\'ora','Alle 15 riunione','2 hotel','1 ora e 30 minuti','comprare 3 minuterie'].map(x=>x+' → '+readMinutes(x))));
-await pg.emulateMedia({colorScheme:'dark'});await pg.setViewportSize({width:1040,height:1200});await pg.click('summary');await new Promise(r=>setTimeout(r,900));await pg.evaluate(()=>{for(let i=0;i<3;i++)S.log.push({t:Date.now(),min:25});render()});await new Promise(r=>setTimeout(r,900));await pg.screenshot({path:OUT+'/e.png',fullPage:true});await pg.click('summary');await pg.click('#verBtn');await pg.screenshot({path:OUT+'/d.png'});await pg.click('#verClose');await pg.setViewportSize({width:420,height:900});await pg.click('summary');await pg.screenshot({path:OUT+'/c.png',fullPage:true});
+await pg.emulateMedia({colorScheme:'dark'});await pg.setViewportSize({width:1040,height:1200});await new Promise(r=>setTimeout(r,900));await pg.evaluate(()=>{for(let i=0;i<3;i++)S.log.push({t:Date.now(),min:25});render()});await new Promise(r=>setTimeout(r,900));await pg.screenshot({path:OUT+'/e.png',fullPage:true});await pg.click('#verBtn');await pg.screenshot({path:OUT+'/d.png'});await pg.click('#verClose');await pg.setViewportSize({width:420,height:900});await pg.screenshot({path:OUT+'/c.png',fullPage:true});
 // aggiornamento
 assert(await pg.evaluate(()=>sent.some(m=>m.type=='checkUpdate')));
 await pg.evaluate(()=>focusUpdate('available','2.2.0'));await pg.screenshot({path:OUT+'/upd.png'});
