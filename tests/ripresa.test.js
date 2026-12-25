@@ -5,7 +5,7 @@ const b=await chromium.launch({executablePath:process.env.CHROME||undefined});
 const pg=await b.newPage({viewport:{width:1040,height:1100},timezoneId:'Europe/Rome'});const errs=[];pg.on('pageerror',e=>errs.push(e.message));
 await pg.clock.install({time:new Date('2026-12-28T09:30:00+01:00')});
 await pg.addInitScript(()=>{window.sent=[];window.FocusHost={name:'Ignazio',data:'{}',post:m=>window.sent.push(m)}});
-await pg.goto('file://'+require('path').resolve(__dirname,'../Sources/Kairos.html'));
+await pg.goto('file://'+require('path').resolve(__dirname,'../Sources/Kairos.html'));await pg.addStyleTag({content:'.vista{display:flex!important;flex-direction:column}.duecol{display:grid!important}'}); /* tutte le sezioni insieme: la navigazione si prova in dashboard.test.js */
 const at=(d,h=0)=>new Date(`2026-12-${d}T${String(h).padStart(2,'0')}:00:00+01:00`).getTime();
 const src=[{id:'r',title:'Da fare',kind:'rem',on:true}];
 const rem=(id,d,title,x={})=>({key:`rem:${id}@2026-12-${d}`,title,cal:'r',priority:0,notes:'',due:at(d),timed:false,recurs:false,...x});
