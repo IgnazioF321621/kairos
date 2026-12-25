@@ -18,7 +18,8 @@ await pg.locator('#taskCard').screenshot({path:tmp+'/l1.png'});
 await pg.click('#startBtn');await go(30);assert.equal(await clock(),'20:00');assert.equal((await task('Workout')).s,'09:00-09:50');
 // cambiare attività a metà non cambia il pomodoro avviato
 await go(19);assert.equal((await task('Workout')).done,0);await go(1);assert.equal((await task('Workout')).done,1);
-assert.deepEqual(await pg.evaluate(()=>S.log.map(l=>[l.name,l.min])),[['Workout',50]]);assert.equal(await pg.textContent('#wkTime'),'50 min');
+assert.deepEqual(await pg.evaluate(()=>S.log.map(l=>[l.name,l.min])),[['Workout',50]]);
+assert.match(await pg.innerHTML('#gPom'),/>2</);assert.equal(await pg.textContent('#sWeek'),'2');assert.equal(await pg.textContent('#bars .today em'),'2');assert.equal(await pg.textContent('#wkTime'),'50 min');
 await li('Workout').getByRole('button',{name:'Completata'}).click();assert.match(await pg.innerText('#doneList'),/50 min/);
 // l'attività normale resta da 25; allungarla mentre corre allunga subito il timer
 await pg.evaluate(()=>setMode('focus'));assert.equal(await clock(),'25:00');await pg.click('#startBtn');await go(10);await len('Posta',40);assert.equal(await clock(),'30:00');

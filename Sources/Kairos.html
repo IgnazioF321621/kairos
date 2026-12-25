@@ -476,7 +476,7 @@ function finish(natural){
     if(natural){
       T.count++;
       const task = S.tasks.find(x=>x.id===S.currentTask);
-      S.log.push({t:Math.min(Date.now(), T.endAt || Date.now()), min:Math.round(dur('focus')/60), task:S.currentTask, name:task?.name, own:!!task && !task.src});
+      S.log.push({t:Math.min(Date.now(), T.endAt || Date.now()), min:Math.round(dur('focus')/60), w:worth({min:dur('focus')/60}), task:S.currentTask, name:task?.name, own:!!task && !task.src});
       if(task){ task.first ??= task.est; task.done++; over = needsAnswer(task) ? task : null; }
     }
     const next = (natural && T.count % S.settings.every === 0) ? 'long' : 'short';
@@ -1232,9 +1232,11 @@ $('pWrite').checked = S.plan.write; $('pWrite').onchange = () => { S.plan.write 
 $('pUndated').checked = S.plan.undated; $('pUndated').onchange = () => { S.plan.undated = $('pUndated').checked; save(); requestSync(); };
 
 // ---------- stats ----------
+// Quanto vale un pomodoro nei conteggi: uno da 50 minuti vale 2, uno interrotto 0
+const worth = l => l.part ? 0 : l.w || Math.max(1, Math.round(l.min/S.settings.focus));
 const dayKey = d => { d=new Date(d); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); };
 function renderStats(){
-  const per = new Map(); S.log.forEach(l => { if(l.part) return; const k = dayKey(l.t); per.set(k, (per.get(k)||0)+1); });
+  const per = new Map(); S.log.forEach(l => { if(l.part) return; const k = dayKey(l.t); per.set(k, (per.get(k)||0)+worth(l)); });
   const back = n => { const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate()-n); return d; };
   const cnt = d => per.get(dayKey(d)) || 0, today = cnt(Date.now()), goal = S.settings.goal;
   $('sMin').textContent = S.log.filter(l=>dayKey(l.t)===dayKey(Date.now())).reduce((a,l)=>a+l.min,0);
@@ -1336,7 +1338,7 @@ function renderHero(){
   $('nIn').textContent = next ? (next.a-now<=5 && !next.busy && next.t.at==null ? 'Subito' : next.a===now ? 'Ora' : 'tra '+hours(next.a-now)) : late ? 'In ritardo' : '–';
   $('nNext').textContent = next ? next.name : late ? late.name : 'Libero';
   // indicatori
-  const today = S.log.filter(l=>!l.part && dayKey(l.t)===dayKey(Date.now())).length;
+  const today = S.log.filter(l=>dayKey(l.t)===dayKey(Date.now())).reduce((a,l)=>a+worth(l),0);
   $('gTasks').innerHTML = gauge('Attività', done, done+open.length); $('gPom').innerHTML = gauge('Pomodori', today, S.settings.goal);
   const min = open.reduce((x,t)=>x+Math.max(0,t.est-t.done)*focusOf(t),0), ends = open.map(t=>slots.get(t)?.to);
   const end = open.length && ends.every(x=>x>now) ? Math.max(...ends) : null;
