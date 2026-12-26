@@ -169,7 +169,9 @@ li.task.wait .nm{color:var(--muted)} .spent{color:var(--muted);font-size:13.5px}
 .heat i.l1,.hleg i.l1{background:color-mix(in srgb,var(--cor) 32%,var(--card))} .heat i.l2,.hleg i.l2{background:color-mix(in srgb,var(--cor) 58%,var(--card))} .heat i.l3,.hleg i.l3{background:color-mix(in srgb,var(--cor) 80%,var(--card))} .heat i.l4,.hleg i.l4{background:var(--cor)}
 dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);padding:22px 24px;max-width:460px;width:calc(100% - 32px)} dialog::backdrop{background:rgba(0,0,0,.35)}
 dialog h3{margin:0 0 12px;font-size:18px} dialog dt{font-weight:600;margin-top:12px} dialog dt small{color:var(--muted);font-weight:400;margin-left:6px} dialog dd{margin:2px 0 0;color:var(--muted);font-size:14px}
-dialog .sm{margin-top:18px}
+dialog .sm{margin-top:18px} dialog .sm:disabled{opacity:.45;cursor:default}
+#cleanBox .lead{margin:0 0 10px;color:var(--muted);font-size:14px} #cleanList{max-height:min(380px,50vh);overflow-y:auto} .crow{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);cursor:pointer;overflow-wrap:anywhere} .crow small{display:block;color:var(--muted);font-size:12px}
+#neverBox{margin-top:12px;font-size:14px} #neverBox summary{cursor:pointer;color:var(--muted)} .nrow{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-top:1px solid var(--line);overflow-wrap:anywhere} #neverList{margin-top:8px}
 #verBox{padding:0;overflow:hidden} #verBox[open]{display:flex;flex-direction:column;max-height:min(560px,calc(100vh - 48px))} #verBox dl{margin:0}
 .vtop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)} .vtop h3{flex:1 1 150px;margin:0} #verBox .vtop .sm{margin:0} .vtop .note{width:100%;margin:0} .vtop .note:empty{display:none}
 .vlist{overflow-y:auto;padding:6px 20px 20px} .vlist summary{cursor:pointer;margin-top:18px;font-size:14px;color:var(--muted)}
@@ -289,7 +291,7 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
       <div class="cardhead"><h2><button class="fold" data-fold="props">Proposte per oggi <span id="nProps"></span></button></h2><button class="link" id="okAll">Conferma tutte</button></div>
       <div id="syncWarn"></div>
       <div id="props"></div>
-      <div class="foot"><span id="syncInfo"></span><button class="link" id="syncNow">Sincronizza ora</button></div>
+      <div class="foot"><span id="syncInfo"></span><button class="link" id="syncNow">Sincronizza ora</button><button class="link" id="cleanOpen">Fai pulizia</button></div>
     </section>
   <section class="card" id="lifeCard" style="display:none">
     <div class="cardhead"><h2><button class="fold" data-fold="life">Tempo per me <span id="nLife"></span></button></h2></div>
@@ -338,11 +340,14 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
         <label for="pEnd">e finisce alle</label><input type="time" id="pEnd">
         <label for="pDef">Pomodori per un promemoria senza durata</label><input type="number" id="pDef" min="1" max="20">
         <label for="pUndated">Proponi anche i promemoria senza data</label><input type="checkbox" id="pUndated">
+        <label for="pOld">Ignora i promemoria scaduti da</label>
+        <select id="pOld"><option value="30">Più di un mese</option><option value="90">Più di 3 mesi</option><option value="180">Più di 6 mesi</option><option value="365">Un anno o più</option><option value="0">Mostrali sempre</option></select>
       </div>
       <div class="set"><label for="pWrite">Scrivi nel calendario «Kairos» le attività aggiunte a mano e tutto quello che faccio</label><input type="checkbox" id="pWrite"></div>
       <p class="note" id="writeNote"></p>
       <div class="srcs" id="srcs"></div>
       <p class="note"><button class="link" id="undismiss">Riproponi le attività eliminate</button></p>
+      <details id="neverBox"><summary id="neverN"></summary><div id="neverList"></div></details>
     </div>
     <p class="note">I dati restano solo su questo Mac.</p>
     </section>
@@ -350,11 +355,13 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
 </div>
 <dialog id="verBox"><div class="vtop"><h3>Novità di Kairos</h3><button class="sm ok" id="updCheck">Cerca aggiornamenti</button><button class="sm" id="verClose">Chiudi</button><p class="note" id="updInfo" aria-live="polite"></p></div><div class="vlist"><dl id="verList"></dl><details id="verOld"><summary>Versioni precedenti</summary><dl id="verOldList"></dl></details></div></dialog>
 <dialog id="fixBox"><h3>Risistema la giornata</h3><p class="lead" id="fixLead"></p><div class="seg" id="fixFrom"></div><div id="fixList"></div><button class="sm" id="fixNo">Annulla</button> <button class="sm ok" id="fixYes">Applica</button></dialog>
+<dialog id="cleanBox"><h3>Fai pulizia</h3><p class="lead" id="cleanLead"></p><div id="cleanList"></div><button class="sm" id="cleanNo">Annulla</button> <button class="sm ok" id="cleanYes">Escludi</button></dialog>
 <dialog id="updBox"><h3 id="updTitle"></h3><p style="margin:0">Kairos scarica la nuova versione, la installa e si riapre da sola. Attività e statistiche restano.</p><button class="sm" id="updNo">Più tardi</button> <button class="sm ok" id="updYes">Aggiorna e riapri</button></dialog>
 
 <script>
 // Versione standard: grande cambiamento . novità . correzione. Aggiornare anche Info.plist
 const VERSIONS = [
+  ['3.1.0','26 dicembre 2026','Fuori ciò che non serve: i promemoria scaduti da un anno o più non compaiono, e con Escludi o Fai pulizia togli da Kairos gli obiettivi generici. In Promemoria resta tutto, e dalle Impostazioni puoi rimetterli.'],
   ['3.0.1','25 dicembre 2026','Resta aperta una sola Kairos: se si apre un’altra copia, per esempio la vecchia Focus, viene chiusa e ti dice dove si trova.'],
   ['3.0.0','25 dicembre 2026','Nuova schermata: cosa fare adesso, il conto alla rovescia, la giornata che scorre con la linea del presente, i pomodori a quadratini e dove va il tuo tempo. La proposta migliore da Calendario e Promemoria è sempre lì, pronta da aggiungere. Colori di giorno e di sera. Un pomodoro da 50 minuti vale 2 nell’obiettivo.'],
   ['2.8.0','25 dicembre 2026','Ogni attività può avere la sua durata del pomodoro: per esempio il workout una volta sola da 50 minuti. Timer, orari e calendario si adattano, e Kairos se la ricorda.'],
@@ -385,10 +392,10 @@ const defaults = {
   life:[{id:'pranzo', name:'Pranzo', from:'13:00', to:'14:00', days:[0,1,2,3,4,5,6]}, {id:'passeggiata', name:'Passeggiata', from:'16:30', to:'17:00', days:[0,1,2,3,4,5,6]}],
   lifeSkip:{}, lifeTold:{},
   ui:{tasks:true, props:true, day:false, life:true, week:true, done:true, log:false, tempo:7, aspetto:'auto'}, // sezioni aperte o chiuse
-  props:[], later:[], dismissed:{}, hidden:{}, learn:{}, learnLen:{}, auto:{}, carry:{}, // carry: pomodori già fatti e rimasti dei promemoria spostati a un'altra data
+  props:[], later:[], never:{}, dismissed:{}, hidden:{}, learn:{}, learnLen:{}, auto:{}, carry:{}, // carry: pomodori già fatti e rimasti dei promemoria spostati a un'altra data
   busy:[], hold:null, fixTold:null, // hold: oggi si riparte non prima di quest'ora
   finished:[], // attività completate: [{t, id, name, est:previsti all'inizio, used:fatti}]
-  plan:{last:0, brief:null, every:60, start:'09:00', end:'18:00', def:2, undated:false, write:true, wrote:null, on:{}, sources:[], err:null}
+  plan:{last:0, brief:null, every:60, start:'09:00', end:'18:00', def:2, undated:false, old:365, write:true, wrote:null, on:{}, sources:[], err:null}
 };
 let S;
 // Quando gira dentro l'app per Mac, i dati arrivano dall'app (window.FocusHost)
@@ -634,7 +641,7 @@ function renderTasks(){
     };
     li.querySelector('.chk').onclick = e => { e.stopPropagation(); setCompleted(t, !t.completed); };
     li.querySelectorAll('.est').forEach(b => b.onclick = e => { e.stopPropagation(); setEst(t, +b.dataset.d); });
-    li.querySelector('.x').onclick = e => { e.stopPropagation(); if(t.src){ S.dismissed[t.src.key] = Date.now(); delete S.auto[series(t.src.key)]; } S.tasks = S.tasks.filter(x=>x!==t); if(S.currentTask===t.id) S.currentTask=null; save(); render(); };
+    li.querySelector('.x').onclick = e => { e.stopPropagation(); if(canExclude(t) && !t.recurs) return exclude([t]); if(t.src){ S.dismissed[t.src.key] = Date.now(); delete S.auto[series(t.src.key)]; } S.tasks = S.tasks.filter(x=>x!==t); if(S.currentTask===t.id) S.currentTask=null; save(); render(); };
     ul.appendChild(li);
   });
   $('sortWrap').style.display = HOST && +ul.dataset.n > 1 ? '' : 'none';
@@ -944,6 +951,34 @@ let showAll = false;
 const propList = () => [...S.props].sort((a,b)=>(slots.get(a)?.from ?? 9999)-(slots.get(b)?.from ?? 9999));
 const propOk = p => { confirmProp(p); save(); render(); };
 const propTomorrow = p => { const n = new Date(); n.setHours(12,0,0,0); n.setDate(n.getDate()+1); S.props = S.props.filter(x=>x!==p); S.later.push(Object.assign(p,{day:n.getTime()})); save(); render(); };
+// Esclude un promemoria da Kairos per sempre, anche se cambia data. In Promemoria non tocca niente.
+function exclude(list){
+  const was = {tasks:S.tasks, props:S.props, later:S.later, cur:S.currentTask}, keys = list.map(t=>series(t.src.key)), gone = t => t.src?.kind==='rem' && keys.includes(series(t.src.key));
+  list.forEach(t=>{ S.never[series(t.src.key)] = {name:t.orig || t.name, from:t.from || 'Promemoria', t:Date.now()}; });
+  S.tasks = S.tasks.filter(t=>!gone(t)); S.props = S.props.filter(t=>!gone(t)); S.later = S.later.filter(t=>!gone(t));
+  if(!S.tasks.some(t=>t.id===S.currentTask)) S.currentTask = null;
+  save(); render();
+  toast(list.length===1 ? `«${list[0].name}» non comparirà più in Kairos. In Promemoria resta.` : `${list.length} promemoria non compariranno più in Kairos. In Promemoria restano.`, 'Annulla', () => {
+    keys.forEach(k=>{ delete S.never[k]; });
+    for(const k of ['tasks','props','later']) was[k].filter(gone).forEach(t=>{ if(!S[k].includes(t)) S[k].splice(Math.min(was[k].indexOf(t), S[k].length), 0, t); });
+    if(!S.currentTask && S.tasks.some(t=>t.id===was.cur)) S.currentTask = was.cur;
+    save(); render();
+  });
+}
+const canExclude = t => t.src?.kind==='rem' && !t.completed;
+// Sembra un obiettivo di vita e non una cosa da fare oggi: serve solo a segnarlo in anticipo in «Fai pulizia»
+const looksGoal = t => /^\s*(?:obiettiv|sogn|(?:avere|essere|diventare|restare|rimanere|sentir[ms]i|vivere|godersi|mantener[es]i?|migliorare|raggiungere|dimagrire|imparare|smettere)(?!\p{L})|(?:perdere|mettere su)\s+(?:peso|massa|\d))/iu.test(t.orig || t.name);
+function openClean(){
+  const list = [...S.props, ...S.tasks.filter(todo)].filter(canExclude).sort((a,b)=>looksGoal(b)-looksGoal(a)), box = $('cleanList'); box.replaceChildren();
+  $('cleanLead').textContent = !list.length ? 'Adesso in Kairos non ci sono promemoria.' : 'Scegli i promemoria che non vuoi vedere in Kairos. Nell’app Promemoria resta tutto com’è.'+(list.some(looksGoal) ? ' Ho già segnato quelli che sembrano obiettivi, controllali.' : '');
+  const checks = list.map(t=>{
+    const l = document.createElement('label'), i = document.createElement('input'), n = document.createElement('span'), f = document.createElement('small'); l.className = 'crow'; i.type = 'checkbox'; i.checked = looksGoal(t);
+    n.textContent = t.name; f.textContent = (t.from || 'Promemoria')+(t.late ? ', in ritardo' : ''); n.append(f); l.append(i,n); box.append(l); i.onchange = count; return i;
+  });
+  function count(){ const n = checks.filter(i=>i.checked).length; $('cleanYes').disabled = !n; $('cleanYes').textContent = n ? `Escludi ${n===1 ? '1 promemoria' : n+' promemoria'}` : 'Escludi'; }
+  count(); $('cleanYes').onclick = () => { const out = list.filter((t,k)=>checks[k].checked); $('cleanBox').close(); exclude(out); };
+  $('cleanBox').showModal();
+}
 const propDelete = p => { S.dismissed[p.src.key] = Date.now(); S.props = S.props.filter(x=>x!==p); save(); render(); };
 function renderPlan(){
   if(!HOST) return;
@@ -968,12 +1003,20 @@ function renderPlan(){
     const [minus,plus] = d.querySelectorAll('.est'), [ok,tom,del] = d.querySelectorAll('.sm');
     minus.onclick = () => setEst(p,-1); plus.onclick = () => setEst(p,1);
     ok.onclick = () => propOk(p); tom.onclick = () => propTomorrow(p); del.onclick = () => propDelete(p);
+    if(canExclude(p)){ // un promemoria che si ripete si può anche saltare solo per questa volta
+      const no = document.createElement('button'); no.className = 'sm'; no.textContent = 'Escludi'; no.title = 'Non mostrarlo più in Kairos. In Promemoria resta.'; no.onclick = () => exclude([p]);
+      if(p.recurs){ del.textContent = 'Salta'; del.title = 'Solo questa volta'; del.after(no); } else del.replaceWith(no);
+    }
     box.append(d);
   });
   if(list.length > 8){
     const b = document.createElement('button'); b.className = 'link'; b.textContent = showAll ? 'Mostra meno' : `Mostra altre ${list.length-8}`;
     b.onclick = () => { showAll = !showAll; render(); }; box.append(b);
   }
+  $('cleanOpen').style.display = [...S.props, ...S.tasks].some(canExclude) ? '' : 'none';
+  const out = Object.entries(S.never).sort((a,b)=>b[1].t-a[1].t); $('neverBox').style.display = out.length ? '' : 'none'; $('neverN').textContent = `Promemoria esclusi da Kairos (${out.length})`;
+  $('neverList').replaceChildren(...out.map(([k,x])=>{ const d = document.createElement('div'), n = document.createElement('span'), b = document.createElement('button'); d.className = 'nrow'; n.textContent = x.name; b.className = 'link'; b.textContent = 'Rimetti'; b.setAttribute('aria-label','Rimetti '+x.name);
+    b.onclick = () => { delete S.never[k]; for(const d in S.dismissed) if(series(d)===k) delete S.dismissed[d]; save(); render(); requestSync(); }; d.append(n,b); return d; }));
   $('okAll').style.display = list.length > 1 ? '' : 'none';
   $('syncInfo').textContent = S.plan.last ? 'Aggiornato alle '+hm(minOf(S.plan.last)) : 'Mai sincronizzato';
   const src = $('srcs'); src.innerHTML = '';
@@ -1123,7 +1166,8 @@ function applySync(data){
     found.set(e.key, {name:e.title, from:'Calendario · '+nameOf(e.cal)+(e.allDay?' · tutto il giorno':''), at:e.allDay?null:from, dur:e.allDay||learned?undefined:Math.max(5,len),
       focus:len1, est: learned || (e.allDay ? P.def : estFrom(len, len1)), src:{kind:'cal', key:e.key}, over: !e.allDay && e.to <= Date.now()});
   }
-  const rems = data.reminders.filter(r => sourceOn(r.cal) && (r.due || P.undated));
+  // Fuori quelli esclusi da Ignazio e quelli scaduti da troppo tempo (di norma un anno). In Promemoria restano.
+  const rems = data.reminders.filter(r => sourceOn(r.cal) && (r.due || P.undated) && !S.never[series(r.key)] && !(r.due && +P.old && r.due <= data.day-P.old*864e5));
   const prioOf = r => !r.priority ? 0 : r.priority < 5 ? 3 : r.priority === 5 ? 2 : 1; // valori di Promemoria
   rems.sort((a,b)=> (a.due||9e15)-(b.due||9e15));
   for(const r of rems){
@@ -1247,6 +1291,8 @@ $('pEvery').value = S.plan.every; $('pEvery').onchange = () => { S.plan.every = 
 for(const [id,k] of [['pStart','start'],['pEnd','end']]){ $(id).value = S.plan[k]; $(id).onchange = () => { if($(id).value){ S.plan[k] = $(id).value; save(); render(); } }; }
 $('pDef').value = S.plan.def; $('pDef').onchange = () => { S.plan.def = Math.max(1, Math.min(20, Math.round(+$('pDef').value)||2)); $('pDef').value = S.plan.def; save(); requestSync(); };
 $('pWrite').checked = S.plan.write; $('pWrite').onchange = () => { S.plan.write = $('pWrite').checked; save(); };
+$('pOld').value = S.plan.old; $('pOld').onchange = () => { S.plan.old = +$('pOld').value; save(); requestSync(); };
+$('cleanOpen').onclick = openClean; $('cleanNo').onclick = () => $('cleanBox').close();
 $('pUndated').checked = S.plan.undated; $('pUndated').onchange = () => { S.plan.undated = $('pUndated').checked; save(); requestSync(); };
 
 // ---------- stats ----------
@@ -1489,9 +1535,10 @@ function renderOneProp(){
   if(p){
     const s = slots.get(p); b.textContent = p.name; b.title = p.name;
     sm.textContent = `${p.from}${p.late ? ', in ritardo' : ''}. ${p.est===1 ? '1 pomodoro' : p.est+' pomodori'}${s ? `, c’è posto alle ${hm(s.from)}` : ', ma oggi non c’è più posto'}.`;
-    az.append(btn('Aggiungi', () => { propOk(p); const w = slots.get(p); toast(`«${p.name}» aggiunta${w ? ' alle '+hm(w.from) : ' alle attività'}.`); }, 'si'), btn('Domani', () => { propTomorrow(p); toast(`«${p.name}» torna domani.`); }), btn('Elimina', () => { propDelete(p); toast(`«${p.name}» eliminata dalle proposte.`, 'Annulla', () => { delete S.dismissed[p.src.key]; S.props.push(p); save(); render(); }); }));
+    az.append(btn('Aggiungi', () => { propOk(p); const w = slots.get(p); toast(`«${p.name}» aggiunta${w ? ' alle '+hm(w.from) : ' alle attività'}.`); }, 'si'), btn('Domani', () => { propTomorrow(p); toast(`«${p.name}» torna domani.`); }), canExclude(p) ? btn('Escludi', () => exclude([p])) : btn('Elimina', () => { propDelete(p); toast(`«${p.name}» eliminata dalle proposte.`, 'Annulla', () => { delete S.dismissed[p.src.key]; S.props.push(p); save(); render(); }); }));
     const all = btn(n>1 ? `Vedi tutte e ${n}` : 'Vedi i dettagli', () => { S.ui.props = true; save(); vai('attivita'); $('planCard').scrollIntoView({block:'nearest'}); }, 'link'); all.id = 'goProps'; foot.append(all);
     if(n>1) foot.append(btn('Aggiungi tutte', () => $('okAll').click(), 'link'));
+    if(list.filter(canExclude).length>1) foot.append(btn('Fai pulizia', openClean, 'link'));
   } else {
     b.textContent = blind.length ? `Kairos non può leggere ${blind.join(' e ')}` : 'Nessuna proposta in attesa'; sm.textContent = blind.length ? 'Dai il permesso nelle impostazioni del Mac e le proposte arrivano da sole.' : `Le novità da Calendario e Promemoria arrivano qui da sole. ${$('syncInfo').textContent}.`;
     az.append(btn('Nuova attività', newTask, 'si'), btn(blind.length ? 'Dai il permesso' : 'Sincronizza ora', () => blind.length ? HOST.post({type:'privacy', what:blind[0]==='Calendario' ? 'cal' : 'rem'}) : requestSync()));

@@ -35,7 +35,7 @@ await pg.click('[data-fold=tasks]');assert(!await pg.isVisible('#tasks'));await 
 await pg.locator('#heat i.now').hover();assert.match(await pg.textContent('#hInfo'),/Mercoledì 23 dicembre: 3 pomodori \(oggi\)/);await pg.locator('#heat').screenshot({path:OUT+'/heat0.png'});
 await pg.click('[data-fold=day]');await pg.mouse.move(0,0);await pg.evaluate(()=>scrollTo(0,0));await pg.screenshot({path:OUT+'/g.png',fullPage:true});
 await pg.click('[data-fold=day]');
-await act('Bollette','Elimina');await act('Cliente Rossi','Domani');
+await act('Bollette','Escludi');await act('Cliente Rossi','Domani');
 await pg.click('#okAll');
 await sync(mk(23,E,R));s=await st();assert.equal(s.p.length,0);assert.equal(s.t.length,4);
 // priorità, orario fisso
