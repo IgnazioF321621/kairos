@@ -24,7 +24,7 @@ await li('Telefonata').dragTo(li('Archivio'),{targetPosition:{x:100,y:4}});asser
 await li('Riunione').dragTo(li('Telefonata'),{targetPosition:{x:100,y:4}});assert((await view()).includes('Riunione 11:00'));assert.match(await pg.textContent('#banner'),/resta alle 11:00/);
 // con il timer in corso, chi sale in cima è la prossima
 await pg.click('#goBtn');assert.equal(await pg.evaluate(()=>S.currentTask),'d');
-await li('Relazione').dragTo(li('Archivio'),{targetPosition:{x:100,y:4}});assert.equal(await pg.evaluate(()=>S.currentTask),'d');assert.deepEqual((await view()).slice(0,2),['Telefonata 09:00','Relazione 09:30']);
+await li('Relazione').dragTo(li('Archivio'),{targetPosition:{x:100,y:4}});assert.equal(await pg.evaluate(()=>S.currentTask),'d');assert.deepEqual((await view()).slice(0,3),['Riunione 11:00','Telefonata 09:00','Relazione 09:30']);
 // completare a metà ferma il pomodoro e salva i minuti
 await pg.clock.fastForward(18*60000);await pg.evaluate(()=>focusTick());await li('Telefonata').locator('.chk').click();
 assert.deepEqual(await pg.evaluate(()=>[!!T.endAt,S.log.map(l=>[l.min,l.name,l.part]),S.finished[0].used]),[false,[[18,'Telefonata',true]],1]);

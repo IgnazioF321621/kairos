@@ -82,7 +82,7 @@ li.task .cnt{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums
 .est:hover{background:var(--line)}
 .grip{color:var(--muted);cursor:grab;font-size:14px;letter-spacing:-3px;padding:0 4px 0 0;user-select:none;opacity:.5}
 li.task:hover .grip{opacity:1}
-.mv{display:flex;flex-direction:column;gap:1px;opacity:0;transition:opacity .15s}
+.mv{display:flex;flex-direction:column;gap:1px;opacity:.55;transition:opacity .15s}
 li.task:hover .mv{opacity:1}
 .mv button{border:0;background:none;color:var(--text);cursor:pointer;font-size:13.5px;line-height:1;padding:1px 3px;border-radius:4px}
 .mv button:hover{background:var(--line);color:var(--text)}
@@ -278,8 +278,8 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
         <label class="lenadd">da <input type="number" id="taskLen" min="5" max="180" step="5" aria-label="Minuti di ogni pomodoro" title="Minuti di ogni pomodoro"> min</label>
         <button class="btn" type="submit">+</button>
       </form>
+      <div id="sortWrap" style="display:none"><div class="seg" role="group" aria-label="Ordine delle attività"><button type="button" class="sm" data-sort="time">Per orario</button><button type="button" class="sm" data-sort="prio">Per priorità</button><button type="button" class="sm" data-sort="mine">Il mio ordine</button></div><p class="p12" id="sortSay"></p></div>
       <ul id="tasks"></ul>
-      <div class="note" id="sortWrap" style="display:none">Trascina per cambiare l’ordine: gli orari si adattano. <button class="link" id="sortPrio">Ordina per priorità</button></div>
       <div id="doneWrap"><button class="fold donefold" data-fold="done">Fatte oggi <span id="nDone"></span></button>
         <ul id="doneList"></ul><div class="note" id="clearDoneWrap"><button class="link" id="clearDone">Non ripetere domani quelle aggiunte a mano</button></div></div>
       <div id="logWrap"><button class="fold donefold" data-fold="log">Tempo registrato oggi <span id="nLog"></span></button>
@@ -361,6 +361,7 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
 <script>
 // Versione standard: grande cambiamento . novità . correzione. Aggiornare anche Info.plist
 const VERSIONS = [
+  ['3.2.0','27 dicembre 2026','Scegli tu l’ordine delle attività: per orario, per priorità o il tuo. Il tuo resta fermo anche dopo le sincronizzazioni e nei giorni seguenti, e le attività nuove arrivano in fondo.'],
   ['3.1.0','26 dicembre 2026','Fuori ciò che non serve: i promemoria scaduti da un anno o più non compaiono, e con Escludi o Fai pulizia togli da Kairos gli obiettivi generici. In Promemoria resta tutto, e dalle Impostazioni puoi rimetterli.'],
   ['3.0.1','25 dicembre 2026','Resta aperta una sola Kairos: se si apre un’altra copia, per esempio la vecchia Focus, viene chiusa e ti dice dove si trova.'],
   ['3.0.0','25 dicembre 2026','Nuova schermata: cosa fare adesso, il conto alla rovescia, la giornata che scorre con la linea del presente, i pomodori a quadratini e dove va il tuo tempo. La proposta migliore da Calendario e Promemoria è sempre lì, pronta da aggiungere. Colori di giorno e di sera. Un pomodoro da 50 minuti vale 2 nell’obiettivo.'],
@@ -392,7 +393,7 @@ const defaults = {
   life:[{id:'pranzo', name:'Pranzo', from:'13:00', to:'14:00', days:[0,1,2,3,4,5,6]}, {id:'passeggiata', name:'Passeggiata', from:'16:30', to:'17:00', days:[0,1,2,3,4,5,6]}],
   lifeSkip:{}, lifeTold:{},
   ui:{tasks:true, props:true, day:false, life:true, week:true, done:true, log:false, tempo:7, aspetto:'auto'}, // sezioni aperte o chiuse
-  props:[], later:[], never:{}, dismissed:{}, hidden:{}, learn:{}, learnLen:{}, auto:{}, carry:{}, // carry: pomodori già fatti e rimasti dei promemoria spostati a un'altra data
+  props:[], later:[], sort:'time', order:[], never:{}, dismissed:{}, hidden:{}, learn:{}, learnLen:{}, auto:{}, carry:{}, // carry: pomodori già fatti e rimasti dei promemoria spostati a un'altra data
   busy:[], hold:null, fixTold:null, // hold: oggi si riparte non prima di quest'ora
   finished:[], // attività completate: [{t, id, name, est:previsti all'inizio, used:fatti}]
   plan:{last:0, brief:null, every:60, start:'09:00', end:'18:00', def:2, undated:false, old:365, write:true, wrote:null, on:{}, sources:[], err:null}
@@ -552,24 +553,49 @@ $('addForm').onsubmit = e => {
 };
 $('clearDone').onclick = () => { S.tasks = S.tasks.filter(t=>!t.completed || t.src); if(!S.tasks.some(t=>t.id===S.currentTask)) S.currentTask=null; save(); render(); };
 let dragIndex = null;
-// Elenco come si vede: l'ordine scelto, con le attività a orario fisso al posto della loro ora. Le completate stanno sotto.
-function taskView(){
-  const shown = S.tasks.filter(t=>!t.completed), fixed = t => t.at!=null && !waiting(t), out = shown.filter(t=>!fixed(t));
-  shown.filter(fixed).sort((a,b)=>a.at-b.at).forEach(t=>{ const i = out.findIndex(o=>waiting(o) || (slots.get(o)?.from ?? 9999) > t.at); out.splice(i<0 ? out.length : i, 0, t); });
-  return out;
+// Tre ordini tra cui scegliere (S.sort): 'time' per orario, 'prio' per priorità, 'mine' il tuo.
+// Nel tuo niente si sposta da solo: né l'ora che passa, né le sincronizzazioni, né un nuovo giorno. Le novità vanno in fondo.
+function orderKeys(){ // la stessa attività ha la stessa chiave anche domani, quando un impegno o un promemoria si ripete
+  const seen = new Map(), keys = new Map();
+  [...S.tasks].sort((a,b)=>(a.at??9999)-(b.at??9999)).forEach(t=>{ const k = t.src ? series(t.src.key) : t.id, n = seen.get(k)||0; seen.set(k,n+1); keys.set(t, n ? k+'#'+n : k); });
+  return keys;
 }
-// Spostare un'attività le dà quel posto nella giornata: le altre scalano di orario
+function arrange(){
+  if(S.sort==='prio') S.tasks.sort((a,b)=>rankOf(b)-rankOf(a));
+  if(S.sort!=='mine') return;
+  const keys = orderKeys(), at = new Map(S.order.map((k,i)=>[k,i]));
+  S.tasks.forEach(t=>{ const k = keys.get(t); if(!at.has(k)){ at.set(k,S.order.length); S.order.push(k); } });
+  S.tasks.sort((a,b)=>at.get(keys.get(a))-at.get(keys.get(b)));
+}
+// Il nuovo ordine di ciò che si vede; chi oggi non c'è conserva il suo posto per quando torna
+function keepOrder(view){
+  const keys = orderKeys(), next = view.map(t=>keys.get(t)), shown = new Set(next), old = S.order.filter((k,i,l)=>l.indexOf(k)===i);
+  let i = 0; S.order = [...old.map(k=>shown.has(k) ? next[i++] : k), ...next.slice(old.filter(k=>shown.has(k)).length)];
+  if(S.order.length>600) S.order = S.order.filter((k,n)=>shown.has(k) || n>=S.order.length-500);
+}
+// Elenco come si vede. Le completate stanno sotto, in «Fatte oggi».
+function taskView(){
+  const shown = S.tasks.filter(t=>!t.completed); if(S.sort!=='time') return shown;
+  const when = t => waiting(t) ? 1e5 : slots.get(t)?.from ?? 9999;
+  return shown.sort((a,b)=>when(a)-when(b));
+}
+// Spostare un'attività le dà quel posto: da lì in poi l'ordine è il tuo, e gli orari liberi lo seguono
 function moveTask(from, to){
   const view = taskView(); if(to < 0 || to >= view.length || from === to) return;
   const [t] = view.splice(from, 1); view.splice(to, 0, t);
-  S.tasks = [...view, ...S.tasks.filter(x=>x.completed)];
-  if(isMeeting(t)) toast(`«${t.name}» ha l’orario del Calendario e resta alle ${hm(t.at)}.`);
-  else if(t.at!=null){ toast(`«${t.name}» non è più fissa alle ${hm(t.at)}: segue l’ordine dell’elenco.`); if(!t.src) t.home ??= t.at; t.at = null; t.moved = true; delete t.dur; }
+  const first = S.sort!=='mine'; if(first){ S.sort = 'mine'; S.order = []; }
+  keepOrder(view); arrange();
+  if(t.at!=null && !isMeeting(t) && to<from){ // portata più su: lascia l'ora fissa e prende il posto
+    const was = {at:t.at, moved:t.moved, dur:t.dur, home:t.home}; if(!t.src) t.home ??= t.at; t.at = null; t.moved = true; delete t.dur;
+    toast(`«${t.name}» non è più fissa alle ${hm(was.at)}: segue il tuo ordine.`, 'Rimetti l’ora', () => { Object.assign(t, was); for(const k in was) if(was[k]===undefined) delete t[k]; save(); render(); });
+  } else if(isMeeting(t)) toast(`«${t.name}» resta alle ${hm(t.at)}, come nel Calendario.`);
+  else if(first) toast('Da adesso l’ordine è il tuo e non cambia da solo.');
   if(!T.endAt && T.remaining==null){ picked = null; computePlan(); S.currentTask = nextTask()?.id ?? S.currentTask; }
   save(); render();
 }
-// Nuova attività o priorità cambiata: va dopo quelle importanti almeno quanto lei
+// Nuova attività o priorità cambiata: va dopo quelle importanti almeno quanto lei. Nel tuo ordine non sposta niente.
 function placeByRank(t){
+  if(S.sort==='mine') return;
   S.tasks = S.tasks.filter(x=>x!==t); let i = 0;
   S.tasks.forEach((x,k)=>{ if(!x.completed && rankOf(x)>=rankOf(t)) i = k+1; }); S.tasks.splice(i,0,t);
 }
@@ -645,6 +671,8 @@ function renderTasks(){
     ul.appendChild(li);
   });
   $('sortWrap').style.display = HOST && +ul.dataset.n > 1 ? '' : 'none';
+  document.querySelectorAll('[data-sort]').forEach(b=>{ b.classList.toggle('on', b.dataset.sort===S.sort); b.setAttribute('aria-pressed', b.dataset.sort===S.sort); });
+  $('sortSay').textContent = {time:'In fila come le farai oggi. Trascinane una per passare al tuo ordine.', prio:'Prima le più importanti. Trascinane una per passare al tuo ordine.', mine:'Resta così finché non lo cambi tu. Le attività nuove arrivano in fondo.'}[S.sort];
   renderDone(); renderLog();
 }
 
@@ -1099,7 +1127,7 @@ $('fixYes').onclick = () => {
 // ----- barra dei menu del Mac -----
 function pushMenu(){
   if(!HOST) return;
-  const open = S.tasks.filter(todo).sort((a,b)=>(slots.get(a)?.from ?? 9999)-(slots.get(b)?.from ?? 9999)), brk = T.mode!=='focus';
+  const open = taskView().filter(todo), brk = T.mode!=='focus';
   const cur = open.find(t=>t.id===(panelTask || S.currentTask));
   const m = {type:'menu', toggle:T.endAt ? 'Metti in pausa' : (T.remaining!=null && T.remaining<dur(T.mode) ? 'Riprendi' : 'Avvia')+(brk ? ' la pausa' : cur ? ': '+cur.name : ''),
     head:brk ? 'Dopo la pausa' : T.endAt ? 'Passa a' : 'Scegli e parti', current:cur?.name || '',
@@ -1282,7 +1310,11 @@ function planTick(){
 }
 $('syncNow').onclick = () => { $('syncInfo').textContent = 'Sincronizzo…'; requestSync(); };
 $('okAll').onclick = () => { [...S.props].sort((a,b)=>(slots.get(a)?.from ?? 9999)-(slots.get(b)?.from ?? 9999)).forEach(confirmProp); save(); render(); };
-$('sortPrio').onclick = () => { S.tasks.sort((a,b)=>(a.completed-b.completed) || rankOf(b)-rankOf(a)); save(); render(); };
+document.querySelectorAll('[data-sort]').forEach(b=>b.onclick = () => {
+  const to = b.dataset.sort; if(to===S.sort) return;
+  if(to==='mine' && !S.order.length) keepOrder(taskView()); // la prima volta si parte da quello che vedi
+  S.sort = to; save(); render();
+});
 window.focusLogin = state => { $('login').checked = state!=='off'; $('loginNote').style.display = state==='approve' ? '' : 'none'; };
 $('login').onchange = () => HOST.post({type:'login', on:$('login').checked});
 $('loginOpen').onclick = () => HOST.post({type:'loginSettings'});
@@ -1608,7 +1640,7 @@ function renderClock(){
 function render(){
   document.body.className = T.mode==='focus' ? '' : T.mode; renderTema(); $('taskLen').placeholder = S.settings.focus;
   document.querySelectorAll('.modes button').forEach(b=>b.classList.toggle('on', b.dataset.m===T.mode));
-  computePlan(); renderHero(); renderClock(); renderBricks(); renderTempo(); renderLife(); renderPlan(); renderOneProp(); renderTasks(); renderStats(); renderWeek(); pushMenu();
+  arrange(); computePlan(); renderHero(); renderClock(); renderBricks(); renderTempo(); renderLife(); renderPlan(); renderOneProp(); renderTasks(); renderStats(); renderWeek(); pushMenu();
 }
 // if the timer ran out while the page was closed
 newDayCheck();
