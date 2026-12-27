@@ -40,9 +40,20 @@ console.log(await list());assert.deepEqual(await list(),now);
 await li('Camminata').dragTo(li('Riunione'),{targetPosition:{x:120,y:4}});assert.equal(await pg.evaluate(()=>S.tasks.find(t=>t.name==='Camminata').at),null);await pg.click('#banner button');assert.equal(await pg.evaluate(()=>S.tasks.find(t=>t.name==='Camminata').at),900);
 now=await list();
 // gli altri due ordini, e il mio è ancora lì
-await pg.click('[data-sort=time]');x=await times();assert.deepEqual(x,[...x].sort((a,b)=>a-b));
-await pg.click('[data-sort=prio]');x=await pg.evaluate(()=>taskView().map(rankOf));assert.deepEqual(x,[...x].sort((a,b)=>b-a));
-await pg.click('[data-sort=mine]');assert.deepEqual(await list(),now);
+await pg.click('#sortWrap [data-sort=time]');x=await times();assert.deepEqual(x,[...x].sort((a,b)=>a-b));
+await pg.click('#sortWrap [data-sort=prio]');x=await pg.evaluate(()=>taskView().map(rankOf));assert.deepEqual(x,[...x].sort((a,b)=>b-a));
+await pg.click('#sortWrap [data-sort=mine]');assert.deepEqual(await list(),now);
+// dalla pagina Oggi: frecce e trascinamento, stesso ordine della pagina Attività, senza cambiare pagina
+const oggi=()=>pg.locator('#ordine .riga .nm').allInnerTexts(),riga=n=>pg.locator('#ordine .riga',{hasText:n});
+await pg.click('[data-vai=oggi]');assert.deepEqual(await oggi(),now.slice(0,6));
+await pg.click('#ordSort [data-sort=time]');assert.equal(await mode(),'time');x=await oggi();
+await riga(x[1]).locator('.up').click();assert.equal(await mode(),'mine');now=await oggi();assert.equal(now[0],x[1]);assert.equal(now[1],x[0]);
+await riga('Posta').dragTo(riga(now[0]),{targetPosition:{x:120,y:4}});now=await oggi();assert.equal(now[0],'Posta');assert(await pg.isVisible('#panel'));
+const ore=await pg.evaluate(()=>taskView().filter(t=>t.at==null&&slots.get(t)).map(t=>slots.get(t).from));assert.deepEqual(ore,[...ore].sort((a,b)=>a-b));
+await sync(29,[rem('b',29,'Bolletta',{recurs:true}),rem('m',28,'Medicina'),rem('n',28,'Nuova urgente')]);assert.deepEqual(await oggi(),now);
+await riga('Posta').locator('.chk').click();assert(!(await oggi()).includes('Posta'));await pg.click('#banner button');assert.deepEqual(await oggi(),now);
+await pg.evaluate(()=>{for(const k of 'XYZ')S.tasks.push({id:k,name:'Altra '+k,est:1,done:0,completed:false});save();render()});assert.equal((await oggi()).length,6);await pg.click('#ordAll');now=await oggi();assert.equal(now.length,await pg.evaluate(()=>taskView().length));
+await pg.click('[data-vai=attivita]');assert.deepEqual(await list(),now);
 // riaprendo Kairos resta
 const saved=await pg.evaluate(()=>sent.filter(m=>m.type==='save').at(-1).data);const p2=await b.newPage({timezoneId:'Europe/Rome'});await p2.clock.install({time:new Date(at(29,'09:05'))});await p2.addInitScript(d=>{window.FocusHost={data:d,post:()=>{}}},saved);await p2.goto(pg.url());assert.deepEqual(await p2.evaluate(()=>taskView().map(t=>t.name)),now);
 assert.deepEqual(errs,[]);console.log('elenco ok');await b.close();

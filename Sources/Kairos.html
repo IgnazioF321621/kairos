@@ -57,7 +57,9 @@ body.short .eroe,body.long .eroe{background:radial-gradient(50% 90% at 100% 0,#2
 .agenda{margin-top:8px} .agenda div{display:grid;grid-template-columns:110px 1fr auto;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
 .agenda time,.agenda em{color:var(--muted);font-variant-numeric:tabular-nums;font-style:normal;font-size:14px} .agenda span{overflow-wrap:anywhere} .agenda .cur span{font-weight:600} .agenda .did span{color:var(--muted)}
 /* Riga in basso */
-.tre{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.15fr) minmax(0,1fr);gap:16px} .tre.due{grid-template-columns:1fr 1fr}
+.tre{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px} .col{display:flex;flex-direction:column;gap:inherit;min-width:0} .col>:last-child{flex:1}
+#ordCard .seg{margin:0} #ordCard .p12{margin:4px 0 6px} #ordine{list-style:none;margin:0;padding:0} #ordCard.closed .seg,#ordCard.closed .p12,#ordCard.closed ul,#ordCard.closed .foot{display:none}
+.riga{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;border:1px solid transparent;cursor:pointer} .riga+.riga{margin-top:2px} .riga:hover,.riga.cur{background:var(--bg)} .riga.cur{border-color:var(--accent)} .riga .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .riga .ora{color:var(--muted);font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums} .riga .mv{flex-direction:row;gap:4px;opacity:.7} .riga .mv button{padding:6px 7px} .riga:hover .grip,.riga:hover .mv{opacity:1} .riga.wait .nm{color:var(--muted)}
 .mattoni{display:flex;gap:2px;margin-top:10px} .mattoni button{flex:1;min-width:0;border:0;background:none;color:var(--muted);border-radius:9px;padding:4px 2px;display:flex;flex-direction:column;gap:3px;align-items:center;font-size:13px;cursor:pointer;font-variant-numeric:tabular-nums} .mattoni button:hover{background:var(--bg)} .mattoni button[aria-pressed=true]{background:var(--line);color:var(--text)} .mattoni i{width:100%;height:13px;border-radius:4px;background:var(--vuoto)} .mattoni i.p{background:var(--mat)} .mattoni .og i.p{background:var(--cor)} .mattoni i.v{background:none;border:1.5px dashed var(--cor)}
 .scelta{display:flex;background:var(--vuoto);border-radius:999px;padding:3px} .scelta button{border:0;border-radius:999px;background:none;color:var(--text);font-size:14px;min-height:32px;padding:0 13px;cursor:pointer} .scelta button[aria-pressed=true]{background:var(--card)}
 .voci{display:flex;flex-direction:column;gap:12px;margin-top:14px} .voci div{display:grid;grid-template-columns:1fr auto;gap:5px 12px;font-size:15px} .voci span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .voci em{font-style:normal;font-variant-numeric:tabular-nums} .voci i{grid-column:1/-1;height:9px;border-radius:5px;background:var(--vuoto);overflow:hidden} .voci i::before{content:'';display:block;height:100%;width:var(--w);border-radius:5px;background:var(--mat);transition:width .5s} .voci .ora i::before{background:var(--cor)}
@@ -87,13 +89,13 @@ li.task:hover .mv{opacity:1}
 .mv button{border:0;background:none;color:var(--text);cursor:pointer;font-size:13.5px;line-height:1;padding:1px 3px;border-radius:4px}
 .mv button:hover{background:var(--line);color:var(--text)}
 .mv button:disabled{visibility:hidden}
-li.task.dragging{opacity:.4}
+li.task.dragging,.riga.dragging{opacity:.4}
 .ren{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:2px 5px;border-radius:6px;opacity:0}
 li.task:hover .ren{opacity:1}
 .ren:hover{background:var(--line);color:var(--text)}
 .nm input{width:100%;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--accent);border-radius:6px;padding:3px 6px}
-li.task.over-top{box-shadow:inset 0 2px 0 var(--accent)}
-li.task.over-bottom{box-shadow:inset 0 -2px 0 var(--accent)}
+li.task.over-top,.riga.over-top{box-shadow:inset 0 2px 0 var(--accent)}
+li.task.over-bottom,.riga.over-bottom{box-shadow:inset 0 -2px 0 var(--accent)}
 .chk{width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);flex:none;display:flex;align-items:center;justify-content:center;font-size:13.5px;color:var(--onfill)}
 li.done .chk{background:var(--short);border-color:var(--short)}
 .x{border:0;background:none;color:var(--muted);cursor:pointer;font-size:16px;padding:2px 6px;border-radius:6px}
@@ -180,8 +182,8 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
 .when.no{color:var(--focus)}
 .cardhead{margin-bottom:12px} .closed .cardhead{margin:0} .set>input,.set>select{justify-self:end} input{accent-color:var(--ver)}
 .impo{columns:2 380px;column-gap:44px} .impo>*{break-inside:avoid} .impo h2{margin:0 0 4px}
-@media (max-width:980px){.wrap{padding:18px 18px 28px}.tre,.tre.due{grid-template-columns:1fr 1fr}#unaProp{grid-column:1/-1;order:-1}.duecol{grid-template-columns:1fr}.eroe{padding:22px 24px}.anello{width:220px}.anello b{font-size:48px}.anello.ore b{font-size:40px}}
-@media (max-width:700px){.wrap{padding:14px 12px 24px}.tre,.tre.due{grid-template-columns:1fr}.eroe{flex-direction:column;align-items:stretch}.testa nav{order:3;width:100%;justify-content:space-between}.testa nav button{padding:0 11px;font-size:15px}.gettoni{width:100%}.gettoni div{flex:1;min-width:92px;padding:8px 13px}.agenda div{grid-template-columns:96px 1fr}.agenda em{display:none}.card{padding:18px 16px;border-radius:22px}:root{--cielo:linear-gradient(#1f4650 0,#417a82 460px,#b9d9d3 760px,#eef4f2 960px)}}
+@media (max-width:980px){.wrap{padding:18px 18px 28px}.tre{grid-template-columns:minmax(0,1fr)}.col{display:contents}#unaProp{order:-1}.duecol{grid-template-columns:1fr}.eroe{padding:22px 24px}.anello{width:220px}.anello b{font-size:48px}.anello.ore b{font-size:40px}}
+@media (max-width:700px){.wrap{padding:14px 12px 24px}.riga{flex-wrap:wrap}.riga .nm{flex-basis:calc(100% - 70px);white-space:normal}.riga .ora{margin-left:52px;flex:1}.eroe{flex-direction:column;align-items:stretch}.testa nav{order:3;width:100%;justify-content:space-between}.testa nav button{padding:0 11px;font-size:15px}.gettoni{width:100%}.gettoni div{flex:1;min-width:92px;padding:8px 13px}.agenda div{grid-template-columns:96px 1fr}.agenda em{display:none}.card{padding:18px 16px;border-radius:22px}:root{--cielo:linear-gradient(#1f4650 0,#417a82 460px,#b9d9d3 760px,#eef4f2 960px)}}
 @media (max-height:1170px) and (min-width:981px){.wrap{padding-top:14px;gap:12px}.oggi.vista{gap:12px!important}.tre{gap:12px}.saluto h1{font-size:34px}.saluto p{margin:0}.gettoni div{padding:6px 16px}.gettoni b{font-size:26px}.eroe{padding:12px 30px}.eroe .nome:not(.lungo,.lunghissimo){font-size:56px}.comandi{margin-top:10px}.comandi button{min-height:44px}.comandi .ico{width:44px}.lato{gap:5px}.anello{width:192px}.anello b{font-size:44px}.anello.ore b{font-size:34px}.anello .in{font-size:14px}.dots{margin-top:6px}.oggi .card{padding:14px 20px}.nomi{margin-top:4px}.striscia{height:34px}.sottogiorno{margin-top:2px}.oggi .sm{padding:3px 12px}.invito{padding:13px 15px;margin-top:8px;gap:9px}.invito b{font-size:18px}.az button{min-height:38px;padding:0 13px}.mattoni i{height:10px}.mattoni{margin-top:6px}.voci{gap:9px;margin-top:10px}}
 @media (min-height:940px) and (max-height:1170px) and (min-width:981px){.wrap{gap:14px}.eroe{padding:18px 34px}.anello{width:226px}.anello b{font-size:50px}.anello .in{font-size:15px}.eroe .nome:not(.lungo,.lunghissimo){font-size:64px}.striscia{height:38px}.mattoni i{height:13px}.voci{gap:13px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -228,10 +230,20 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
       <div class="sottogiorno"><button class="fold dayfold" data-fold="day">Orari di oggi</button><span class="legenda" id="legenda"></span><button class="sm" id="goFix" style="display:none">Risistema la giornata</button></div>
       <div class="agenda" id="agenda"></div>
     </section>
-    <div class="tre" id="tre">
-      <section class="card"><div class="capo"><h2>I tuoi pomodori</h2><span class="dx" id="giornoSay" aria-live="polite"></span></div><div class="mattoni" id="mattoni"></div></section>
-      <section class="card"><div class="capo" style="align-items:center"><h2>Dove va il tuo tempo</h2><span class="scelta"><button data-tempo="1">Oggi</button><button data-tempo="7">7 giorni</button></span></div><div class="voci" id="voci"></div></section>
-      <section class="card" id="unaProp" style="display:none"></section>
+    <div class="tre">
+      <div class="col">
+        <section class="card" id="ordCard">
+          <div class="capo"><h2><button class="fold" data-fold="ord">Le tue attività <span id="nOrd"></span></button></h2><div class="seg" id="ordSort" role="group" aria-label="Ordine delle attività"><button type="button" class="sm" data-sort="time">Per orario</button><button type="button" class="sm" data-sort="prio">Per priorità</button><button type="button" class="sm" data-sort="mine">Il mio ordine</button></div></div>
+          <p class="p12" id="ordSay"></p>
+          <ul id="ordine"></ul>
+          <div class="foot"><button class="link" id="ordAll"></button><button class="link" id="ordNew">Aggiungi o modifica</button></div>
+        </section>
+        <section class="card"><div class="capo"><h2>I tuoi pomodori</h2><span class="dx" id="giornoSay" aria-live="polite"></span></div><div class="mattoni" id="mattoni"></div></section>
+      </div>
+      <div class="col">
+        <section class="card" id="unaProp" style="display:none"></section>
+        <section class="card"><div class="capo" style="align-items:center"><h2>Dove va il tuo tempo</h2><span class="scelta"><button data-tempo="1">Oggi</button><button data-tempo="7">7 giorni</button></span></div><div class="voci" id="voci"></div></section>
+      </div>
     </div>
   </main>
 
@@ -361,6 +373,7 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
 <script>
 // Versione standard: grande cambiamento . novità . correzione. Aggiornare anche Info.plist
 const VERSIONS = [
+  ['3.3.0','27 dicembre 2026','Sposti le attività anche dalla pagina Oggi: le trascini, usi le frecce o scegli l’ordine, e gli orari si aggiornano lì accanto. Vale lo stesso ordine nelle due pagine.'],
   ['3.2.0','27 dicembre 2026','Scegli tu l’ordine delle attività: per orario, per priorità o il tuo. Il tuo resta fermo anche dopo le sincronizzazioni e nei giorni seguenti, e le attività nuove arrivano in fondo.'],
   ['3.1.0','26 dicembre 2026','Fuori ciò che non serve: i promemoria scaduti da un anno o più non compaiono, e con Escludi o Fai pulizia togli da Kairos gli obiettivi generici. In Promemoria resta tutto, e dalle Impostazioni puoi rimetterli.'],
   ['3.0.1','25 dicembre 2026','Resta aperta una sola Kairos: se si apre un’altra copia, per esempio la vecchia Focus, viene chiusa e ti dice dove si trova.'],
@@ -392,7 +405,7 @@ const defaults = {
   // Tempo per me: momenti protetti, il lavoro si organizza attorno (days: 0 = domenica)
   life:[{id:'pranzo', name:'Pranzo', from:'13:00', to:'14:00', days:[0,1,2,3,4,5,6]}, {id:'passeggiata', name:'Passeggiata', from:'16:30', to:'17:00', days:[0,1,2,3,4,5,6]}],
   lifeSkip:{}, lifeTold:{},
-  ui:{tasks:true, props:true, day:false, life:true, week:true, done:true, log:false, tempo:7, aspetto:'auto'}, // sezioni aperte o chiuse
+  ui:{tasks:true, ord:true, ordAll:false, props:true, day:false, life:true, week:true, done:true, log:false, tempo:7, aspetto:'auto'}, // sezioni aperte o chiuse
   props:[], later:[], sort:'time', order:[], never:{}, dismissed:{}, hidden:{}, learn:{}, learnLen:{}, auto:{}, carry:{}, // carry: pomodori già fatti e rimasti dei promemoria spostati a un'altra data
   busy:[], hold:null, fixTold:null, // hold: oggi si riparte non prima di quest'ora
   finished:[], // attività completate: [{t, id, name, est:previsti all'inizio, used:fatti}]
@@ -601,6 +614,52 @@ function placeByRank(t){
 }
 const nextTask = () => S.tasks.filter(t=>todo(t) && slots.get(t)).sort((a,b)=>slots.get(a).from-slots.get(b).from).find(t=>slots.get(t).to>nowMin());
 let picked = null; // attività scelta con un clic: vale più di quella proposta dall'orario
+// Frecce e trascinamento, uguali in Oggi e in Attività: i è il posto in taskView(), n quante sono
+function movable(li, t, i, n){
+  li.draggable = true;
+  li.querySelector('.up').disabled = i === 0;
+  li.querySelector('.down').disabled = i === n - 1;
+  li.querySelector('.up').onclick = e => { e.stopPropagation(); moveTask(i, i - 1); };
+  li.querySelector('.down').onclick = e => { e.stopPropagation(); moveTask(i, i + 1); };
+  // trascinamento
+  li.ondragstart = e => { dragIndex = i; li.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', t.id); };
+  li.ondragend = () => { dragIndex = null; render(); };
+  li.ondragover = e => {
+    if(dragIndex === null) return;
+    e.preventDefault();
+    const r = li.getBoundingClientRect(), below = e.clientY > r.top + r.height / 2;
+    li.classList.toggle('over-top', !below); li.classList.toggle('over-bottom', below);
+  };
+  li.ondragleave = () => li.classList.remove('over-top', 'over-bottom');
+  li.ondrop = e => {
+    e.preventDefault(); if(dragIndex === null) return;
+    const r = li.getBoundingClientRect(), below = e.clientY > r.top + r.height / 2;
+    let to = i + (below ? 1 : 0); if(dragIndex < to) to--;
+    const from = dragIndex; dragIndex = null; moveTask(from, to);
+  };
+}
+// Oggi: l'elenco essenziale, da mettere in ordine senza cambiare pagina
+const ORD = 6;
+function renderOrdine(){
+  const ul = $('ordine'), view = taskView(), n = view.length; ul.replaceChildren();
+  $('ordCard').classList.toggle('closed', !S.ui.ord); $('nOrd').textContent = n ? `(${n})` : '';
+  $('ordSort').style.display = $('ordSay').style.display = n>1 ? '' : 'none';
+  if(!n){ const li = document.createElement('li'); li.className = 'empty'; li.textContent = S.tasks.length ? 'Tutto fatto per oggi.' : 'Qui trovi le attività di oggi, da mettere nell’ordine che vuoi.'; ul.append(li); }
+  view.slice(0, S.ui.ordAll ? n : ORD).forEach((t,i)=>{
+    const li = document.createElement('li'), s = slots.get(t); li.className = 'riga'+(t.id===S.currentTask ? ' cur' : '')+(waiting(t) ? ' wait' : '');
+    li.innerHTML = '<span class="grip" title="Trascina per spostare">⋮⋮</span><span class="chk" title="Segna come completata"></span><span class="nm"></span><span class="ora"></span><span class="mv"><button class="up" title="Sposta in su">▲</button><button class="down" title="Sposta in giù">▼</button></span>';
+    li.querySelector('.nm').textContent = li.querySelector('.nm').title = t.name;
+    li.querySelector('.ora').textContent = s ? `${hm(s.from)}–${hm(s.to)}${t.at!=null ? ' · fisso' : ''}` : HOST ? whenButton(t).textContent : '';
+    for(const [c,w] of [['.up','su'],['.down','giù']]) li.querySelector(c).setAttribute('aria-label', `Sposta in ${w}: ${t.name}`);
+    movable(li, t, i, n);
+    li.onclick = () => { S.currentTask = picked = t.id; save(); render(); };
+    li.querySelector('.chk').onclick = e => { e.stopPropagation(); setCompleted(t, true); toast(`«${t.name}» completata.`, 'Annulla', () => setCompleted(t, false)); };
+    ul.append(li);
+  });
+  $('ordAll').style.display = n>ORD ? '' : 'none'; $('ordAll').textContent = S.ui.ordAll ? 'Mostra solo le prime' : n-ORD===1 ? 'Mostra l’altra' : `Mostra le altre ${n-ORD}`;
+}
+$('ordAll').onclick = () => { S.ui.ordAll = !S.ui.ordAll; save(); render(); };
+$('ordNew').onclick = () => vai('attivita');
 function renderTasks(){
   const ul = $('tasks'); ul.innerHTML=''; ul.dataset.n = S.tasks.filter(t=>!t.completed).length;
   if(!+ul.dataset.n && S.tasks.length) ul.innerHTML = '<li class="empty">Tutto fatto per oggi.</li>';
@@ -637,26 +696,7 @@ function renderTasks(){
     };
     li.querySelector('.ren').onclick = startRename;
     li.querySelector('.nm').ondblclick = startRename;
-    li.querySelector('.up').disabled = i === 0;
-    li.querySelector('.down').disabled = i === ul.dataset.n - 1;
-    li.querySelector('.up').onclick = e => { e.stopPropagation(); moveTask(i, i - 1); };
-    li.querySelector('.down').onclick = e => { e.stopPropagation(); moveTask(i, i + 1); };
-    // trascinamento
-    li.ondragstart = e => { dragIndex = i; li.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', t.id); };
-    li.ondragend = () => { dragIndex = null; render(); };
-    li.ondragover = e => {
-      if(dragIndex === null) return;
-      e.preventDefault();
-      const r = li.getBoundingClientRect(), below = e.clientY > r.top + r.height / 2;
-      li.classList.toggle('over-top', !below); li.classList.toggle('over-bottom', below);
-    };
-    li.ondragleave = () => li.classList.remove('over-top', 'over-bottom');
-    li.ondrop = e => {
-      e.preventDefault(); if(dragIndex === null) return;
-      const r = li.getBoundingClientRect(), below = e.clientY > r.top + r.height / 2;
-      let to = i + (below ? 1 : 0); if(dragIndex < to) to--;
-      const from = dragIndex; dragIndex = null; moveTask(from, to);
-    };
+    movable(li, t, i, +ul.dataset.n);
     li.onclick = () => {
       if(S.currentTask === t.id && (picked === t.id || !panelTask)) return;
       S.currentTask = picked = t.id; save();
@@ -672,8 +712,8 @@ function renderTasks(){
   });
   $('sortWrap').style.display = HOST && +ul.dataset.n > 1 ? '' : 'none';
   document.querySelectorAll('[data-sort]').forEach(b=>{ b.classList.toggle('on', b.dataset.sort===S.sort); b.setAttribute('aria-pressed', b.dataset.sort===S.sort); });
-  $('sortSay').textContent = {time:'In fila come le farai oggi. Trascinane una per passare al tuo ordine.', prio:'Prima le più importanti. Trascinane una per passare al tuo ordine.', mine:'Resta così finché non lo cambi tu. Le attività nuove arrivano in fondo.'}[S.sort];
-  renderDone(); renderLog();
+  $('ordSay').textContent = $('sortSay').textContent = {time:'In fila come le farai oggi. Trascinane una per passare al tuo ordine.', prio:'Prima le più importanti. Trascinane una per passare al tuo ordine.', mine:'Resta così finché non lo cambi tu. Le attività nuove arrivano in fondo.'}[S.sort];
+  renderOrdine(); renderDone(); renderLog();
 }
 
 // Tutto quello che hai completato oggi, anche se l'attività non è più nell'elenco
@@ -1559,7 +1599,7 @@ function renderTempo(){
 document.querySelectorAll('[data-tempo]').forEach(b=>b.onclick = () => { S.ui.tempo = +b.dataset.tempo; save(); renderTempo(); });
 // La prossima proposta da Calendario e Promemoria, pronta da aggiungere
 function renderOneProp(){
-  const box = $('unaProp'); box.style.display = HOST ? '' : 'none'; $('tre').classList.toggle('due', !HOST); if(!HOST) return;
+  const box = $('unaProp'); box.style.display = HOST ? '' : 'none'; if(!HOST) return;
   const list = propList(), p = list[0], n = list.length, foot = document.createElement('div'), btn = (text, run, cls='') => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.className = cls; b.onclick = run; return b; };
   const head = document.createElement('div'), h = document.createElement('h2'), x = document.createElement('span'), inv = document.createElement('div'), say = document.createElement('span'), b = document.createElement('b'), sm = document.createElement('small'), az = document.createElement('div');
   head.className = 'capo'; h.textContent = n>1 ? 'Proposte per oggi' : 'Proposta per oggi'; x.className = 'dx'; x.textContent = n>1 ? `1 di ${n}` : ''; head.append(h,x); inv.className = 'invito'; az.className = 'az'; foot.className = 'foot'; say.append(b,sm);
