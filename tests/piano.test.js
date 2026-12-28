@@ -5,8 +5,8 @@ const b=await chromium.launch({executablePath:'/usr/bin/google-chrome'}).catch((
 const pg=await b.newPage({viewport:{width:1040,height:1100},timezoneId:'Europe/Rome'});
 const errs=[];pg.on('pageerror',e=>errs.push(e.message));
 await pg.clock.install({time:new Date('2026-12-23T08:58:00+01:00')});
-await pg.addInitScript(()=>{window.sent=[];window.FocusHost={name:'Ignazio',data:JSON.stringify({day:'2026-12-23',tasks:[{id:'m1',name:'Inglese',est:1,done:1,completed:true}],log:Array.from({length:60},(_,i)=>({t:Date.now()-(i%27)*864e5,min:25}))}),post:m=>{window.sent.push(m)}}});
-await pg.goto('file://'+require('path').resolve(__dirname,'../Sources/Kairos.html'));await pg.addStyleTag({content:'.vista{display:flex!important;flex-direction:column}.duecol{display:grid!important}'}); /* tutte le sezioni insieme: la navigazione si prova in dashboard.test.js */
+await pg.addInitScript(()=>{window.sent=[];window.FocusHost={name:'Ignazio',data:JSON.stringify({v4:2,day:'2026-12-23',tasks:[{id:'m1',name:'Inglese',est:1,done:1,completed:true}],pom:{'riunione team':true},log:Array.from({length:60},(_,i)=>({t:Date.now()-(i%27)*864e5,min:25}))}),post:m=>{window.sent.push(m)}}});
+await pg.goto('file://'+require('path').resolve(__dirname,'../Sources/Kairos.html'));await pg.addStyleTag({content:'.vista{display:flex!important;flex-direction:column}.duecol{display:grid!important}.strum2{display:flex!important}'}); /* tutte le sezioni insieme: la navigazione si prova in dashboard.test.js */
 const D=(d,h,m=0)=>new Date(2026,11,d,h,m).getTime()-(new Date().getTimezoneOffset()===0?3600e3:0);
 const src=[{id:'c',title:'Lavoro',kind:'cal',on:true},{id:'f',title:'Festività',kind:'cal',on:false},{id:'r',title:'Da fare',kind:'rem',on:true}];
 const ev=(key,title,d,h1,h2,x={})=>({key,title,cal:'c',allDay:false,free:false,from:D(d,h1),to:D(d,h2),...x});
@@ -20,22 +20,20 @@ const E=[ev('cal:st@1','Riunione team',23,10,11),ev('cal:x','Cliente Rossi',23,1
 const R=[rem('rem:a@2026-12-23','Preventivo 2 ore',{due:D(23,0),timed:false}),rem('rem:b@2026-12-20','Chiamare banca <b>x</b> 30 min',{due:D(20,0),timed:false,priority:1}),rem('rem:c','Senza data'),rem('rem:d@2026-12-23','Bollette',{due:D(23,16),timed:true})];
 await sync(mk(23,E,R));
 let s=await st();console.log(JSON.stringify(s,null,0));
-assert.equal(s.p.length,5);
+assert.equal(s.p.length,3);assert(s.t.some(t=>t.n=='Riunione team'));assert(await pg.evaluate(()=>S.busy.some(b=>b.name==='Cliente Rossi')&&!S.props.some(p=>p.src.kind==='cal')&&!S.tasks.some(t=>t.name==='Cliente Rossi')));
 await pg.clock.setFixedTime(new Date('2026-12-23T09:00:10+01:00'));await tick();
 assert(await pg.evaluate(()=>sent.filter(m=>m.type=='sync').length)==2);
 await sync(mk(23,E,R));console.log(await pg.evaluate(()=>sent.filter(m=>m.type=='notify')));
 await pg.screenshot({path:OUT+'/a.png'});
 const act=(name,btn)=>pg.locator('.prop',{hasText:name}).getByRole('button',{name:btn,exact:true}).click();
-await act('Riunione team','Conferma');s=await st();assert(s.t.some(t=>t.n=='Riunione team')&&!s.p.some(p=>p.n=='Riunione team'));
 await pg.screenshot({path:OUT+'/f.png'});
 // sezioni richiudibili, stato ricordato
 await pg.click('[data-fold=props]');assert(!await pg.isVisible('#props'));assert(await pg.evaluate(()=>JSON.parse(sent.filter(m=>m.type=='save').at(-1).data).ui.props===false));
 await pg.click('#goProps');assert(await pg.isVisible('#props'));
-await pg.click('[data-fold=tasks]');assert(!await pg.isVisible('#tasks'));await pg.click('[data-fold=tasks]');assert(await pg.isVisible('#tasks'));
 await pg.locator('#heat i.now').hover();assert.match(await pg.textContent('#hInfo'),/Mercoledì 23 dicembre: 3 pomodori \(oggi\)/);await pg.locator('#heat').screenshot({path:OUT+'/heat0.png'});
 await pg.click('[data-fold=day]');await pg.mouse.move(0,0);await pg.evaluate(()=>scrollTo(0,0));await pg.screenshot({path:OUT+'/g.png',fullPage:true});
 await pg.click('[data-fold=day]');
-await act('Bollette','Escludi');await act('Cliente Rossi','Domani');
+await act('Bollette','Escludi');
 await pg.click('#okAll');
 await sync(mk(23,E,R));s=await st();assert.equal(s.p.length,0);assert.equal(s.t.length,4);
 // priorità, orario fisso
@@ -56,7 +54,7 @@ await pg.clock.setFixedTime(new Date('2026-12-24T09:01:00+01:00'));await tick();
 await sync(mk(24,[ev('cal:st@2','Riunione team',24,10,11)],[R[1]]));
 s=await st();console.log(JSON.stringify(s));
 assert.deepEqual(s.t.map(t=>t.n).sort(),['Chiamare banca <b>x</b> 30 min','Inglese','Riunione team']);
-assert(s.t.every(t=>!t.c&&t.d===0));assert.deepEqual(s.p.map(p=>p.n),['Cliente Rossi']);
+assert(s.t.every(t=>!t.c&&t.d===0));assert.equal(s.p.length,0);
 // permesso negato: niente viene perso
 await sync(mk(24,[],[],{calOK:false,remOK:false,remDenied:true}));s=await st();assert.equal(s.t.length,3);
 await pg.locator('#syncWarn button').first().click();

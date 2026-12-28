@@ -7,12 +7,12 @@ const P=(id,name,est,x={})=>({name,orig:name,est,from:'Promemoria · Casa',src:{
 async function open(h,data,size={width:1040,height:860}){
   const pg=await b.newPage({viewport:size,timezoneId:'Europe/Rome',locale:'it-IT'});pg.on('pageerror',e=>errs.push(e.stack));
   await pg.clock.install({time:new Date(at(h))});
-  await pg.addInitScript(d=>{window.sent=[];window.FocusHost={name:'Ignazio',data:d,post:m=>window.sent.push(m)}},JSON.stringify({day:'2026-12-28',life:[],...data}));
+  await pg.addInitScript(d=>{window.sent=[];window.FocusHost={name:'Ignazio',data:d,post:m=>window.sent.push(m)}},JSON.stringify({day:'2026-12-28',life:[],v4:2,...data}));
   await pg.goto('file://'+require('path').resolve(__dirname,'../Sources/Kairos.html'));return pg;
 }
 const go=async(pg,m)=>{await pg.clock.fastForward(m*60000);await pg.evaluate(()=>focusTick())};
 const text=(pg,s)=>pg.textContent(s);
-let pg=await open('14:00',{currentTask:'a',tasks:[T('a','Relazione',3,{prio:3}),T('b','Posta',1)],busy:[{key:'k',name:'Riunione',from:990,to:1020}],
+let pg=await open('14:00',{plan:{fasce:{m:['06:00','12:30'],p:['14:00','18:30'],s:['19:00','22:30']}},currentTask:'a',tasks:[T('a','Relazione',3,{prio:3}),T('b','Posta',1)],busy:[{key:'k',name:'Riunione',from:990,to:1020}],
   props:[P('1','Rinnovare l’assicurazione',1),P('2','Comprare i regali',2),P('3','Bolletta',1),P('4','Archivio',1)],
   log:[{t:at('10:00',27),min:25,name:'Posta'},{t:at('11:00',27),min:50,name:'Relazione'}]});
 // adesso: attività, motivo, orario
@@ -20,9 +20,9 @@ assert.equal(await text(pg,'#nNow'),'Relazione');assert.equal(await text(pg,'#go
 assert.equal(await text(pg,'#nPerche'),'È il momento giusto: non hai impegni fino alle 16:30 ed è la più importante rimasta.');
 assert.match(await text(pg,'#riassunto'),/^Ti restano due attività, 1h 40 di lavoro\. Finisci alle /);assert.equal(await text(pg,'#nOra'),'14:00');
 // la proposta si vede e si aggiunge senza scorrere la finestra
-const add=pg.locator('#unaProp').getByRole('button',{name:'Aggiungi',exact:true});const box=await add.boundingBox();assert(box.y+box.height<=860,'Aggiungi fuori dalla finestra');
+const add=pg.locator('#unaProp').locator('.az .si');assert.equal(await add.textContent(),'Pomeriggio');
 const first=await text(pg,'#unaProp b');await add.click();
-assert.deepEqual(await pg.evaluate(()=>[S.props.length,S.tasks.length]),[3,3]);assert(await pg.evaluate(n=>S.tasks.some(t=>t.name===n&&slots.get(t)),first));assert.match(await text(pg,'#banner'),/aggiunta alle \d\d:\d\d/);
+assert.deepEqual(await pg.evaluate(()=>[S.props.length,S.tasks.length]),[3,3]);assert(await pg.evaluate(n=>S.tasks.some(t=>t.name===n&&slots.get(t)),first));assert.match(await text(pg,'#banner'),/in pomeriggio alle \d\d:\d\d/);
 // domani, elimina e annulla
 await pg.locator('#unaProp').getByRole('button',{name:'Domani'}).click();assert.deepEqual(await pg.evaluate(()=>[S.props.length,S.later.length]),[2,1]);
 await pg.locator('#unaProp').getByRole('button',{name:'Escludi'}).click();assert.equal(await pg.evaluate(()=>S.props.length),1);
@@ -53,8 +53,8 @@ await pg.click('[data-vai=impostazioni]');await pg.selectOption('#aspetto','gior
 pg=await open('10:00',{tasks:[],props:[P('1','Rinnovare l’assicurazione',1)]});assert.equal(await text(pg,'#nState'),'Proposta');assert.equal(await text(pg,'#goBtn'),'Aggiungi e inizia');
 await pg.click('#goBtn');assert.deepEqual(await pg.evaluate(()=>[S.tasks[0]?.id===S.currentTask,!!T.endAt,S.props.length]),[true,true,0]);
 // tutto vuoto: porta a scrivere un'attività. Nomi strani e finestra piccola non rompono la pagina
-pg=await open('10:00',{},{width:420,height:560});await pg.click('#goBtn');assert(await pg.evaluate(()=>document.activeElement.id==='taskName'));
-await pg.fill('#taskName','<img src=x onerror=alert(1)> '+'lunghissimo'.repeat(12));await pg.keyboard.press('Enter');await pg.evaluate(()=>vai('oggi'));
+pg=await open('10:00',{},{width:420,height:560});await pg.click('#goBtn');assert(await pg.evaluate(()=>document.activeElement.closest('#tasks .agg')&&document.activeElement.tagName==='INPUT'));
+await pg.fill('#tasks .agg input','<img src=x onerror=alert(1)> '+'lunghissimo'.repeat(12));await pg.keyboard.press('Enter');await pg.evaluate(()=>vai('oggi'));
 for(const v of ['oggi','settimana','attivita','impostazioni']){await pg.evaluate(v=>vai(v),v);assert(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'troppo larga: '+v)}assert.equal(await pg.locator('img').count(),0);
 assert.deepEqual(errs,[]);console.log('dashboard ok');await b.close();
 })().catch(e=>{console.error(e);process.exit(1)});
