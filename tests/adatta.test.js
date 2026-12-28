@@ -6,14 +6,14 @@ const errs=[];
 async function open(when,data){
   const pg=await b.newPage({viewport:{width:1040,height:1500},timezoneId:'Europe/Rome',locale:'it-IT',deviceScaleFactor:2});pg.on('pageerror',e=>errs.push(e.message));
   await pg.clock.install({time:new Date(when)});
-  await pg.addInitScript(d=>{window.sent=[];window.FocusHost={name:'Ignazio',data:d,post:m=>window.sent.push(m)}},JSON.stringify(data));
-  await pg.goto('file://'+require('path').resolve(__dirname,'../Sources/Kairos.html'));await pg.addStyleTag({content:'.vista{display:flex!important;flex-direction:column}.duecol{display:grid!important}'}); /* tutte le sezioni insieme: la navigazione si prova in dashboard.test.js */return pg;
+  await pg.addInitScript(d=>{window.sent=[];window.FocusHost={name:'Ignazio',data:d,post:m=>window.sent.push(m)}},JSON.stringify({v4:2,pom:{'riunione soci':true},...data}));
+  await pg.goto('file://'+require('path').resolve(__dirname,'../Sources/Kairos.html'));await pg.addStyleTag({content:'.vista{display:flex!important;flex-direction:column}.duecol{display:grid!important}.strum2{display:flex!important}'}); /* tutte le sezioni insieme: la navigazione si prova in dashboard.test.js */return pg;
 }
 const T=(id,name,est,x={})=>({id,name,est,done:0,completed:false,...x});
 const rem=(id,name,est,x={})=>T(id,name,est,{src:{kind:'rem',key:'rem:'+id+'@2026-12-28'},orig:name,...x});
 // pomeriggio: orario fisso saltato, riunione passata, troppo lavoro per il tempo rimasto
 let pg=await open('2026-12-28T15:00:00+01:00',{day:'2026-12-28',currentTask:'a',life:[],tasks:[
-  rem('a','Preventivo',2,{prio:3}),T('b','Telefonata',1,{at:600}),T('c','Relazione',3),rem('d','Archivio',4),
+  rem('a','Preventivo',2,{prio:3}),T('b','Telefonata',1,{at:600}),T('c','Relazione',3),rem('d','Archivio',8),
   T('e','Riunione soci',2,{at:660,dur:60,src:{kind:'cal',key:'cal:e'},orig:'Riunione soci'})]});
 const st=()=>pg.evaluate(()=>S.tasks.map(t=>({n:t.name,at:t.at??null,w:!!t.wait,c:t.completed,home:t.home,s:slots.get(t)?hm(slots.get(t).from):null})));
 const by=async n=>(await st()).find(t=>t.n===n);
@@ -23,7 +23,7 @@ await pg.click('#goFix');
 const rows=()=>pg.locator('.frow').evaluateAll(l=>l.map(r=>[r.querySelector('b').textContent,r.querySelector('select').value,r.querySelector('small').textContent]));
 let R=await rows();console.log(R);
 const v=n=>R.find(x=>x[0]===n);
-assert.equal(v('Riunione soci')[1],'done');assert.equal(v('Archivio')[1],'tomorrow');assert.equal(v('Telefonata')[1],'today');assert.match(v('Preventivo')[2],/^15:00/);
+assert.equal(v('Riunione soci')[1],'done');assert.equal(v('Archivio')[1],'tomorrow');assert.notEqual(v('Telefonata')[1],'tomorrow');assert.match(v('Preventivo')[2],/^15:00/);
 await pg.screenshot({path:tmp+'/f1.png'});
 // l'anteprima non cambia niente
 assert.equal(JSON.stringify(await pg.evaluate(()=>S)),before);

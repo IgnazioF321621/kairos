@@ -6,8 +6,8 @@ const at=h=>new Date(`2026-12-28T${h}:00+01:00`).getTime(),T=(id,name,est,x={})=
 async function open(h,data){
   const pg=await b.newPage({viewport:{width:1040,height:1500},timezoneId:'Europe/Rome',locale:'it-IT',deviceScaleFactor:2});pg.on('pageerror',e=>errs.push(e.message));
   await pg.clock.install({time:new Date(at(h))});
-  await pg.addInitScript(d=>{window.sent=[];window.FocusHost={name:'Ignazio',data:d,post:m=>window.sent.push(m)}},JSON.stringify({day:'2026-12-28',life:[],...data}));
-  await pg.goto('file://'+require('path').resolve(__dirname,'../Sources/Kairos.html'));await pg.addStyleTag({content:'.vista{display:flex!important;flex-direction:column}.duecol{display:grid!important}'}); /* tutte le sezioni insieme: la navigazione si prova in dashboard.test.js */return pg;
+  await pg.addInitScript(d=>{window.sent=[];window.FocusHost={name:'Ignazio',data:d,post:m=>window.sent.push(m)}},JSON.stringify({day:'2026-12-28',life:[],v4:2,pom:{riunione:true},...data}));
+  await pg.goto('file://'+require('path').resolve(__dirname,'../Sources/Kairos.html'));await pg.addStyleTag({content:'.vista{display:flex!important;flex-direction:column}.duecol{display:grid!important}.strum2{display:flex!important}'}); /* tutte le sezioni insieme: la navigazione si prova in dashboard.test.js */return pg;
 }
 let pg=await open('09:00',{currentTask:'a',tasks:[T('a','Relazione',2),T('b','Posta',1,{prio:3}),T('c','Archivio',1),T('d','Telefonata',1,{at:900}),T('e','Riunione',2,{at:660,dur:60,src:{kind:'cal',key:'cal:e'},orig:'Riunione'})]});
 const li=n=>pg.locator('#tasks li.task',{hasText:n});
@@ -18,13 +18,12 @@ assert.deepEqual(await view(),['Posta 09:00','Relazione 09:30','Archivio 10:30',
 await li('Archivio').dragTo(li('Posta'),{targetPosition:{x:100,y:4}});
 assert.deepEqual(await view(),['Archivio 09:00','Posta 09:30','Relazione 10:00','Riunione 11:00','Telefonata 15:00']);
 assert.equal(await pg.textContent('#nNow'),'Archivio');assert.equal(await pg.evaluate(()=>S.currentTask),'c');
-await pg.locator('#taskCard').screenshot({path:tmp+'/o1.png'});
 // l'orario fisso trascinato diventa libero, la riunione no
 await li('Telefonata').dragTo(li('Archivio'),{targetPosition:{x:100,y:4}});assert.equal((await view())[0],'Telefonata 09:00');
 await li('Riunione').dragTo(li('Telefonata'),{targetPosition:{x:100,y:4}});assert((await view()).includes('Riunione 11:00'));assert.match(await pg.textContent('#banner'),/resta alle 11:00/);
 // con il timer in corso, chi sale in cima è la prossima
 await pg.click('#goBtn');assert.equal(await pg.evaluate(()=>S.currentTask),'d');
-await li('Relazione').dragTo(li('Archivio'),{targetPosition:{x:100,y:4}});assert.equal(await pg.evaluate(()=>S.currentTask),'d');assert.deepEqual((await view()).slice(0,3),['Riunione 11:00','Telefonata 09:00','Relazione 09:30']);
+await li('Relazione').dragTo(li('Archivio'),{targetPosition:{x:100,y:4}});assert.equal(await pg.evaluate(()=>S.currentTask),'d');assert.deepEqual((await view()).slice(0,3),['Telefonata 09:00','Relazione 09:30','Archivio 10:30']);
 // completare a metà ferma il pomodoro e salva i minuti
 await pg.clock.fastForward(18*60000);await pg.evaluate(()=>focusTick());await li('Telefonata').locator('.chk').click();
 assert.deepEqual(await pg.evaluate(()=>[!!T.endAt,S.log.map(l=>[l.min,l.name,l.part]),S.finished[0].used]),[false,[[18,'Telefonata',true]],1]);
@@ -39,7 +38,7 @@ await li('Posta').locator('.chk').click();const pd=pg.locator('#doneList li',{ha
 // pomodoro all'attività sbagliata: si corregge
 await pg.click('[data-fold=log]');await pg.locator('.logrow select').nth(1).selectOption({label:'Archivio'});
 assert.deepEqual(await pg.evaluate(()=>['a','c'].map(i=>S.tasks.find(t=>t.id===i).done)),[0,1]);
-await pg.evaluate(()=>scrollTo(0,0));await pg.locator('#taskCard').screenshot({path:tmp+'/o2.png'});
+await pg.evaluate(()=>scrollTo(0,0));
 // clic su un'attività: vale più della proposta dell'orario
 await pg.evaluate(()=>setMode('focus'));await li('Archivio').locator('.nm').click();assert.equal(await pg.textContent('#nNow'),'Archivio');await pg.click('#goBtn');assert.equal(await pg.evaluate(()=>S.currentTask),'c');
 // completati in Promemoria: contano tra le fatte

@@ -26,14 +26,14 @@ assert(!(await props()).includes('Avere un fisico asciutto'));await sync();asser
 // anche con un'altra data resta fuori
 await sync(R.map(r=>r.title.startsWith('Avere')?rem('c',r.title,'2026-12-28'):r));assert(!(await props()).includes('Avere un fisico asciutto'));
 // Escludi e Annulla
-const prop=n=>pg.locator('.prop',{hasText:n});
+const prop=n=>pg.locator('.prop',{hasText:n});await pg.addStyleTag({content:'.strum2{display:flex!important}'}); // i comandi si aprono con un clic: provato in fasce.test.js
 await prop('Imparare').getByRole('button',{name:'Escludi'}).click();assert(!(await props()).includes('Imparare lo spagnolo'));
 await pg.getByRole('button',{name:'Annulla'}).filter({visible:true}).click();assert((await props()).includes('Imparare lo spagnolo'));
 // ripetuto: Salta vale solo per questa volta
 await prop('Innaffiare').getByRole('button',{name:'Salta'}).click();await sync();assert(!(await props()).includes('Innaffiare'));
 await sync([...R.filter(r=>!r.key.startsWith('rem:f')),rem('f','Innaffiare','2026-12-27',{recurs:true})]);assert((await props()).includes('Innaffiare'));
 // × su un'attività nata da un promemoria
-await prop('Bolletta').getByRole('button',{name:'Conferma'}).click();const li=pg.locator('#tasks li.task',{hasText:'Bolletta'});await li.hover();await li.locator('.x').click();await sync();assert(!(await props()).includes('Bolletta'));
+await prop('Bolletta').getByRole('button',{name:'Mattina'}).click();const li=pg.locator('#tasks li.task',{hasText:'Bolletta'});await li.getByRole('button',{name:'Elimina'}).click();await sync();assert(!(await props()).includes('Bolletta'));
 // impostazioni: si rimette
 await pg.evaluate(()=>vai('impostazioni'));await pg.click('#neverN');assert.equal(await pg.locator('.nrow').count(),2);await pg.locator('#neverBox').scrollIntoViewIfNeeded();await pg.screenshot({path:tmp+'/c2.png'});
 await pg.getByRole('button',{name:'Rimetti Avere'}).click();await sync();assert((await props()).includes('Avere un fisico asciutto'));
