@@ -1,0 +1,39 @@
+/* Aspetto di Kairos su iPhone e iPad, sopra quello del Mac */
+html{-webkit-text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;padding-top:env(safe-area-inset-top)}
+input,select{-webkit-user-select:text;user-select:text}
+.wrap{padding:16px max(16px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+/* Senza mouse i comandi delle attività devono vedersi sempre; per spostare ci sono le frecce */
+.grip{display:none}
+.mv,.ren{opacity:1}
+.mv button{font-size:15px;padding:5px 8px}
+.ren{font-size:17px;padding:6px}
+.x{font-size:20px;padding:4px 8px}
+.est{width:32px;height:32px;font-size:18px}
+.chk{width:26px;height:26px}
+li.task{gap:8px;padding:12px 8px}
+.pr{font-size:13px;padding:4px 11px}
+.star{font-size:21px;padding:4px}
+.sm{padding:8px 14px;font-size:15px}
+.dbtn{width:34px;height:34px}
+/* Sotto i 16 punti iOS ingrandisce la pagina quando si scrive */
+input[type=text],input[type=number],input[type=time],select,.nmbox input[type=time]{font-size:16px}
+/* Cose che valgono solo sul Mac */
+#updBtn,#updCheck,.tab-none{display:none!important}
+.tabbar{display:none}
+@media (max-width:760px){
+  .wrap{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+  body:not([data-tab=oggi]) .tab-oggi,body:not([data-tab=attivita]) .tab-attivita,
+  body:not([data-tab=riepilogo]) .tab-riepilogo,body:not([data-tab=altro]) .tab-altro{display:none!important}
+  /* le due colonne vuote non devono lasciare spazio */
+  .wrap{gap:14px}.col{gap:14px}.col:not(:has(>.tab-on)){display:none}
+  .card{padding:16px}
+  .ptop{flex-wrap:wrap}
+  #verBox[open]{max-height:calc(100dvh - 120px)}
+  .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(4,1fr);padding-bottom:env(safe-area-inset-bottom);background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+  .tabbar button{position:relative;border:0;background:none;color:var(--muted);font:inherit;font-size:11px;padding:8px 0 6px;display:grid;justify-items:center;gap:3px}
+  .tabbar button[aria-current=page]{color:var(--focus);font-weight:600}
+  .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .tabbar i{position:absolute;top:4px;left:calc(50% + 8px);min-width:18px;height:18px;border-radius:9px;background:var(--focus);color:#fff;font:600 11px/18px -apple-system,sans-serif;text-align:center;padding:0 5px}
+  .tabbar i:empty{display:none}
+}
