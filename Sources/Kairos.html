@@ -455,6 +455,7 @@ input[type=date]{font:inherit;color:var(--text);background:var(--bg);border:1px 
 <script>
 // Versione standard: grande cambiamento . novità . correzione. Aggiornare anche Info.plist
 const VERSIONS = [
+  ['5.1.0','29 dicembre 2026','«Dividi in passi» vale anche per le attività scritte da te in Kairos, non solo per i promemoria: la scadenza è facoltativa, e una volta divisa l’attività non riparte ogni giorno. Se cambi il nome di una priorità della rotta, cambia anche quello dell’attività divisa.'],
   ['5.0.1','29 dicembre 2026','Il nome di un’attività si cambia anche da Oggi, con la matita accanto al nome. Una priorità della rotta e la sua attività hanno lo stesso nome: lo cambi da una parte e cambia anche dall’altra. I minuti già registrati e le durate imparate seguono il nome nuovo.'],
   ['5.0.0','29 dicembre 2026','Vedi più giorni e sposti le attività da uno all’altro. In Attività una striscia mostra i prossimi sette giorni e quanto sono pieni: ci trascini sopra un’attività, anche dalla pagina Oggi. Con 3 giorni li apri affiancati, con le fasce e gli impegni del Calendario. La data si cambia anche dentro l’attività e, se nasce da un promemoria, cambia anche in Promemoria. Un promemoria complesso si può dividere in passi: Kairos li distribuisce fino alla scadenza, in Oggi mette solo il passo del momento e ti avvisa se non ci arrivi.'],
   ['4.0.1','29 dicembre 2026','Parte sempre l’attività che leggi, e quella che hai scelto resta la tua anche dopo le pause, le sincronizzazioni e la riapertura di Kairos, finché non la completi o ne scegli un’altra. Guardare un’attività non la avvia più: per cambiare c’è un pulsante, e i minuti già fatti restano a quella di prima. Se sposti un’attività in un’altra fascia, anche l’orario è di quella fascia. Se è in corso un impegno del Calendario, il pulsante usa il pomodoro per quell’impegno.'],
@@ -830,16 +831,16 @@ function cambiaNome(t, v){
   t.name = v; S.log.forEach(l=>{ if(l.task===t.id) l.name = v; }); S.finished.forEach(f=>{ if(f.id===t.id) f.name = v; });
   const x = progOf(t)?.passi.find(y=>y.id===t.id); if(x) x.name = v;
 }
-// Una priorità della rotta e le attività con lo stesso nome sono la stessa cosa: cambiano insieme
+// Una priorità della rotta e le attività con lo stesso nome sono la stessa cosa: cambiano insieme. I passi no: hanno un nome loro
 function nomeRotta(r, v){
-  const old = low(r.name), sue = [...S.tasks, ...S.futuro].filter(t=>goalOf(t)===r.id && low(t.name)===old);
-  sue.forEach(t=>{ t.goal = r.id; cambiaNome(t, v); }); r.name = v;
+  const old = low(r.name), sue = [...S.tasks, ...S.futuro].filter(t=>!t.prog && goalOf(t)===r.id && low(t.name)===old);
+  sue.forEach(t=>{ t.goal = r.id; cambiaNome(t, v); }); S.progetti.forEach(p=>{ if(p.goal===r.id && low(p.name)===old) p.name = v; }); r.name = v;
   for(const k in S.reviews) if(!S.reviews[k].done) S.reviews[k].next = (S.reviews[k].next || []).map(x=>low(x)===old ? v : x);
   return sue.length;
 }
 function rinomina(t, v){
   if(!v || v===t.name) return; const r = S.rotta.find(x=>x.id===goalOf(t));
-  if(r && low(r.name)===low(t.name)){ nomeRotta(r, v); toast('Nome cambiato anche nella rotta della settimana.'); } else cambiaNome(t, v);
+  if(r && !t.prog && low(r.name)===low(t.name)){ nomeRotta(r, v); toast('Nome cambiato anche nella rotta della settimana.'); } else cambiaNome(t, v);
 }
 function scriviNome(li, nm, t){
   if(nm.querySelector('input')) return; li.draggable = false;
@@ -890,7 +891,7 @@ function rowTask(t, wide){
   if(S.rotta.length){ // collega l'attività a una priorità della settimana: i pomodori contano lì
     const r = el('select'); r.setAttribute('aria-label','Priorità della settimana per '+t.name); r.add(new Option('Rotta: nessuna','')); S.rotta.forEach(x=>r.add(new Option('Rotta: '+x.name, x.id))); r.value = goalOf(t) || '';
     r.onchange = () => { t.goal = r.value || 'no'; save(); render(); }; c.append(r);
-    const mia = S.rotta.find(x=>x.id===goalOf(t)); if(mia && low(mia.name)!==low(t.name)) c.append(pill('Usa il nome della rotta', () => { cambiaNome(t, mia.name); save(); render(); }, '', `Diventa «${mia.name}»`));
+    const mia = S.rotta.find(x=>x.id===goalOf(t)); if(mia && !t.prog && low(mia.name)!==low(t.name)) c.append(pill('Usa il nome della rotta', () => { cambiaNome(t, mia.name); save(); render(); }, '', `Diventa «${mia.name}»`));
   }
   const ren = pill('Rinomina', () => scriviNome(li, nm, t)), x = pill('Elimina', () => removeTask(t)); ren.classList.add('ren2'); x.classList.add('x2'); c.append(ren); if(!meet && !prog) c.append(x); if(prog) c.append(...comandiPassi(prog));
   li.append(c);
