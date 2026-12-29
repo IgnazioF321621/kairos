@@ -23,6 +23,12 @@ pg=await open({rotta:[{id:'r',name:'Libro'}],tasks:[T('a','libro',1),T('b','Post
 pg=await open({rotta:[{id:'r',name:'Book Leader'}],tasks:[T('a',lungo,2,{once:true,goal:'r'})]});await matita(pg,'#fasceOggi','Essere');await scrivi(pg,'Capitolo 1');assert.deepEqual(await nomi(pg),[['Book Leader'],['Capitolo 1']]);
 await pg.evaluate(()=>vai('attivita'));await pg.locator('#tasks li.task .nm').click();await pg.getByRole('button',{name:'Usa il nome della rotta'}).click();assert.deepEqual(await nomi(pg),[['Book Leader'],['Book Leader']]);assert.equal(await pg.getByRole('button',{name:'Usa il nome della rotta'}).count(),0);
 await pg.locator('#tasks li.task .ren2').click();await scrivi(pg,'Insieme');assert.deepEqual(await nomi(pg),[['Insieme'],['Insieme']]);
+// divisa in passi: i passi hanno un nome loro, l'attività divisa segue la rotta
+pg=await open({rotta:[{id:'r',name:'Libro'}],progetti:[{id:'p',key:null,orig:'Libro',name:'Libro',due:null,nato:D,goal:'r',sua:T('a','Libro',2),passi:[{id:'x',name:'Libro',est:1,fatti:0,dal:D,al:D},{id:'y',name:'Bozza',est:1,fatti:0,dal:'2026-12-30',al:'2026-12-30'}]}],tasks:[T('x','Libro',1,{once:true,goal:'r',prog:'p'})]});
+const pr=()=>pg.evaluate(()=>[S.rotta[0].name,S.progetti[0].name,S.progetti[0].orig,S.progetti[0].passi[0].name,S.tasks.find(t=>t.id==='x')?.name]);assert.deepEqual(await pr(),['Libro','Libro','Libro','Libro','Libro']);
+await pg.locator('#tris .pn').click();await scrivi(pg,'Romanzo');assert.deepEqual(await pr(),['Romanzo','Romanzo','Libro','Libro','Libro']);
+await pg.evaluate(()=>nomeRotta(S.rotta[0],'Libro'));await matita(pg,'#fasceOggi','Libro');await scrivi(pg,'Indice');assert.deepEqual(await pr(),['Libro','Libro','Libro','Indice','Indice']);
+await pg.evaluate(()=>vai('attivita'));await pg.locator('#tasks li.task .nm').first().click();assert.equal(await pg.getByRole('button',{name:'Usa il nome della rotta'}).count(),0);
 // da un promemoria: niente doppioni, legame e durata imparata restano sul titolo vero
 const R=[{key:'rem:x',title:lungo,cal:'q',priority:0,recurs:false,due:at('00:00')}];
 pg=await open({rotta:[{id:'r',name:lungo}]});await sync(pg,R);await pg.evaluate(()=>{propOk(S.props[0],'p')});await matita(pg,'#fasceOggi','Essere');await scrivi(pg,'Leader');
