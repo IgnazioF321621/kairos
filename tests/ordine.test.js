@@ -39,8 +39,8 @@ await li('Posta').locator('.chk').click();const pd=pg.locator('#doneList li',{ha
 await pg.click('[data-fold=log]');await pg.locator('.logrow select').nth(1).selectOption({label:'Archivio'});
 assert.deepEqual(await pg.evaluate(()=>['a','c'].map(i=>S.tasks.find(t=>t.id===i).done)),[0,1]);
 await pg.evaluate(()=>scrollTo(0,0));
-// clic su un'attività: vale più della proposta dell'orario
-await pg.evaluate(()=>setMode('focus'));await li('Archivio').locator('.nm').click();assert.equal(await pg.textContent('#nNow'),'Archivio');await pg.click('#goBtn');assert.equal(await pg.evaluate(()=>S.currentTask),'c');
+// guardare un'attività non la sceglie; il suo pulsante sì, e vale più dell'orario
+await pg.evaluate(()=>setMode('focus'));const prima=await pg.textContent('#nNow');await li('Archivio').locator('.nm').click();assert.equal(await pg.textContent('#nNow'),prima);await li('Archivio').locator('.parti').click();assert.equal(await pg.textContent('#nNow'),'Archivio');assert.equal(await pg.evaluate(()=>S.currentTask),'c');
 // completati in Promemoria: contano tra le fatte
 const src={kind:'rem',key:'rem:x@2026-12-28'};
 pg=await open('12:30',{currentTask:'x',tasks:[T('x','Pulizia Mac',2,{src,orig:'Pulizia Mac',done:2})],props:[{name:'Bolletta',est:1,from:'Promemoria',src:{kind:'rem',key:'rem:y'}},{name:'Tolta',est:1,from:'Promemoria',src:{kind:'rem',key:'rem:z'}}],

@@ -266,6 +266,7 @@ button.chk{cursor:pointer;background:none;padding:0;font-family:inherit} .att.do
         <div id="chiedi"></div>
         <div class="comandi" id="comandi">
           <button class="go" id="goBtn"></button>
+          <button class="vetro" id="altraBtn" style="display:none"></button>
           <button class="vetro" id="fattaBtn">Completata</button>
           <button class="vetro ico" id="resetBtn" title="Ricomincia questo intervallo" aria-label="Ricomincia questo intervallo"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5"/></svg></button>
           <button class="vetro ico" id="skipBtn" title="Passa al prossimo intervallo" aria-label="Passa al prossimo intervallo"><svg viewBox="0 0 24 24"><path d="M6 5l9 7-9 7zM18.500 5v14"/></svg></button>
@@ -433,6 +434,7 @@ button.chk{cursor:pointer;background:none;padding:0;font-family:inherit} .att.do
 <script>
 // Versione standard: grande cambiamento . novità . correzione. Aggiornare anche Info.plist
 const VERSIONS = [
+  ['4.0.1','29 dicembre 2026','Parte sempre l’attività che leggi, e quella che hai scelto resta la tua anche dopo le pause, le sincronizzazioni e la riapertura di Kairos, finché non la completi o ne scegli un’altra. Guardare un’attività non la avvia più: per cambiare c’è un pulsante, e i minuti già fatti restano a quella di prima. Se sposti un’attività in un’altra fascia, anche l’orario è di quella fascia. Se è in corso un impegno del Calendario, il pulsante usa il pomodoro per quell’impegno.'],
   ['4.0.0','28 dicembre 2026','La giornata è divisa in mattina, pomeriggio e sera: trascini le attività da una fascia all’altra, l’ordine lo decidi tu e gli orari seguono. Ogni fascia dice quanto tempo resta e avvisa se è troppo piena. In Oggi trovi la Rotta della settimana e l’obiettivo del mese. Gli impegni del Calendario sono solo tempo occupato: il pomodoro lo accendi tu, impegno per impegno. Con Svuota mente segni un pensiero al volo, anche durante un pomodoro. La domenica una revisione guidata prepara la settimana dopo, e la mappa mostra l’anno intero.'],
   ['3.3.0','27 dicembre 2026','Sposti le attività anche dalla pagina Oggi: le trascini, usi le frecce o scegli l’ordine, e gli orari si aggiornano lì accanto. Vale lo stesso ordine nelle due pagine.'],
   ['3.2.0','27 dicembre 2026','Scegli tu l’ordine delle attività: per orario, per priorità o il tuo. Il tuo resta fermo anche dopo le sincronizzazioni e nei giorni seguenti, e le attività nuove arrivano in fondo.'],
@@ -460,7 +462,7 @@ const KEY = 'focus-app-v1';
 const LABEL = {focus:'Concentrazione', short:'Pausa breve', long:'Pausa lunga'};
 const defaults = {
   settings:{focus:25, short:5, long:15, every:4, goal:8, autoBreak:true, autoFocus:false, sound:'on', volume:90, repeat:2, tick:false},
-  tasks:[], currentTask:null, log:[], // log: [{t:timestamp, min:number, task:id}]
+  tasks:[], currentTask:null, scelta:null, log:[], // log: [{t:timestamp, min:number, task:id}]
   timer:{mode:'focus', endAt:null, remaining:null, count:0},
   // Pianificazione: proposte da confermare, rimandate, eliminate, nascoste per oggi, stime imparate, impegni di oggi
   // Tempo per me: momenti protetti, il lavoro si organizza attorno (days: 0 = domenica)
@@ -548,32 +550,52 @@ function notify(title, body){
 
 // ---------- timer ----------
 const T = S.timer;
+if(!S.scelta && S.currentTask && T.mode==='focus' && (T.endAt || T.remaining!=null)) S.scelta = {id:S.currentTask, on:true, at:0, day:S.day}; // pomodoro già avviato prima della 4.0.1
 // Ogni attività può avere la sua durata del pomodoro; un pomodoro avviato tiene quella con cui è partito (T.len)
 const focusOf = t => t?.focus || S.settings.focus;
-const dur = m => 60*(m!=='focus' ? S.settings[m] : ((T.endAt || T.remaining!=null) && T.len) || focusOf(S.tasks.find(t=>t.id===(panelTask || S.currentTask))));
+// L'attività che hai scelto o avviato (on: avviata) resta quella anche dopo pause, sincronizzazioni e riaperture,
+// finché non la completi, la sposti o ne scegli un'altra. L'orario propone solo quando non c'è una scelta tua.
+const inMano = () => (S.scelta?.day===S.day && S.tasks.find(t=>t.id===S.scelta.id && todo(t))) || null;
+const inCorso = () => T.mode==='focus' && (!!T.endAt || T.remaining!=null); // un pomodoro c'è già, che scorre o in pausa
+const scegli = (t, on=false) => { S.currentTask = t.id; S.scelta = {id:t.id, on, at:nowMin(), day:S.day}; };
+function lascia(t){ // un tuo spostamento cambia la proposta, ma non toglie dalle mani l'attività già avviata
+  if(inCorso() || T.endAt) return;
+  if(S.scelta && (!S.scelta.on || S.scelta.id===t?.id)) S.scelta = null;
+  if(!inMano()) S.currentTask = nextTask()?.id ?? S.currentTask;
+}
+// Passare a un'altra attività è sempre un gesto esplicito: i minuti già fatti restano a quella di prima
+function passa(t){
+  if(inCorso() && t.id!==S.currentTask){ logPart(); T.endAt = null; T.remaining = null; }
+  scegli(t); if(T.mode==='focus'){ if(!T.endAt) start(); } else { save(); render(); }
+}
+function clicca(t){
+  const c = inCorso() && S.tasks.find(x=>x.id===S.currentTask);
+  if(!c || c===t){ if(!c) scegli(t); save(); return render(); }
+  toast(`${T.endAt ? 'Stai facendo' : 'Hai in pausa'} «${c.name}».`, `Passa a «${t.name}»`, () => { if(S.tasks.includes(t) && todo(t)) passa(t); });
+}
+const dur = m => 60*(m!=='focus' ? S.settings[m] : ((T.endAt || T.remaining!=null) && T.len) || focusOf(panelEvent ? {focus:S.learnLen[low(panelEvent.name)]} : S.tasks.find(t=>t.id===(panelTask || S.currentTask))));
 function remaining(){
   if(T.endAt) return Math.max(0, Math.round((T.endAt - Date.now())/1000));
   return T.remaining ?? dur(T.mode);
 }
 function setMode(m, autostart=false){
   T.mode = m; T.endAt = null; T.remaining = null;
-  if(autostart) start();
+  if(autostart && !(m==='focus' && S.tasks.some(todo) && !S.tasks.some(t=>t.id===S.currentTask && todo(t)))) start(); // da solo continua la tua attività, non ne sceglie mai un'altra
   save(); render();
 }
 function start(){
   audio();
   if(T.mode==='focus'){
     S.hold = null;
-    // il tempo va sempre a un'attività ancora da fare, quella scritta accanto al pulsante
-    if(!S.tasks.some(t=>t.id===S.currentTask && todo(t))){ computePlan(); S.currentTask = nextTask()?.id ?? null; }
-    panelTask = null; if(T.remaining==null) T.len = focusOf(S.tasks.find(t=>t.id===S.currentTask));
+    // parte solo l'attività indicata da chi avvia: qui non se ne sceglie mai un'altra
+    const t = S.tasks.find(x=>x.id===S.currentTask && todo(x)); if(t) scegli(t, true); else S.currentTask = null;
+    panelTask = panelEvent = null; if(T.remaining==null) T.len = focusOf(t);
   }
   T.endAt = Date.now() + remaining()*1000; T.remaining = null; save(); render(); }
 function pause(){ T.remaining = remaining(); T.endAt = null; save(); render(); }
 function finish(natural){
   const was = T.mode; let over = null;
   if(was==='focus'){
-    picked = null;
     if(!natural) logPart();
     if(natural){
       T.count++;
@@ -675,13 +697,14 @@ function moveTo(t, f, before=null){
   const was = t.at!=null ? {at:t.at, moved:t.moved, dur:t.dur, home:t.home} : null;
   if(was){ if(!t.src) t.home ??= t.at; t.at = null; t.moved = true; delete t.dur; }
   putIn(t, f, before); computePlan();
-  if(!T.endAt && T.remaining==null){ picked = null; S.currentTask = nextTask()?.id ?? S.currentTask; }
+  lascia(t);
   save(); render();
   if(was) toast(`«${t.name}» non è più fissa alle ${hm(was.at)}: segue il tuo ordine.`, 'Rimetti l’ora', () => { Object.assign(t, was); for(const k in was) if(was[k]===undefined) delete t[k]; save(); render(); });
   else sayPlace(t);
 }
 function sayPlace(t){
   if(!S.tasks.includes(t)) return; const s = slots.get(t), f = FNOMI[fasciaOf(t)].toLowerCase();
+  if(s?.poi) return toast(`«${t.name}» è in corso fino alle ${hm(s.segs[0][1])}${s.poi.length ? `, il resto in ${f} alle ${hm(s.poi[0][0])}` : ''}.`, 'Fermala adesso', () => { closePomodoro(t); if(S.scelta?.id===t.id) S.scelta = null; computePlan(); lascia(t); save(); render(); sayPlace(t); });
   toast(isMeeting(t) ? `«${t.name}» alle ${hm(t.at)}, come nel Calendario.` : s ? `«${t.name}» ${t.at!=null ? '' : 'in '+f+' '}alle ${hm(s.from)}.` : `«${t.name}» non ci sta in ${f}: resta lì finché non decidi tu.`);
 }
 // Lasciata sopra un impegno: la vuoi proprio lì, insieme. Da solo Kairos non lo fa mai.
@@ -734,7 +757,6 @@ function inFascia(id){
 }
 const taskView = () => Object.keys(FNOMI).flatMap(inFascia);
 const nextTask = () => S.tasks.filter(t=>todo(t) && slots.get(t)).sort((a,b)=>slots.get(a).from-slots.get(b).from).find(t=>slots.get(t).to>nowMin());
-let picked = null; // attività scelta con un clic: vale più di quella proposta dall'orario
 
 // ----- impegni del Calendario: tempo occupato, senza pomodoro finché non lo accende Ignazio -----
 // La scelta si ricorda per nome (S.pom): vale anche per le prossime volte.
@@ -785,7 +807,7 @@ function rowTask(t, wide){
   li.append(el('span','grip','⋮⋮'), chk, box, p);
   draggable(li, {t});
   if(!wide){
-    li.onclick = () => { S.currentTask = picked = t.id; save(); render(); };
+    li.onclick = () => clicca(t);
     chk.onclick = e => { e.stopPropagation(); setCompleted(t, true); toast(`«${t.name}» completata.`, 'Annulla', () => setCompleted(t, false)); };
     return li;
   }
@@ -794,6 +816,7 @@ function rowTask(t, wide){
   const c = el('div','strum2'), cnt = el('span','cnt'), meet = isMeeting(t);
   c.onclick = e => e.stopPropagation(); c.ondblclick = e => e.stopPropagation();
   const b = (x,d,say) => { const z = el('button','est',x); z.title = say; z.onclick = () => setEst(t,d); return z; };
+  if(!waiting(t) && !(inCorso() && S.currentTask===t.id)) c.append(pill(T.mode!=='focus' ? 'Fai questa dopo la pausa' : inCorso() ? 'Passa a questa' : 'Inizia ora', () => { passa(t); vai('oggi'); }, ' ok parti'));
   cnt.append(b('−',-1,'Un pomodoro in meno'), `${t.done} / ${t.est} 🍅`, b('+',1,'Un pomodoro in più'), lenButton(t)); c.append(cnt, ...prioButtons(t));
   if(!meet){
     if(t.at==null && !waiting(t)){
@@ -818,16 +841,13 @@ function rowTask(t, wide){
     inp.onkeydown = e => { e.stopPropagation(); if(e.key==='Enter') end(true); if(e.key==='Escape') end(false); }; inp.onblur = () => end(true); inp.onclick = e => e.stopPropagation();
   };
   nm.ondblclick = e => { e.stopPropagation(); rename(); };
-  li.onclick = () => { // senza ridisegnare: così il doppio clic per rinominare funziona
-    toggleOpen(li, t.id); if(S.currentTask===t.id && (picked===t.id || !panelTask)) return;
-    S.currentTask = picked = t.id; save(); document.querySelectorAll('li.task').forEach(x=>x.classList.toggle('cur', x===li)); renderHero(); renderClock(); pushMenu();
-  };
+  li.onclick = () => toggleOpen(li, t.id); // guardare un'attività non la sceglie: per quello c'è il suo pulsante
   return li;
 }
 function removeTask(t){
   if(canExclude(t) && !t.recurs) return exclude([t]);
   if(t.src){ S.dismissed[t.src.key] = Date.now(); delete S.auto[series(t.src.key)]; }
-  S.tasks = S.tasks.filter(x=>x!==t); if(S.currentTask===t.id) S.currentTask = null; save(); render();
+  closePomodoro(t); S.tasks = S.tasks.filter(x=>x!==t); if(S.currentTask===t.id) S.currentTask = null; save(); render();
 }
 function rowEvent(i, wide){
   const li = el('li','att ev'+(i.life ? ' me' : '')+(wide && aperta===i.key && i.key ? ' apri' : '')), box = el('div','nmbox'), sub = el('div','sub',`${hm(i.a)}–${hm(i.b)} · ${i.life ? 'tempo per me' : 'dal Calendario'}`);
@@ -850,7 +870,7 @@ function renderFasce(box, wide){
     const cap = el('div','cap'); if(!over) for(const [c,v] of [[P.fuori ? 'x' : 'l',P.lav],['c',P.cal],['m',P.me],['x',P.fuori ? P.lib : 0]]) if(v){ const i = el('i',c); i.style.width = v/P.tot*100+'%'; cap.append(i); }
     const say = el('p','libero'), next = L.find(x=>x.a>=f.b && !passata(x.id)), late = open.filter(t=>!slots.get(t) && !running(t) && t.at==null);
     if(over){ say.append(open.length ? `Finita, ${open.length===1 ? 'una da recuperare' : open.length+' da recuperare'} ` : 'Finita');
-      if(late.length && next){ const b = el('button','link',`Porta in ${next.name.toLowerCase()}`); b.onclick = () => { late.forEach(t=>putIn(t, next.id)); computePlan(); if(!T.endAt && T.remaining==null){ picked = null; S.currentTask = nextTask()?.id ?? S.currentTask; } save(); render(); toast(`${late.length===1 ? `«${late[0].name}» passa` : late.length+' attività passano'} in ${next.name.toLowerCase()}. Domani ${late.length===1 ? 'torna' : 'tornano'} in ${f.name.toLowerCase()}.`); }; say.append(b); } }
+      if(late.length && next){ const b = el('button','link',`Porta in ${next.name.toLowerCase()}`); b.onclick = () => { late.forEach(t=>putIn(t, next.id)); computePlan(); lascia(late.find(t=>t.id===S.scelta?.id)); save(); render(); toast(`${late.length===1 ? `«${late[0].name}» passa` : late.length+' attività passano'} in ${next.name.toLowerCase()}. Domani ${late.length===1 ? 'torna' : 'tornano'} in ${f.name.toLowerCase()}.`); }; say.append(b); } }
     else if(P.fuori) say.textContent = 'Troppo piena: '+(P.fuori===1 ? 'un’attività non ci sta' : P.fuori+' attività non ci stanno');
     else say.append(el('b','',P.lib ? hours(P.lib) : 'Al completo'), P.lib ? ora ? ' ancora liberi' : ' liberi' : '');
     const ul = el('ul','lista'), here = items.filter(i=>fasciaAt(i.a).id===f.id), inside = here.filter(i=>i.a<f.b), gap = here.filter(i=>i.a>=f.b);
@@ -1072,8 +1092,8 @@ function computePlan(){
   if(S.hold?.day===S.day) at = Math.max(at, S.hold.at);
   dove = new Map();
   // mette un'attività dal punto in cui siamo; run: il suo pomodoro è già partito, quindi il primo sta dov'è
-  const place = (t, end, run) => {
-    const back = [at,row,last,longBreaks.length], got = [], n = left(t), F = focusOf(t);
+  const place = (t, end, run, gia=0) => {
+    const back = [at,row,last,longBreaks.length], got = [], n = left(t)-gia, F = focusOf(t);
     for(let i=0;i<n;i++){
       const f = run && !i ? at : free(at,F,end); if(f==null) break;
       if(last!=null && f-last >= long) row = 0; // ti sei già riposato: il conto verso la pausa lunga riparte
@@ -1086,15 +1106,25 @@ function computePlan(){
     got.forEach(g => { const l = segs[segs.length-1]; if(l && g[0]-l[1] <= long){ l[1] = g[1]; breaks++; } else segs.push([...g]); });
     slots.set(t, {from:got[0][0], to:got.at(-1)[1], segs, breaks}); return true;
   };
-  const F3 = fasce(), run = T.endAt && T.mode==='focus' && open.find(t=>t.id===S.currentTask && t.at==null);
+  const F3 = fasce(), run = T.endAt && T.mode==='focus' && open.find(t=>t.id===S.currentTask && t.at==null); let divisa = false;
   if(run){ // il pomodoro in corso conta da quando è partito, in qualunque fascia sia l'attività
-    at = Math.max(0, Math.round(minOf(T.endAt)-dur('focus')/60)); place(run, F3.find(f=>at>=f.a && at<f.b)?.b ?? 0, true);
+    at = Math.max(0, Math.round(minOf(T.endAt)-dur('focus')/60)); const f = F3.find(f=>at>=f.a && at<f.b), sua = fasciaOf(run);
+    if(f?.id===sua || passata(sua)) place(run, f?.b ?? 0, true);
+    else { // sta in un'altra fascia: adesso c'è solo il pomodoro in corso, il resto aspetta lì
+      const z = at+Math.round(dur('focus')/60); slots.set(run, {from:at, to:z, segs:[[at,z]], breaks:0, poi:[]}); at = z+short; last = z; row++; divisa = left(run)>1;
+    }
   }
   // fascia per fascia: prima le attività nel tuo ordine, poi le proposte dove resta posto, dalla più importante
+  const mano = S.scelta?.on && !run ? inMano() : null, prima = mano?.at==null ? mano : null, qui = F3.find(f=>nowMin()>=f.a && nowMin()<f.b)?.id;
   let props = S.props.filter(t=>t.at==null).sort((a,b)=>rankOf(b)-rankOf(a));
   for(const f of F3){
     at = Math.max(at, f.a);
-    for(const t of open) if(t!==run && t.at==null && fasciaOf(t)===f.id && !place(t, f.b)) slots.set(t, null);
+    if(prima && !slots.get(prima) && f.id===(passata(fasciaOf(prima)) ? qui : fasciaOf(prima)) && !place(prima, f.b)) slots.set(prima, null); // quella già avviata continua per prima
+    for(const t of open) if(t!==prima && t.at==null && fasciaOf(t)===f.id){
+      if(t!==run){ if(!place(t, f.b)) slots.set(t, null); continue; }
+      if(!divisa) continue;
+      const ora = slots.get(t); if(place(t, f.b, false, 1)){ const p = slots.get(t); slots.set(t, {...ora, to:p.to, segs:[...ora.segs, ...p.segs], poi:p.segs}); } else slots.set(t, ora);
+    }
     props = props.filter(p=>{ const w = S.posto[series(p.src.key)]; if(w && w!==f.id && !passata(w)) return true; if(!place(p, f.b)) return true; dove.set(p, f.id); return false; });
   }
   props.forEach(p=>slots.set(p, null));
@@ -1120,7 +1150,7 @@ function whenButton(t){
   }
   b.className = 'when' + (s ? '' : ' no'); b.type = 'button';
   b.title = 'Clicca per spostare l’orario';
-  b.textContent = s ? hm(s.from)+'–'+hm(s.to)+(s.segs.length>1 ? ' in '+s.segs.length+' parti' : '')+(t.at!=null ? ' · fisso' : '') : !S.tasks.includes(t) ? 'Oggi non c’è posto' : passata(fasciaOf(t)) ? 'Non finita' : 'Non ci sta in questa fascia';
+  b.textContent = s?.poi ? `In corso fino alle ${hm(s.segs[0][1])}${s.poi.length ? `, poi ${hm(s.poi[0][0])}–${hm(s.to)}` : ''}` : s ? hm(s.from)+'–'+hm(s.to)+(s.segs.length>1 ? ' in '+s.segs.length+' parti' : '')+(t.at!=null ? ' · fisso' : '') : !S.tasks.includes(t) ? 'Oggi non c’è posto' : passata(fasciaOf(t)) ? 'Non finita' : 'Non ci sta in questa fascia';
   b.ondblclick = e => e.stopPropagation();
   b.onclick = e => {
     e.stopPropagation();
@@ -1130,7 +1160,7 @@ function whenButton(t){
     let over = false; const was = i.value;
     const end = ok => {
       if(over) return; over = true;
-      if(ok && i.value !== was){ t.at = i.value ? toMin(i.value) : null; t.moved = true; delete t.home; if(t.at==null) delete t.dur; save(); }
+      if(ok && i.value !== was){ t.at = i.value ? toMin(i.value) : null; t.moved = true; delete t.home; if(t.at==null) delete t.dur; computePlan(); lascia(t); save(); }
       render();
     };
     i.onclick = ev => ev.stopPropagation();
@@ -1191,7 +1221,7 @@ function closePomodoro(t){
 }
 function setCompleted(t, yes){
   t.completed = yes; t.wait = null;
-  if(yes){ const half = dur('focus')/120, part = closePomodoro(t); recordDone(t, Date.now(), part >= half ? 1 : 0); if(picked===t.id) picked = null; }
+  if(yes){ const half = dur('focus')/120, part = closePomodoro(t); recordDone(t, Date.now(), part >= half ? 1 : 0); if(S.scelta?.id===t.id) S.scelta = null; }
   else S.finished = S.finished.filter(f=>!(f.id===t.id && dayKey(f.t)===S.day));
   if(t.src?.kind==='rem'){
     delete S.carry[series(t.src.key)];
@@ -1225,7 +1255,7 @@ const propTomorrow = p => { const n = new Date(); n.setHours(12,0,0,0); n.setDat
 function exclude(list){
   const was = {tasks:S.tasks, props:S.props, later:S.later, cur:S.currentTask}, keys = list.map(t=>series(t.src.key)), gone = t => t.src?.kind==='rem' && keys.includes(series(t.src.key));
   list.forEach(t=>{ S.never[series(t.src.key)] = {name:t.orig || t.name, from:t.from || 'Promemoria', t:Date.now()}; });
-  S.tasks = S.tasks.filter(t=>!gone(t)); S.props = S.props.filter(t=>!gone(t)); S.later = S.later.filter(t=>!gone(t));
+  S.tasks.filter(gone).forEach(closePomodoro); S.tasks = S.tasks.filter(t=>!gone(t)); S.props = S.props.filter(t=>!gone(t)); S.later = S.later.filter(t=>!gone(t));
   if(!S.tasks.some(t=>t.id===S.currentTask)) S.currentTask = null;
   save(); render();
   toast(list.length===1 ? `«${list[0].name}» non comparirà più in Kairos. In Promemoria resta.` : `${list.length} promemoria non compariranno più in Kairos. In Promemoria restano.`, 'Annulla', () => {
@@ -1376,8 +1406,8 @@ $('fixYes').onclick = () => {
 function pushMenu(){
   if(!HOST) return;
   const open = taskView().filter(todo), brk = T.mode!=='focus';
-  const cur = open.find(t=>t.id===(panelTask || S.currentTask));
-  const m = {type:'menu', toggle:T.endAt ? 'Metti in pausa' : (T.remaining!=null && T.remaining<dur(T.mode) ? 'Riprendi' : 'Avvia')+(brk ? ' la pausa' : cur ? ': '+cur.name : ''),
+  const cur = panelEvent ? null : open.find(t=>t.id===(panelTask || S.currentTask));
+  const m = {type:'menu', toggle:panelEvent ? 'Usa il pomodoro per '+panelEvent.name : T.endAt ? 'Metti in pausa' : (T.remaining!=null && T.remaining<dur(T.mode) ? 'Riprendi' : 'Avvia')+(brk ? ' la pausa' : cur ? ': '+cur.name : ''),
     head:brk ? 'Dopo la pausa' : T.endAt ? 'Passa a' : 'Scegli e parti', current:cur?.name || '',
     tasks:open.slice(0,10).map(t=>({id:t.id, name:t.name, count:`${t.done} di ${t.est}`, on:t===cur})), more:Math.max(0,open.length-10), off:offPlan().length>0};
   const j = JSON.stringify(m); if(j !== pushMenu.last){ pushMenu.last = j; HOST.post(m); }
@@ -1389,7 +1419,7 @@ window.focusMenu = (what, id) => {
   else {
     const t = S.tasks.find(x=>x.id===id); if(!t) return;
     if(what==='done'){ setCompleted(t, true); return; }
-    S.currentTask = picked = t.id; if(T.mode==='focus' && !T.endAt) start(); else { save(); render(); }
+    if(todo(t)) passa(t);
   }
 };
 
@@ -1457,11 +1487,17 @@ function applySync(data){
   // Attività e proposte già presenti: si aggiornano se è cambiato l'originale, spariscono se non c'è più
   const refresh = (t, isTask) => {
     if(!t.src || t.src.kind==='moved' || !readable(t.src.kind)) return true;
+    const mia = isTask && !t.completed && (t.id===S.scelta?.id || (inCorso() && t.id===S.currentTask));
+    if(mia && !found.has(t.src.key) && !doneRem.has(t.src.key)){ // modificata sul Mac può cambiare codice: resta la stessa attività
+      const k = [...found].find(([k,v])=>v.src.kind===t.src.kind && low(v.name)===low(t.orig) && !S.tasks.some(x=>x.src?.key===k)); if(k) t.src.key = k[0];
+    }
     const f = found.get(t.src.key);
     if(!f){
       if(isTask && t.completed) return true; // completata oggi da Kairos: resta spuntata fino a domani
       // completata oggi nell'app Promemoria: conta tra le cose fatte
       const d = t.src.kind==='rem' && (doneRem.get(t.src.key) || (t.recurs && [...doneRem.values()].find(x=>x.title===t.orig)));
+      if(d && mia) closePomodoro(t);
+      if(!d && mia && inCorso()) return true; // il pomodoro in corso non resta mai senza la sua attività
       if(d){ if(!isTask) t.id = t.id || newId(); recordDone(t, d.at); if(isTask){ t.completed = true; t.wait = null; } return isTask; }
       // completato in Promemoria, eliminato o spostato a un'altra data: esce da oggi (e torna nella nuova data)
       const spent = (t.spent||0)+(t.done||0);
@@ -1729,7 +1765,7 @@ function dayItems(){
   const mine = S.tasks.filter(t=>todo(t) && slots.get(t));
   const shown = new Set([...S.tasks, ...S.props.filter(p=>p.moved)].filter(t=>t.src).map(t=>t.src.key));
   return [...mine.flatMap(t=>slots.get(t).segs.map(([a,b])=>({a,b,t,name:t.name}))),
-    ...S.busy.filter(b=>!shown.has(b.key)).map(b=>({a:b.from,b:b.to,name:b.name||'Impegno',busy:true})), ...lifeToday.map(l=>({...l,life:true}))].sort((x,y)=>x.a-y.a);
+    ...S.busy.filter(b=>!shown.has(b.key)).map(b=>({key:b.key,a:b.from,b:b.to,name:b.name||'Impegno',busy:true})), ...lifeToday.map(l=>({...l,life:true}))].sort((x,y)=>x.a-y.a);
 }
 // Perché proprio questa attività: solo motivi veri, presi dal calendario e dalle priorità
 function reason(t, now, open){
@@ -1740,7 +1776,7 @@ function reason(t, now, open){
   if(stop && stop.a-now < focusOf(t)) return `Hai ${hours(stop.a-now)} prima di «${stop.name}»${why ? ', ed '+why : ''}.`;
   return `È il momento giusto: ${stop ? `non hai impegni fino alle ${hm(stop.a)}` : 'non hai altri impegni oggi'}${why ? ' ed '+why : ''}.`;
 }
-let panelTask = null, panelProp = null;
+let panelTask = null, panelProp = null, panelEvent = null;
 function renderHero(){
   const h = new Date().getHours(), now = nowMin(), items = dayItems();
   const open = S.tasks.filter(todo), done = doneToday().length, n = S.props.length;
@@ -1749,17 +1785,23 @@ function renderHero(){
   $('hello').textContent = (h<5||h>=18 ? 'Buonasera' : h<13 ? 'Buongiorno' : 'Buon pomeriggio')+(HOST?.name ? ', '+HOST.name : '');
   const off = offPlan().length; $('goFix').style.display = HOST && open.length ? '' : 'none'; $('goFix').classList.toggle('off', off>0);
   // adesso: il pulsante avvia o ferma il timer
-  const cur = open.find(t=>t.id===S.currentTask) || nextTask(), here = items.find(i=>i.a<=now && i.b>now), run = !!T.endAt, brk = T.mode!=='focus', idle = !run && !brk && T.remaining==null;
-  const show = idle && !(cur && picked===cur.id) && here; // a timer fermo il pannello propone l'attività di quest'ora
-  panelTask = show ? here.t?.id ?? null : idle && cur && cur.id!==S.currentTask ? cur.id : null; // senza una scelta tua propone la prossima
+  const run = !!T.endAt, brk = T.mode!=='focus', idle = !run && !brk && T.remaining==null, mano = inMano(), adesso = items.filter(i=>i.a<=now && i.b>now);
+  const cur = idle || brk ? mano || nextTask() || open.find(t=>t.id===S.currentTask) : open.find(t=>t.id===S.currentTask);
+  // a timer fermo il pannello propone l'attività di quest'ora; se ne hai scelta una resta quella, e cede il posto solo a un impegno o a un momento tuo iniziato dopo
+  const here = (mano && idle ? null : adesso.find(i=>i.t)) || adesso.find(i=>!i.t && !(idle && mano && i.a<=S.scelta.at)), show = idle && here;
+  const altra = show && here.t ? here.t : cur; // quella che parte con il pulsante: è sempre scritta lì
+  panelEvent = show && here.busy ? here : null; panelTask = idle && altra && altra.id!==S.currentTask ? altra.id : null;
   // niente da fare ma ci sono proposte: la prima si può aggiungere e iniziare subito
   panelProp = idle && !show && !open.length && n ? propList()[0] : null;
-  const me = show && here.life, t = brk ? null : show ? here.t : cur, name = show ? here.name : brk ? LABEL[T.mode] : cur ? cur.name : panelProp ? panelProp.name : open.length ? 'Scegli un’attività' : done ? 'Per oggi hai finito' : 'Cosa vuoi fare oggi?';
+  const me = show && here.life, t = brk ? null : show ? here.t : cur, name = show ? here.name : brk ? LABEL[T.mode] : cur ? cur.name : run ? 'Concentrazione' : panelProp ? panelProp.name : open.length ? 'Scegli un’attività' : done ? 'Per oggi hai finito' : 'Cosa vuoi fare oggi?';
   $('panel').classList.toggle('run', run);
   $('goBtn').textContent = run ? 'Pausa' : T.remaining!=null && T.remaining<dur(T.mode) ? 'Riprendi' : panelProp ? 'Aggiungi e inizia' : brk ? 'Inizia la pausa' : t || open.length ? (t ? 'Inizia' : 'Inizia un pomodoro') : 'Nuova attività';
-  $('goBtn').title = run ? 'Metti in pausa' : panelProp ? 'Aggiungi la proposta e avvia il pomodoro' : 'Avvia';
+  const dillo = altra && `${S.scelta?.on && altra===mano ? 'Continua' : 'Inizia'} «${altra.name}»`;
+  if(panelEvent) $('goBtn').textContent = 'Usa il pomodoro'; else if(me && altra) $('goBtn').textContent = dillo;
+  $('altraBtn').style.display = panelEvent && altra ? '' : 'none'; $('altraBtn').textContent = dillo || ''; $('altraBtn').onclick = () => passa(altra);
+  $('goBtn').title = run ? 'Metti in pausa' : panelEvent ? `Avvia un pomodoro per «${panelEvent.name}»` : panelProp ? 'Aggiungi la proposta e avvia il pomodoro' : 'Avvia';
   $('nState').textContent = run ? 'In corso' : !brk && T.remaining!=null ? 'In pausa' : me ? 'Tempo per me' : show && here.t!==cur ? 'Adesso' : panelProp ? 'Proposta' : 'Pronta';
-  const s = show ? {from:here.a, to:here.b} : t && slots.get(t); $('nQuando').textContent = s ? `, dalle ${hm(s.from)} alle ${hm(s.to)}` : '';
+  const s = show ? {from:here.a, to:here.b} : t && slots.get(t); $('nQuando').textContent = s ? `, dalle ${hm(s.from)} alle ${hm(s.poi ? s.segs[0][1] : s.to)}` : '';
   $('nNow').textContent = name; $('nNow').className = 'nome'+(name.length>42 ? ' lunghissimo' : name.length>17 ? ' lungo' : '');
   // prossima
   const busyWith = run && !brk ? cur : here ? here.t||here : null;
@@ -1890,7 +1932,8 @@ function newTask(){ vai('attivita'); addIn(doveSta({est:1})); }
 // parte l'attività che si legge accanto
 $('goBtn').onclick = () => {
   if(T.endAt) return pause();
-  if(panelProp){ const p = panelProp; confirmProp(p); S.currentTask = picked = p.id; }
+  if(panelEvent){ const e = panelEvent; pomOn(e.name); const t = S.tasks.find(x=>x.src?.key===e.key && todo(x)); return t && passa(t); }
+  if(panelProp){ const p = panelProp; confirmProp(p); scegli(p); }
   else if(T.mode==='focus' && T.remaining==null && !panelTask && !S.tasks.some(todo)) return newTask();
   if(panelTask) S.currentTask = panelTask; start();
 };
