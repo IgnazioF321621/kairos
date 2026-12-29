@@ -24,7 +24,7 @@ const add=pg.locator('#unaProp').locator('.az .si');assert.equal(await add.textC
 const first=await text(pg,'#unaProp b');await add.click();
 assert.deepEqual(await pg.evaluate(()=>[S.props.length,S.tasks.length]),[3,3]);assert(await pg.evaluate(n=>S.tasks.some(t=>t.name===n&&slots.get(t)),first));assert.match(await text(pg,'#banner'),/in pomeriggio alle \d\d:\d\d/);
 // domani, elimina e annulla
-await pg.locator('#unaProp').getByRole('button',{name:'Domani'}).click();assert.deepEqual(await pg.evaluate(()=>[S.props.length,S.later.length]),[2,1]);
+await pg.locator('#unaProp').getByRole('button',{name:'Domani'}).click();assert.deepEqual(await pg.evaluate(()=>[S.props.length,S.futuro.length]),[2,1]);
 await pg.locator('#unaProp').getByRole('button',{name:'Escludi'}).click();assert.equal(await pg.evaluate(()=>S.props.length),1);
 await pg.click('#banner button');assert.deepEqual(await pg.evaluate(()=>[S.props.length,Object.keys(S.dismissed).length]),[2,0]);assert.equal(await text(pg,'#nuove'),'2');
 await pg.click('#goProps');assert(await pg.isVisible('#planCard .prop'));assert(!await pg.isVisible('#panel'));

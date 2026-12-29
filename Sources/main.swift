@@ -179,6 +179,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             syncAgenda()
         } else if type == "reminder", let key = m["key"] as? String, let done = m["done"] as? Bool {
             agenda.setReminder(key: key, done: done) { [weak self] ok in self?.call("focusReminder", [key, done, ok]) }
+        } else if type == "reschedule", let key = m["key"] as? String, let day = m["day"] as? String {
+            agenda.moveReminder(key: key, day: day) { [weak self] ok in self?.call("focusRescheduled", [key, m["to"] as? String ?? key, ok]) }
         } else if type == "calendar", let day = m["day"] as? Double, let entries = m["entries"] as? [[String: Any]] {
             call("focusCalendar", [agenda.writeDay(Date(timeIntervalSince1970: day / 1000), entries)])
         } else if type == "login", let on = m["on"] as? Bool {

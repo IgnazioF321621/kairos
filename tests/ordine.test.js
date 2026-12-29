@@ -4,7 +4,7 @@ const {chromium}=require('playwright');const assert=require('assert');const tmp=
 const b=await chromium.launch({executablePath:process.env.CHROME||undefined});const errs=[];
 const at=h=>new Date(`2026-12-28T${h}:00+01:00`).getTime(),T=(id,name,est,x={})=>({id,name,est,done:0,completed:false,...x});
 async function open(h,data){
-  const pg=await b.newPage({viewport:{width:1040,height:1500},timezoneId:'Europe/Rome',locale:'it-IT',deviceScaleFactor:2});pg.on('pageerror',e=>errs.push(e.message));
+  const pg=await b.newPage({viewport:{width:1040,height:3000},timezoneId:'Europe/Rome',locale:'it-IT',deviceScaleFactor:2});pg.on('pageerror',e=>errs.push(e.message));
   await pg.clock.install({time:new Date(at(h))});
   await pg.addInitScript(d=>{window.sent=[];window.FocusHost={name:'Ignazio',data:d,post:m=>window.sent.push(m)}},JSON.stringify({day:'2026-12-28',life:[],v4:2,pom:{riunione:true},...data}));
   await pg.goto('file://'+require('path').resolve(__dirname,'../Sources/Kairos.html'));await pg.addStyleTag({content:'.vista{display:flex!important;flex-direction:column}.duecol{display:grid!important}.strum2{display:flex!important}'}); /* tutte le sezioni insieme: la navigazione si prova in dashboard.test.js */return pg;
