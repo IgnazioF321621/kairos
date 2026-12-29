@@ -83,6 +83,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         // Se cambi qualcosa in Calendario o Promemoria, Kairos si aggiorna dopo pochi secondi.
         NotificationCenter.default.addObserver(self, selector: #selector(agendaChanged), name: .EKEventStoreChanged, object: agenda.store)
         NSApp.activate(ignoringOtherApps: true)
+        // Solo per la prova automatica su GitHub: scrive un feedback con la foto, come farebbe Ignazio.
+        if CommandLine.arguments.contains("--prova-feedback") {
+            for (s, js) in [(4.0, "fbBtn.click(); document.querySelector('[data-motivo=idea]').click(); fbTesto.value = 'Prova «feedback»'; fbScatta.click()"), (8.0, "fbSi.click()")] {
+                DispatchQueue.main.asyncAfter(deadline: .now() + s) { self.web.evaluateJavaScript(js + "; 0") { _, e in if let e = e { print("feedback:", e); fflush(stdout) } } }
+            }
+        }
         // Usato solo dalla prova automatica su GitHub: aggiorna subito, senza chiedere.
         if CommandLine.arguments.contains("--prova-aggiornamento") { updater.install { print("aggiornamento:", $0, $1); fflush(stdout) } }
     }
@@ -145,6 +151,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         call("focusUpdate", [state, text])
     }
 
+    func tellFoto(_ jpeg: Data?, _ problem: String) { call("focusFoto", [jpeg?.base64EncodedString() ?? "", problem]) }
+
     func call(_ function: String, _ args: [Any]) {
         guard let d = try? JSONSerialization.data(withJSONObject: args), let json = String(data: d, encoding: .utf8) else { return }
         web.evaluateJavaScript("window.\(function) && window.\(function)(...\(json))", completionHandler: nil)
@@ -190,6 +198,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             // La prima volta si attiva da sola, come chiesto; poi decide l'interruttore nelle Impostazioni.
             if UserDefaults.standard.bool(forKey: "loginChosen") { tellLogin() }
             else { UserDefaults.standard.set(true, forKey: "loginChosen"); setLogin(true) }
+        } else if type == "feedback" {
+            call("focusFeedback", [Feedback.save(m)])
+        } else if type == "feedbackFoto" {
+            web.takeSnapshot(with: nil) { [weak self] image, _ in
+                self?.tellFoto(image?.tiffRepresentation.flatMap(Feedback.reduced), "Non sono riuscita a fotografare Kairos: prova con uno screenshot copiato.")
+            }
+        } else if type == "feedbackIncolla" {
+            tellFoto(Feedback.pasted(), "Negli appunti non c’è un’immagine. Copia uno screenshot con Ctrl+Maiusc+Cmd+4 e riprova.")
         } else if type == "loginSettings" {
             SMAppService.openSystemSettingsLoginItems()
         } else if type == "checkUpdate" {

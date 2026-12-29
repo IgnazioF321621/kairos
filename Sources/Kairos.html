@@ -216,6 +216,7 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
 .pen{border-radius:12px;padding:9px 10px;background:var(--bg);margin-bottom:6px;cursor:grab;display:flex;gap:9px;align-items:start} .pen.drag{opacity:.35} .pen div{flex:1;line-height:1.3} .pen small{display:block;font-size:14px;color:var(--muted)} .pen .grip{line-height:20px} .pen.pr0{background:none;border:1.5px dashed var(--cor)}
 .sotto{display:flex;gap:6px 24px;flex-wrap:wrap;font-size:15px}
 #pens{position:fixed;z-index:8;right:calc(max(36px,50vw - 644px));top:74px;width:380px;max-width:calc(100% - 24px);box-shadow:0 20px 60px rgba(0,0,0,.3)} #pens p{margin:2px 0 12px;color:var(--muted);font-size:15px} #pens[hidden]{display:none}
+#fb{position:fixed;z-index:8;right:calc(max(36px,50vw - 644px));top:74px;width:400px;max-width:calc(100% - 24px);box-shadow:0 20px 60px rgba(0,0,0,.3)} #fb p{margin:2px 0 12px;color:var(--muted);font-size:15px} #fb[hidden]{display:none} #fb .sm{margin:0} #fb textarea{width:100%;min-height:110px;resize:vertical;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px} .fbFoto{display:flex;gap:6px;align-items:center;margin-top:8px} .fbFoto[hidden]{display:none} .fbFoto span{width:180px;height:120px;background:center/contain no-repeat;border-radius:8px;border:1px solid var(--line)} #fb .fbDove{font-size:13px;margin:8px 0 12px} #fb .si:disabled{opacity:.45;cursor:default} .strum .ico{width:38px;padding:0;justify-content:center}
 /* settimana */
 .rev .q{margin-top:16px} .rev .q>b{font-size:18px;font-weight:500;display:block} .rev .q small{font-size:14px;color:var(--muted);display:block;margin:1px 0 7px} .rev textarea{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical;min-height:62px}
 .rev .tre3{display:flex;flex-direction:column;gap:7px} .rev .tre3 input{width:100%} .idee{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
@@ -261,7 +262,7 @@ input[type=date]{font:inherit;color:var(--text);background:var(--bg);border:1px 
   <header class="testa">
     <span class="marca"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M3 10V6a3 3 0 0 1 3-3h4M22 3h4a3 3 0 0 1 3 3v4M29 22v4a3 3 0 0 1-3 3h-4M10 29H6a3 3 0 0 1-3-3v-4"/><circle cx="16" cy="16" r="4.6" fill="#ff8b78" stroke="none"/></svg>Kairos</span>
     <nav class="vetro" aria-label="Sezioni"><button data-vai="oggi">Oggi</button><button data-vai="settimana">Settimana</button><button data-vai="attivita">Attività<b id="nuove"></b></button><button data-vai="impostazioni">Impostazioni</button></nav>
-    <span class="strum"><button class="link" id="notifBtn">Attiva notifiche</button><button class="upd" id="updBtn" style="display:none"></button><button class="vetro" id="penBtn" title="Scrivi un pensiero e torna al lavoro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>Svuota mente</button><button class="vetro" id="verBtn" title="Novità delle versioni"></button><button class="vetro" id="temaBtn"></button></span>
+    <span class="strum"><button class="link" id="notifBtn">Attiva notifiche</button><button class="upd" id="updBtn" style="display:none"></button><button class="vetro" id="penBtn" title="Scrivi un pensiero e torna al lavoro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>Svuota mente</button><button class="vetro ico" id="fbBtn" title="Invia un feedback" aria-label="Invia un feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a4.4 4.4 0 0 1 4.4 4.4v2.6a4.4 4.4 0 0 1-8.8 0V13A4.4 4.4 0 0 1 12 8.6z"/><path d="M12 8.6v11.4M9.3 8.8a2.7 2.7 0 0 1 5.4 0"/><path d="m8.8 6.4 1.2 1.6M15.2 6.4 14 8M4.6 11.2l3.1.9M19.4 11.2l-3.1.9M4.6 17.6l3.1-1.3M19.4 17.6l-3.1-1.3M7.6 13.6l-3 .3M16.4 13.6l3 .3"/></svg></button><button class="vetro" id="verBtn" title="Novità delle versioni"></button><button class="vetro" id="temaBtn"></button></span>
   </header>
   <div class="banner" id="banner" role="status"></div>
 
@@ -447,6 +448,7 @@ input[type=date]{font:inherit;color:var(--text);background:var(--bg);border:1px 
 </div>
 <div class="card giorni" id="giorniSotto"></div>
 <section class="card" id="pens" aria-label="Svuota mente" hidden><h2>Svuota mente</h2><p>Scrivi e premi Invio. Il pomodoro continua.</p><input type="text" class="penIn" placeholder="Un pensiero al volo…" aria-label="Un pensiero al volo" autocomplete="off"><div class="az"><button id="penGo"></button><button id="penNo">Chiudi</button></div></section>
+<section class="card" id="fb" aria-label="Invia un feedback" hidden><h2>Invia un feedback</h2><p>Lo raccolgo con gli altri per il prossimo aggiornamento.</p><div class="seg" id="fbMotivi" role="group" aria-label="Che cos’è"><button class="sm" data-motivo="non_funziona">Non funziona</button><button class="sm" data-motivo="non_capisco">Non capisco</button><button class="sm" data-motivo="idea">Un’idea</button></div><textarea id="fbTesto" maxlength="2000" placeholder="Scrivi qui, anche due parole" aria-label="Il tuo feedback"></textarea><div class="fbFoto" id="fbVuota"><button class="sm" id="fbScatta">Fotografa Kairos</button><button class="sm" id="fbIncolla">Incolla screenshot</button></div><div class="fbFoto" id="fbPiena" hidden><span id="fbImg" role="img" aria-label="La schermata allegata"></span><button class="sm" id="fbTogli">Togli</button></div><p class="fbDove" id="fbDove"></p><div class="az"><button id="fbNo">Chiudi</button><button class="si" id="fbSi" disabled>Invia</button></div></section>
 <dialog id="verBox"><div class="vtop"><h3>Novità di Kairos</h3><button class="sm ok" id="updCheck">Cerca aggiornamenti</button><button class="sm" id="verClose">Chiudi</button><p class="note" id="updInfo" aria-live="polite"></p></div><div class="vlist"><dl id="verList"></dl><details id="verOld"><summary>Versioni precedenti</summary><dl id="verOldList"></dl></details></div></dialog>
 <dialog id="fixBox"><h3>Risistema la giornata</h3><p class="lead" id="fixLead"></p><div class="seg" id="fixFrom"></div><div id="fixList"></div><button class="sm" id="fixNo">Annulla</button> <button class="sm ok" id="fixYes">Applica</button></dialog>
 <dialog id="cleanBox"><h3>Fai pulizia</h3><p class="lead" id="cleanLead"></p><div id="cleanList"></div><button class="sm" id="cleanNo">Annulla</button> <button class="sm ok" id="cleanYes">Escludi</button></dialog>
@@ -456,6 +458,7 @@ input[type=date]{font:inherit;color:var(--text);background:var(--bg);border:1px 
 <script>
 // Versione standard: grande cambiamento . novità . correzione. Aggiornare anche Info.plist
 const VERSIONS = [
+  ['5.2.0','29 dicembre 2026','In alto c’è l’icona del feedback, il piccolo insetto come in MB21. Scrivi cosa non funziona, cosa non capisci o un’idea: puoi aggiungere una foto di Kairos o uno screenshot copiato. I feedback restano sul tuo Mac, nella cartella Kairos, e si guardano tutti insieme per il prossimo aggiornamento.'],
   ['5.1.1','29 dicembre 2026','Un’attività divisa in passi tiene sempre il suo titolo, con il passo del momento scritto sotto, in tutte le pagine. Resta anche al suo posto nella fascia e alla sua ora, quando la dividi e quando passi al passo dopo. Le attività che avevi già diviso si sistemano da sole.'],
   ['5.1.0','29 dicembre 2026','«Dividi in passi» vale anche per le attività scritte da te in Kairos, non solo per i promemoria: la scadenza è facoltativa, e una volta divisa l’attività non riparte ogni giorno. Se cambi il nome di una priorità della rotta, cambia anche quello dell’attività divisa.'],
   ['5.0.1','29 dicembre 2026','Il nome di un’attività si cambia anche da Oggi, con la matita accanto al nome. Una priorità della rotta e la sua attività hanno lo stesso nome: lo cambi da una parte e cambia anche dall’altra. I minuti già registrati e le durate imparate seguono il nome nuovo.'],
@@ -983,8 +986,38 @@ document.querySelectorAll('.penIn').forEach(i=>i.onkeydown = e => {
   const v = i.value.trim(); if(e.key!=='Enter' || !v) return;
   S.pens.unshift({id:newId(), text:v, t:Date.now()}); i.value = ''; save(); renderPens(); toast('Segnato. Lo ritrovi in Attività.');
 });
-$('penBtn').onclick = () => { const p = $('pens'); p.hidden = !p.hidden; if(!p.hidden) p.querySelector('input').focus(); };
+$('penBtn').onclick = () => { const p = $('pens'); $('fb').hidden = true; p.hidden = !p.hidden; if(!p.hidden) p.querySelector('input').focus(); };
 $('penNo').onclick = () => { $('pens').hidden = true; }; $('penGo').onclick = () => { $('pens').hidden = true; vai('attivita'); };
+
+// ----- feedback -----
+// Li scrive l'app in ~/Kairos/feedback (Feedback.swift): restano sul Mac.
+const FB_PAGINE = {oggi:'Oggi', settimana:'Settimana', attivita:'Attività', impostazioni:'Impostazioni'};
+let fbMotivo = null, fbFoto = null;
+const fbPronto = () => { $('fbSi').disabled = !fbMotivo || !($('fbTesto').value.trim() || fbFoto); };
+const fbDove = () => { $('fbDove').textContent = `Pagina ${FB_PAGINE[document.body.dataset.vista]} · versione ${VERSIONS[0][0]}`; };
+function fbScegli(m){ fbMotivo = m; $('fbMotivi').querySelectorAll('button').forEach(b=>{ const on = b.dataset.motivo===m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); fbPronto(); }
+function fbAllega(b64){ fbFoto = b64; $('fbVuota').hidden = !!b64; $('fbPiena').hidden = !b64; $('fbImg').style.backgroundImage = b64 ? `url(data:image/jpeg;base64,${b64})` : ''; fbPronto(); }
+window.focusFoto = (b64, problema) => { $('fb').style.visibility = ''; if(b64) fbAllega(b64); else toast(problema); };
+window.focusFeedback = ok => {
+  if(!ok){ fbPronto(); return toast('Non sono riuscita a salvare il feedback: quello che hai scritto è ancora qui, riprova.'); }
+  $('fbTesto').value = ''; fbAllega(null); fbScegli(null); $('fb').hidden = true; toast('Feedback salvato. Lo guardiamo con gli altri al prossimo aggiornamento.');
+};
+if(!HOST) $('fbBtn').style.display = 'none';
+$('fbMotivi').querySelectorAll('button').forEach(b=>b.onclick = () => fbScegli(b.dataset.motivo));
+$('fbTesto').oninput = fbPronto;
+$('fb').onkeydown = e => { e.stopPropagation(); if(e.key==='Escape') $('fb').hidden = true; if(e.key==='Enter' && (e.metaKey || e.ctrlKey) && !$('fbSi').disabled) $('fbSi').click(); };
+$('fb').onpaste = e => { if([...e.clipboardData.items].some(i=>i.kind==='file')){ e.preventDefault(); HOST.post({type:'feedbackIncolla'}); } };
+$('fbBtn').onclick = () => { const p = $('fb'); $('pens').hidden = true; p.hidden = !p.hidden; if(!p.hidden){ fbDove(); $('fbTesto').focus(); } };
+$('fbNo').onclick = () => { $('fb').hidden = true; }; // quello che hai scritto resta lì
+// Il riquadro si nasconde per un attimo, così nella foto si vede la pagina
+$('fbScatta').onclick = () => { $('fb').style.visibility = 'hidden'; requestAnimationFrame(()=>requestAnimationFrame(()=>HOST.post({type:'feedbackFoto'}))); };
+$('fbIncolla').onclick = () => HOST.post({type:'feedbackIncolla'}); $('fbTogli').onclick = () => fbAllega(null);
+$('fbSi').onclick = () => {
+  if($('fbSi').disabled) return; $('fbSi').disabled = true;
+  const m = {type:'feedback', motivo:$('fbMotivi').querySelector('.on').textContent, testo:$('fbTesto').value.trim(), versione:VERSIONS[0][0],
+    dove:{pagina:FB_PAGINE[document.body.dataset.vista], finestra:innerWidth+'×'+innerHeight, colori:document.documentElement.dataset.tema, timer:T.endAt ? T.mode : 'fermo'}};
+  if(fbFoto) m.foto = fbFoto; HOST.post(m);
+};
 
 // Tutto quello che hai completato oggi, anche se l'attività non è più nell'elenco
 function doneToday(){
@@ -2149,7 +2182,7 @@ function renderWeek(){
 // ---------- la schermata: sezioni, giorno e sera ----------
 function vai(v){
   document.body.dataset.vista = v; document.querySelectorAll('[data-vai]').forEach(b=>v===b.dataset.vai ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
-  scrollTo(0,0); render();
+  scrollTo(0,0); render(); fbDove();
 }
 document.querySelectorAll('[data-vai]').forEach(b=>b.onclick = () => vai(b.dataset.vai));
 // Di sera (dalle 18 alle 6) i colori diventano caldi e scuri. Il pulsante vale fino a domani, le Impostazioni per sempre.
