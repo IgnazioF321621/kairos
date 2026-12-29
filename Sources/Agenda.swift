@@ -1,10 +1,12 @@
 import Foundation
 import EventKit
 
-// Legge Calendario e Promemoria del Mac. Modifica solo due cose: completa (o riapre) un promemoria
-// quando Ignazio spunta l'attività, e scrive le attività aggiunte a mano nel calendario "Kairos".
+// Legge Calendario e Promemoria del Mac. Modifica solo tre cose: completa (o riapre) un promemoria quando
+// Ignazio spunta l'attività, ne cambia la data quando la sposta a un altro giorno, e scrive le attività
+// aggiunte a mano nel calendario "Kairos".
 final class AgendaReader {
     let store = EKEventStore()
+    static let daysAhead = 8
     private var localID: [String: String] = [:] // chiave del promemoria -> identificativo su questo Mac
 
     // Chiede i permessi (solo la prima volta compare la finestra di macOS) e poi legge la giornata.
@@ -39,6 +41,8 @@ final class AgendaReader {
         var out: [String: Any] = ["day": dayStart.timeIntervalSince1970 * 1000, "calOK": calOK, "remOK": false, "remDenied": !remOK]
         var sources: [[String: Any]] = []
         var events: [[String: Any]] = []
+        var ahead: [[String: Any]] = [] // impegni dei prossimi giorni, per la striscia e la vista "3 giorni"
+        let aheadEnd = cal.date(byAdding: .day, value: Self.daysAhead + 1, to: dayStart)!
 
         if calOK {
             let own = ownCalendar()?.calendarIdentifier
@@ -47,7 +51,7 @@ final class AgendaReader {
                 sources.append(["id": c.calendarIdentifier, "title": c.title, "kind": "cal",
                                 "on": c.type != .birthday && c.type != .subscription])
             }
-            let found = store.events(matching: store.predicateForEvents(withStart: dayStart, end: dayEnd, calendars: nil))
+            let found = store.events(matching: store.predicateForEvents(withStart: dayStart, end: aheadEnd, calendars: nil))
             for e in found {
                 guard let start = e.startDate, let end = e.endDate, let c = e.calendar else { continue }
                 if c.calendarIdentifier == own || e.notes == Self.mark { continue } // voci scritte da Kairos: non sono impegni nuovi
@@ -59,6 +63,12 @@ final class AgendaReader {
                     let occurrence: Date = e.occurrenceDate ?? start
                     key += "@\(Int(occurrence.timeIntervalSince1970))"
                 }
+                if end > dayEnd {
+                    ahead.append(["key": key, "title": e.title ?? "Evento", "cal": c.calendarIdentifier,
+                                  "allDay": e.isAllDay, "free": e.availability == .free,
+                                  "from": max(start, dayEnd).timeIntervalSince1970 * 1000, "to": min(end, aheadEnd).timeIntervalSince1970 * 1000])
+                }
+                if start >= dayEnd { continue }
                 let from = max(start, dayStart), to = min(end, dayEnd)
                 events.append(["key": key, "title": e.title ?? "Evento", "cal": c.calendarIdentifier,
                                "allDay": e.isAllDay, "free": e.availability == .free,
@@ -66,6 +76,7 @@ final class AgendaReader {
             }
         }
         out["events"] = events
+        out["ahead"] = ahead
 
         guard remOK else {
             out["sources"] = sources; out["reminders"] = [Any]()
@@ -79,6 +90,7 @@ final class AgendaReader {
         let open = store.predicateForIncompleteReminders(withDueDateStarting: nil, ending: nil, calendars: nil)
         store.fetchReminders(matching: open) { openList in
             var reminders: [[String: Any]] = []
+            var later: [[String: Any]] = [] // con una data dopo oggi
             var ids: [String: String] = [:]
             for r in openList ?? [] {
                 guard let c = r.calendar else { continue }
@@ -86,15 +98,16 @@ final class AgendaReader {
                 var item: [String: Any] = ["key": Self.key(r), "title": r.title ?? "Promemoria", "cal": c.calendarIdentifier,
                                            "priority": r.priority, "recurs": r.hasRecurrenceRules, "notes": String((r.notes ?? "").prefix(500))]
                 if let comps = r.dueDateComponents, let due = cal.date(from: comps) {
-                    if due >= dayEnd { continue }
                     item["due"] = due.timeIntervalSince1970 * 1000
                     item["timed"] = comps.hour != nil
+                    if due >= dayEnd { later.append(item); continue }
                 }
                 reminders.append(item)
             }
             var full = partial
             full["remOK"] = openList != nil
             full["reminders"] = reminders
+            full["later"] = later
             let withOpen = full
             let known = ids
             DispatchQueue.main.async { self.localID.merge(known) { $1 } }
@@ -188,18 +201,75 @@ final class AgendaReader {
     // Completa o riapre il promemoria con questa chiave, senza mai eliminarlo.
     // Risponde false se non lo trova o non può salvarlo.
     func setReminder(key: String, done: Bool, _ reply: @escaping (Bool) -> Void) {
-        guard key.hasPrefix("rem:") else { reply(false); return }
+        find(key) { found in reply(!found.isEmpty && self.mark(found, done)) }
+    }
+
+    // Sposta un promemoria a un altro giorno ("2026-12-31", vuoto = senza data). L'ora, se c'è, resta la stessa.
+    // Quelli che si ripetono non si toccano: cambierebbero tutte le volte successive.
+    func moveReminder(key: String, day: String, _ reply: @escaping (Bool) -> Void) {
+        let parts = day.split(separator: "-").compactMap { Int($0) }
+        guard day.isEmpty || parts.count == 3 else { reply(false); return }
+        find(key) { found in
+            guard let r = found.first(where: { !$0.isCompleted && !$0.hasRecurrenceRules }) else { reply(false); return }
+            reply(self.move(r, parts))
+        }
+    }
+
+    private func move(_ r: EKReminder, _ day: [Int]) -> Bool {
+        let cal = Calendar.current
+        if day.isEmpty {
+            r.alarms?.filter { $0.absoluteDate != nil }.forEach { r.removeAlarm($0) }
+            r.startDateComponents = nil
+            r.dueDateComponents = nil
+        } else {
+            let old = r.dueDateComponents
+            var new = DateComponents()
+            new.calendar = old?.calendar ?? cal
+            new.timeZone = old?.timeZone
+            new.year = day[0]; new.month = day[1]; new.day = day[2]
+            new.hour = old?.hour; new.minute = old?.minute
+            // l'avviso e l'inizio si spostano degli stessi giorni, altrimenti suonerebbe nella data di prima
+            if let o = old, let a = cal.date(from: DateComponents(year: o.year, month: o.month, day: o.day)),
+               let b = cal.date(from: DateComponents(year: day[0], month: day[1], day: day[2])) {
+                let shift = cal.dateComponents([.day], from: a, to: b).day ?? 0
+                for alarm in r.alarms ?? [] {
+                    guard let at = alarm.absoluteDate, let to = cal.date(byAdding: .day, value: shift, to: at) else { continue }
+                    r.removeAlarm(alarm)
+                    r.addAlarm(EKAlarm(absoluteDate: to))
+                }
+                if var s = r.startDateComponents, let from = cal.date(from: DateComponents(year: s.year, month: s.month, day: s.day)),
+                   let to = cal.date(byAdding: .day, value: shift, to: from) {
+                    let d = cal.dateComponents([.year, .month, .day], from: to)
+                    s.year = d.year; s.month = d.month; s.day = d.day
+                    r.startDateComponents = s
+                }
+            }
+            r.dueDateComponents = new
+        }
+        do {
+            try store.save(r, commit: true)
+            localID[Self.key(r)] = r.calendarItemIdentifier
+            return true
+        } catch {
+            NSLog("Promemoria: \(error)")
+            store.reset()
+            return false
+        }
+    }
+
+    private func find(_ key: String, _ found: @escaping ([EKReminder]) -> Void) {
+        guard key.hasPrefix("rem:") else { found([]); return }
         var id = String(key.dropFirst(4))
         if let date = id.range(of: #"@\d+-\d+-\d+$"#, options: .regularExpression) { id.removeSubrange(date) }
         var near: [EKCalendarItem] = []
         if let local = localID[key], let item = store.calendarItem(withIdentifier: local) { near.append(item) }
         near += store.calendarItems(withExternalIdentifier: id)
         let matches = near.compactMap { $0 as? EKReminder }.filter { Self.key($0) == key }
-        if !matches.isEmpty { reply(mark(matches, done)); return }
+        if !matches.isEmpty { found(matches); return }
         // Non sempre il Mac lo trova per identificativo: allora si cerca tra tutti i promemoria.
         store.fetchReminders(matching: store.predicateForReminders(in: nil)) { all in
-            let found = (all ?? []).filter { Self.key($0) == key }
-            DispatchQueue.main.async { reply(!found.isEmpty && self.mark(found, done)) }
+            let list = (all ?? []).filter { Self.key($0) == key }
+            DispatchQueue.main.async { found(list) }
         }
     }
 

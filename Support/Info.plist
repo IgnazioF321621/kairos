@@ -7,14 +7,14 @@
   <key>CFBundleExecutable</key><string>Kairos</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>4.0.1</string>
-  <key>CFBundleVersion</key><string>24</string>
+  <key>CFBundleShortVersionString</key><string>5.0.0</string>
+  <key>CFBundleVersion</key><string>25</string>
   <key>CFBundleDevelopmentRegion</key><string>it</string>
   <key>LSMinimumSystemVersion</key><string>13.0</string>
-  <key>NSCalendarsFullAccessUsageDescription</key><string>Kairos legge gli impegni di oggi per proporti le attività. Scrive solo nel calendario «Kairos».</string>
-  <key>NSCalendarsUsageDescription</key><string>Kairos legge gli impegni di oggi per proporti le attività. Scrive solo nel calendario «Kairos».</string>
-  <key>NSRemindersFullAccessUsageDescription</key><string>Kairos legge i promemoria da fare per proporti le attività e completa quelli che spunti.</string>
-  <key>NSRemindersUsageDescription</key><string>Kairos legge i promemoria da fare per proporti le attività e completa quelli che spunti.</string>
+  <key>NSCalendarsFullAccessUsageDescription</key><string>Kairos legge gli impegni di oggi e dei prossimi giorni per proporti le attività. Scrive solo nel calendario «Kairos».</string>
+  <key>NSCalendarsUsageDescription</key><string>Kairos legge gli impegni di oggi e dei prossimi giorni per proporti le attività. Scrive solo nel calendario «Kairos».</string>
+  <key>NSRemindersFullAccessUsageDescription</key><string>Kairos legge i promemoria da fare per proporti le attività, completa quelli che spunti e cambia la data di quelli che sposti a un altro giorno.</string>
+  <key>NSRemindersUsageDescription</key><string>Kairos legge i promemoria da fare per proporti le attività, completa quelli che spunti e cambia la data di quelli che sposti a un altro giorno.</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSPrincipalClass</key><string>NSApplication</string>
 </dict></plist>
