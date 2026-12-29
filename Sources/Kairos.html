@@ -90,6 +90,7 @@ li.task.dragging,.riga.dragging{opacity:.4}
 .ren{border:0;background:none;color:var(--muted);cursor:pointer;font-size:14px;padding:2px 5px;border-radius:6px;opacity:0}
 li.task:hover .ren{opacity:1}
 .ren:hover{background:var(--line);color:var(--text)}
+.matita{border:0;background:none;padding:0 4px;margin-left:2px;cursor:pointer;color:var(--muted);opacity:0;vertical-align:middle;line-height:1} .matita svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round} li.att:hover .matita,.matita:focus-visible{opacity:1} .nm:has(input)+.matita{display:none}
 .nm input{width:100%;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--accent);border-radius:6px;padding:3px 6px}
 li.task.over-top,.riga.over-top{box-shadow:inset 0 2px 0 var(--accent)}
 li.task.over-bottom,.riga.over-bottom{box-shadow:inset 0 -2px 0 var(--accent)}
@@ -454,6 +455,7 @@ input[type=date]{font:inherit;color:var(--text);background:var(--bg);border:1px 
 <script>
 // Versione standard: grande cambiamento . novità . correzione. Aggiornare anche Info.plist
 const VERSIONS = [
+  ['5.0.1','29 dicembre 2026','Il nome di un’attività si cambia anche da Oggi, con la matita accanto al nome. Una priorità della rotta e la sua attività hanno lo stesso nome: lo cambi da una parte e cambia anche dall’altra. I minuti già registrati e le durate imparate seguono il nome nuovo.'],
   ['5.0.0','29 dicembre 2026','Vedi più giorni e sposti le attività da uno all’altro. In Attività una striscia mostra i prossimi sette giorni e quanto sono pieni: ci trascini sopra un’attività, anche dalla pagina Oggi. Con 3 giorni li apri affiancati, con le fasce e gli impegni del Calendario. La data si cambia anche dentro l’attività e, se nasce da un promemoria, cambia anche in Promemoria. Un promemoria complesso si può dividere in passi: Kairos li distribuisce fino alla scadenza, in Oggi mette solo il passo del momento e ti avvisa se non ci arrivi.'],
   ['4.0.1','29 dicembre 2026','Parte sempre l’attività che leggi, e quella che hai scelto resta la tua anche dopo le pause, le sincronizzazioni e la riapertura di Kairos, finché non la completi o ne scegli un’altra. Guardare un’attività non la avvia più: per cambiare c’è un pulsante, e i minuti già fatti restano a quella di prima. Se sposti un’attività in un’altra fascia, anche l’orario è di quella fascia. Se è in corso un impegno del Calendario, il pulsante usa il pomodoro per quell’impegno.'],
   ['4.0.0','28 dicembre 2026','La giornata è divisa in mattina, pomeriggio e sera: trascini le attività da una fascia all’altra, l’ordine lo decidi tu e gli orari seguono. Ogni fascia dice quanto tempo resta e avvisa se è troppo piena. In Oggi trovi la Rotta della settimana e l’obiettivo del mese. Gli impegni del Calendario sono solo tempo occupato: il pomodoro lo accendi tu, impegno per impegno. Con Svuota mente segni un pensiero al volo, anche durante un pomodoro. La domenica una revisione guidata prepara la settimana dopo, e la mappa mostra l’anno intero.'],
@@ -821,6 +823,35 @@ function dropOn(what, f, before, ev, k=S.day){
 let aperta = null; // attività, proposta o impegno con i comandi in vista
 const toggleOpen = (li, id) => { const on = aperta!==id; aperta = on ? id : null; document.querySelectorAll('.apri').forEach(x=>x.classList.remove('apri')); if(on) li.classList.add('apri'); };
 
+// ----- cambiare nome -----
+// Il promemoria o l'impegno da cui nasce resta com'è: il legame è sul suo codice, non sul nome
+function cambiaNome(t, v){
+  if(!t.src) for(const k of ['learn','learnLen']) if(S[k][low(t.name)]!=null) S[k][low(v)] ??= S[k][low(t.name)];
+  t.name = v; S.log.forEach(l=>{ if(l.task===t.id) l.name = v; }); S.finished.forEach(f=>{ if(f.id===t.id) f.name = v; });
+  const x = progOf(t)?.passi.find(y=>y.id===t.id); if(x) x.name = v;
+}
+// Una priorità della rotta e le attività con lo stesso nome sono la stessa cosa: cambiano insieme
+function nomeRotta(r, v){
+  const old = low(r.name), sue = [...S.tasks, ...S.futuro].filter(t=>goalOf(t)===r.id && low(t.name)===old);
+  sue.forEach(t=>{ t.goal = r.id; cambiaNome(t, v); }); r.name = v;
+  for(const k in S.reviews) if(!S.reviews[k].done) S.reviews[k].next = (S.reviews[k].next || []).map(x=>low(x)===old ? v : x);
+  return sue.length;
+}
+function rinomina(t, v){
+  if(!v || v===t.name) return; const r = S.rotta.find(x=>x.id===goalOf(t));
+  if(r && low(r.name)===low(t.name)){ nomeRotta(r, v); toast('Nome cambiato anche nella rotta della settimana.'); } else cambiaNome(t, v);
+}
+function scriviNome(li, nm, t){
+  if(nm.querySelector('input')) return; li.draggable = false;
+  const inp = el('input'); inp.type = 'text'; inp.value = t.name; inp.setAttribute('aria-label','Nuovo nome per '+t.name); nm.textContent = ''; nm.append(inp); inp.focus(); inp.select();
+  let over = false; const end = ok => { if(over) return; over = true; if(ok) rinomina(t, inp.value.trim()); save(); render(); };
+  inp.onkeydown = e => { e.stopPropagation(); if(e.key==='Enter') end(true); if(e.key==='Escape') end(false); }; inp.onblur = () => end(true); inp.onclick = inp.ondblclick = e => e.stopPropagation();
+}
+function matita(li, nm, t){
+  const b = el('button','matita'); b.title = 'Cambia nome'; b.setAttribute('aria-label','Cambia nome a '+t.name); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg>';
+  b.onclick = e => { e.stopPropagation(); scriviNome(li, nm, t); }; b.ondblclick = e => e.stopPropagation(); return b;
+}
+
 function rowTask(t, wide){
   const li = el('li','att '+(wide ? 'task' : 'riga')+(t.id===(panelTask || S.currentTask) ? ' cur' : '')+(waiting(t) ? ' wait' : '')+(wide && aperta===t.id ? ' apri' : '')), s = slots.get(t);
   if(t.at==null) li.dataset.id = t.id;
@@ -830,7 +861,7 @@ function rowTask(t, wide){
   if(s || waiting(t)) sub.append(` · ${t.done ? t.done+' di '+t.est : t.est} da ${focusOf(t)} min`);
   const prog = progOf(t); if(prog){ sub.append(` · passo ${prog.passi.findIndex(x=>x.id===t.id)+1} di ${prog.passi.length}`); li.title = `Fa parte di «${prog.name}»`; }
   if(t.spent) sub.append(el('span','spent',` · Ripresa: ${t.spent} 🍅 già fatt${t.spent===1?'o':'i'}`));
-  box.append(nm, sub); const p = el('span', t.prio||t.star ? 'pd p'+(t.prio||0) : ''); if(t.star) p.textContent = '★'; p.title = [t.prio ? 'Priorità '+PRIO[t.prio].toLowerCase() : '', t.star ? 'Importante' : ''].filter(Boolean).join(', ');
+  box.append(nm, matita(li, nm, t), sub); const p = el('span', t.prio||t.star ? 'pd p'+(t.prio||0) : ''); if(t.star) p.textContent = '★'; p.title = [t.prio ? 'Priorità '+PRIO[t.prio].toLowerCase() : '', t.star ? 'Importante' : ''].filter(Boolean).join(', ');
   li.append(el('span','grip','⋮⋮'), chk, box, p);
   draggable(li, {t});
   if(!wide){
@@ -859,16 +890,11 @@ function rowTask(t, wide){
   if(S.rotta.length){ // collega l'attività a una priorità della settimana: i pomodori contano lì
     const r = el('select'); r.setAttribute('aria-label','Priorità della settimana per '+t.name); r.add(new Option('Rotta: nessuna','')); S.rotta.forEach(x=>r.add(new Option('Rotta: '+x.name, x.id))); r.value = goalOf(t) || '';
     r.onchange = () => { t.goal = r.value || 'no'; save(); render(); }; c.append(r);
+    const mia = S.rotta.find(x=>x.id===goalOf(t)); if(mia && low(mia.name)!==low(t.name)) c.append(pill('Usa il nome della rotta', () => { cambiaNome(t, mia.name); save(); render(); }, '', `Diventa «${mia.name}»`));
   }
-  const ren = pill('Rinomina', () => rename()), x = pill('Elimina', () => removeTask(t)); ren.classList.add('ren2'); x.classList.add('x2'); c.append(ren); if(!meet && !prog) c.append(x); if(prog) c.append(...comandiPassi(prog));
+  const ren = pill('Rinomina', () => scriviNome(li, nm, t)), x = pill('Elimina', () => removeTask(t)); ren.classList.add('ren2'); x.classList.add('x2'); c.append(ren); if(!meet && !prog) c.append(x); if(prog) c.append(...comandiPassi(prog));
   li.append(c);
-  const rename = () => {
-    if(nm.querySelector('input')) return; li.draggable = false;
-    const inp = el('input'); inp.type = 'text'; inp.value = t.name; nm.textContent = ''; nm.append(inp); inp.focus(); inp.select();
-    let over = false; const end = ok => { if(over) return; over = true; const v = inp.value.trim(); if(ok && v){ t.name = v; save(); } render(); };
-    inp.onkeydown = e => { e.stopPropagation(); if(e.key==='Enter') end(true); if(e.key==='Escape') end(false); }; inp.onblur = () => end(true); inp.onclick = e => e.stopPropagation();
-  };
-  nm.ondblclick = e => { e.stopPropagation(); rename(); };
+  nm.ondblclick = e => { e.stopPropagation(); scriviNome(li, nm, t); };
   li.onclick = () => toggleOpen(li, t.id); // guardare un'attività non la sceglie: per quello c'è il suo pulsante
   return li;
 }
@@ -1024,13 +1050,13 @@ let slots = new Map(); // attività -> {from,to,segs,breaks} oppure null se oggi
 
 function setEst(t, d){
   t.est = Math.max(1, Math.min(20, t.est + d));
-  if(!t.spent) S.learn[t.name.toLowerCase()] = t.est; // una ripresa non insegna la durata vera
+  if(!t.spent) S.learn[low(t.orig || t.name)] = t.est; // una ripresa non insegna la durata vera
   delete t.dur; // la durata ora la decidi tu, non più l'evento
   save(); render();
 }
 // Cambia i minuti del pomodoro di un'attività; il lavoro previsto resta lo stesso (2 da 25 diventano 1 da 50)
 function setLen(t, min){
-  const v = Math.max(5, Math.min(180, Math.round(min)||0)), old = focusOf(t), name = t.name.toLowerCase(), done = t.done||0; if(!min || v===old) return;
+  const v = Math.max(5, Math.min(180, Math.round(min)||0)), old = focusOf(t), name = low(t.orig || t.name), done = t.done||0; if(!min || v===old) return;
   t.est = Math.min(99, done + Math.max(1, Math.round((t.est-done)*old/v)));
   if(!done) delete t.first;
   if(v===S.settings.focus){ delete t.focus; delete S.learnLen[name]; } else { t.focus = v; S.learnLen[name] = v; }
@@ -1488,7 +1514,7 @@ $('lifeAdd').onclick = () => { S.life.push({id:newId(), name:'Nuovo momento', fr
 // ----- sincronizzazione -----
 let lastAsk = 0, pending = null, lastPlanSlot = null;
 function requestSync(){ if(!HOST) return; lastAsk = Date.now(); HOST.post({type:'sync'}); }
-const editing = () => drag !== null || !!document.activeElement?.closest?.('#tasks input, #tasks select, #props input, #life input, #doneList input, #rotta input, #rev input, #rev textarea, #fasceSet input, #tre input, #tre select, #avantiBox input');
+const editing = () => drag !== null || !!document.activeElement?.closest?.('#tasks input, #tasks select, #fasceOggi input, #props input, #life input, #doneList input, #rotta input, #rev input, #rev textarea, #fasceSet input, #tre input, #tre select, #avantiBox input');
 window.focusAgendaChanged = requestSync;
 window.focusSync = data => { if(editing()){ pending = data; return; } applySync(data); };
 
@@ -1816,7 +1842,8 @@ function rigaGiorno(q, k, elenco){
   if(tipo==='passo') c.append(...comandiPassi(q.p));
   else { if(divisibile(t)) c.append(pill('Dividi in passi', () => apriPassi(t)));
     if(rem) c.append(pill('Escludi', () => exclude([t]), '', 'Non mostrarlo più in Kairos. In Promemoria resta.'));
-    else c.append(pill('Elimina', () => { const i = S.futuro.indexOf(t); S.futuro.splice(i,1); save(); render(); toast(`«${t.name}» eliminata.`, 'Annulla', () => { S.futuro.splice(i,0,t); save(); render(); }); })); }
+    if(tipo==='mio') c.append(pill('Rinomina', () => scriviNome(li, box.querySelector('.nm'), t)));
+    if(!rem) c.append(pill('Elimina', () => { const i = S.futuro.indexOf(t); S.futuro.splice(i,1); save(); render(); toast(`«${t.name}» eliminata.`, 'Annulla', () => { S.futuro.splice(i,0,t); save(); render(); }); })); }
   return li;
 }
 // Tutto ciò che ha una data dopo oggi, chiuso finché non serve
@@ -2013,7 +2040,7 @@ function renderRotta(){
   if($('rotta').querySelector('input')?.matches(':focus')) return;
   box.replaceChildren(...S.rotta.map(r=>{
     const d = el('div','pri'+(r.ok ? ' done' : '')), chk = el('button','chk',r.ok ? '✓' : ''), n = el('button','pn',r.name), sm = el('small');
-    chk.setAttribute('aria-label',(r.ok ? 'Riapri ' : 'Raggiunta: ')+r.name); chk.onclick = () => { r.ok = !r.ok; save(); render(); }; n.title = 'Clicca per cambiarla'; n.onclick = () => writeHere(n, r.name, 'Priorità della settimana', v => { if(v) r.name = v; else S.rotta = S.rotta.filter(x=>x!==r); });
+    chk.setAttribute('aria-label',(r.ok ? 'Riapri ' : 'Raggiunta: ')+r.name); chk.onclick = () => { r.ok = !r.ok; save(); render(); }; n.title = 'Clicca per cambiarla'; n.onclick = () => writeHere(n, r.name, 'Priorità della settimana', v => { if(!v) S.rotta = S.rotta.filter(x=>x!==r); else if(v!==r.name) nomeRotta(r, v); });
     const pom = S.log.filter(l=>l.goal===r.id && l.t>=wk).reduce((a,l)=>a+worth(l),0), t = S.tasks.find(x=>todo(x) && goalOf(x)===r.id), s = t && slots.get(t), info = [pom ? pomodori(pom)+' questa settimana' : '', t ? s ? 'oggi alle '+hm(s.from) : 'in '+FNOMI[fasciaOf(t)].toLowerCase() : ''].filter(Boolean).join(' · ');
     sm.textContent = r.ok ? 'Raggiunta' : info; d.append(chk, n); if(sm.textContent) d.append(sm);
     if(!r.ok && !t){ const b = el('button','link','Mettila in una fascia'); b.onclick = () => { const w = el('span','fsc'); w.append(...scelte().map(f=>pill(f.name, () => { const x = addTask(r.name, f.id, {once:true, goal:r.id}); save(); render(); sayPlace(x); }))); b.replaceWith(w); }; d.append(b); }
