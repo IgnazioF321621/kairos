@@ -228,7 +228,7 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
 @media(max-width:760px){.fasce,.tris,.banco{grid-template-columns:minmax(0,1fr)}.anno .heat{gap:1px}.anno .heat i{border-radius:1px}.anno .hdays{gap:1px;font-size:10px}.hm span:nth-child(even){display:none}}
 .tris{align-items:stretch} .pri .pn,.prop .pn,.pen .pn{border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0;cursor:pointer;overflow-wrap:anywhere;min-width:0} .pri .pn{font-weight:500;line-height:1.25} .pri.done .pn{text-decoration:line-through;color:var(--muted)} .pri input,.mese input{width:100%;min-width:0} .pri.done .chk,.esito .si{background:var(--short);border-color:var(--short)} .pri.vuota{display:flex;align-items:center;background:none;border:1.5px dashed var(--tenue)} .pri.nudo{background:none;padding:0} .pri.nudo .pn{font-size:18px;font-weight:400} .fsc{grid-column:2;display:flex;flex-wrap:wrap;gap:5px;margin-top:3px}
 .rotta .capo .link{font-size:14px} .rotta .capo{margin-bottom:8px} .rotta .capo h2{margin:0!important}
-.lista{list-style:none;margin:0;padding:0} .lista>li.att{display:grid;gap:0 9px;align-items:start;padding:8px;border-radius:12px} .att .nmbox{grid-column:3} .att.ev .nmbox{grid-column:2} .att .nm{line-height:1.3;overflow-wrap:anywhere} .att .sub{color:var(--muted);font-size:14px;margin-top:1px;font-variant-numeric:tabular-nums} .att .sub .when{display:inline;font-size:14px} .att .sub .when.no{font-weight:500} .att.wait .nm{color:var(--muted)}
+.lista{list-style:none;margin:0;padding:0} .lista>li.att{display:grid;gap:0 9px;align-items:start;padding:8px;border-radius:12px} .att .nmbox{grid-column:3} .att.ev .nmbox{grid-column:2} .att .nm{line-height:1.3;overflow-wrap:anywhere} .att .sub{color:var(--muted);font-size:14px;margin-top:1px;font-variant-numeric:tabular-nums} .att .sub .when{display:inline;font-size:14px} .att .sub .when.no{font-weight:500} .att.wait .nm{color:var(--muted)} .att .passo,.task .passo{font-size:14.5px;margin-top:1px;overflow-wrap:anywhere} #nPasso{font-size:17px;margin-top:4px;overflow-wrap:anywhere} #nPasso:empty{display:none}
 button.chk{cursor:pointer;background:none;padding:0;font-family:inherit} .att.done .chk{color:var(--onfill)} .att.done .nm{text-decoration:line-through;color:var(--muted)} .chk:disabled{cursor:default}
 .pd{min-width:10px;height:10px;border-radius:50%;margin-top:6px} .pd:not(:empty){background:none;height:auto;margin-top:0;color:var(--stella);font-size:14px} .pd.p0{background:none}
 .strum2{display:none!important;cursor:default} .apri>.strum2{display:flex!important} .strum2 select{font-size:14px;padding:4px 8px;max-width:100%} .strum2 .mv{flex-direction:row;opacity:1;gap:2px} .strum2 .mv button{padding:5px 7px} .att.ev .strum2{grid-column:2;align-items:center} .att .ask{grid-column:3/-1} .strum2 .acts{display:flex;flex-wrap:wrap;gap:6px;width:100%}
@@ -275,6 +275,7 @@ input[type=date]{font:inherit;color:var(--text);background:var(--bg);border:1px 
       <div class="dire">
         <div class="stato"><span id="nState"></span><span id="nQuando"></span></div>
         <div class="nome" id="nNow"></div>
+        <div class="passo" id="nPasso"></div>
         <p class="perche" id="nPerche"></p>
         <p class="poi" id="nNextBox">Poi <b id="nNext"></b>, <span id="nIn"></span></p>
         <div id="chiedi"></div>
@@ -455,6 +456,7 @@ input[type=date]{font:inherit;color:var(--text);background:var(--bg);border:1px 
 <script>
 // Versione standard: grande cambiamento . novità . correzione. Aggiornare anche Info.plist
 const VERSIONS = [
+  ['5.1.1','29 dicembre 2026','Un’attività divisa in passi tiene sempre il suo titolo, con il passo del momento scritto sotto, in tutte le pagine. Resta anche al suo posto nella fascia e alla sua ora, quando la dividi e quando passi al passo dopo. Le attività che avevi già diviso si sistemano da sole.'],
   ['5.1.0','29 dicembre 2026','«Dividi in passi» vale anche per le attività scritte da te in Kairos, non solo per i promemoria: la scadenza è facoltativa, e una volta divisa l’attività non riparte ogni giorno. Se cambi il nome di una priorità della rotta, cambia anche quello dell’attività divisa.'],
   ['5.0.1','29 dicembre 2026','Il nome di un’attività si cambia anche da Oggi, con la matita accanto al nome. Una priorità della rotta e la sua attività hanno lo stesso nome: lo cambi da una parte e cambia anche dall’altra. I minuti già registrati e le durate imparate seguono il nome nuovo.'],
   ['5.0.0','29 dicembre 2026','Vedi più giorni e sposti le attività da uno all’altro. In Attività una striscia mostra i prossimi sette giorni e quanto sono pieni: ci trascini sopra un’attività, anche dalla pagina Oggi. Con 3 giorni li apri affiancati, con le fasce e gli impegni del Calendario. La data si cambia anche dentro l’attività e, se nasce da un promemoria, cambia anche in Promemoria. Un promemoria complesso si può dividere in passi: Kairos li distribuisce fino alla scadenza, in Oggi mette solo il passo del momento e ti avvisa se non ci arrivi.'],
@@ -629,7 +631,7 @@ function finish(natural){
       if(task){ task.first ??= task.est; task.done++; over = needsAnswer(task) ? task : null; }
     }
     const next = (natural && T.count % S.settings.every === 0) ? 'long' : 'short';
-    if(natural){ playSound('break'); notify('Pomodoro completato 🍅', over ? `Pomodori previsti finiti per «${over.name}»: l’hai completata?` : next==='long' ? `Ottimo lavoro! Pausa lunga di ${S.settings.long} minuti.` : `Fai una pausa di ${S.settings.short} minuti.`); }
+    if(natural){ playSound('break'); notify('Pomodoro completato 🍅', over ? `Pomodori previsti finiti per «${intero(over)}»: ${over.prog ? 'hai completato il passo' : 'l’hai completata'}?` : next==='long' ? `Ottimo lavoro! Pausa lunga di ${S.settings.long} minuti.` : `Fai una pausa di ${S.settings.short} minuti.`); }
     setMode(next, natural && S.settings.autoBreak);
   } else {
     if(natural){ playSound('focus'); notify('Pausa finita', 'Pronto per il prossimo pomodoro?'); }
@@ -682,7 +684,7 @@ const leftOf = t => Math.max(1, t.est-(t.done||0));
 
 function orderKeys(){ // la stessa attività ha la stessa chiave anche domani, quando un impegno o un promemoria si ripete
   const seen = new Map(), keys = new Map();
-  [...S.tasks].sort((a,b)=>(a.at??9999)-(b.at??9999)).forEach(t=>{ const k = t.src ? series(t.src.key) : t.id, n = seen.get(k)||0; seen.set(k,n+1); keys.set(t, n ? k+'#'+n : k); });
+  [...S.tasks].sort((a,b)=>(a.at??9999)-(b.at??9999)).forEach(t=>{ const k = t.src ? series(t.src.key) : t.prog ? chiavePasso(t) : t.id, n = seen.get(k)||0; seen.set(k,n+1); keys.set(t, n ? k+'#'+n : k); });
   return keys;
 }
 // Le novità vanno in fondo alla loro fascia; chi torna riprende la sua
@@ -827,20 +829,20 @@ const toggleOpen = (li, id) => { const on = aperta!==id; aperta = on ? id : null
 // ----- cambiare nome -----
 // Il promemoria o l'impegno da cui nasce resta com'è: il legame è sul suo codice, non sul nome
 function cambiaNome(t, v){
+  const p = progOf(t); if(p){ p.name = v; return intitola(p); } // il nome di un passo si cambia da «Modifica i passi»
   if(!t.src) for(const k of ['learn','learnLen']) if(S[k][low(t.name)]!=null) S[k][low(v)] ??= S[k][low(t.name)];
   t.name = v; S.log.forEach(l=>{ if(l.task===t.id) l.name = v; }); S.finished.forEach(f=>{ if(f.id===t.id) f.name = v; });
-  const x = progOf(t)?.passi.find(y=>y.id===t.id); if(x) x.name = v;
 }
-// Una priorità della rotta e le attività con lo stesso nome sono la stessa cosa: cambiano insieme. I passi no: hanno un nome loro
+// Una priorità della rotta e le attività con lo stesso nome sono la stessa cosa: cambiano insieme
 function nomeRotta(r, v){
   const old = low(r.name), sue = [...S.tasks, ...S.futuro].filter(t=>!t.prog && goalOf(t)===r.id && low(t.name)===old);
-  sue.forEach(t=>{ t.goal = r.id; cambiaNome(t, v); }); S.progetti.forEach(p=>{ if(p.goal===r.id && low(p.name)===old) p.name = v; }); r.name = v;
+  sue.forEach(t=>{ t.goal = r.id; cambiaNome(t, v); }); S.progetti.forEach(p=>{ if(goalOf(p)===r.id && low(p.name)===old){ p.goal = r.id; p.name = v; S.tasks.forEach(t=>{ if(t.prog===p.id) t.goal = r.id; }); intitola(p); } }); r.name = v;
   for(const k in S.reviews) if(!S.reviews[k].done) S.reviews[k].next = (S.reviews[k].next || []).map(x=>low(x)===old ? v : x);
   return sue.length;
 }
 function rinomina(t, v){
   if(!v || v===t.name) return; const r = S.rotta.find(x=>x.id===goalOf(t));
-  if(r && !t.prog && low(r.name)===low(t.name)){ nomeRotta(r, v); toast('Nome cambiato anche nella rotta della settimana.'); } else cambiaNome(t, v);
+  if(r && low(r.name)===low(t.name)){ nomeRotta(r, v); toast('Nome cambiato anche nella rotta della settimana.'); } else cambiaNome(t, v);
 }
 function scriviNome(li, nm, t){
   if(nm.querySelector('input')) return; li.draggable = false;
@@ -860,14 +862,14 @@ function rowTask(t, wide){
   chk.title = 'Segna come completata'; chk.setAttribute('aria-label','Completa '+t.name);
   sub.append(w); if(!s && !waiting(t)) li.classList.add('no');
   if(s || waiting(t)) sub.append(` · ${t.done ? t.done+' di '+t.est : t.est} da ${focusOf(t)} min`);
-  const prog = progOf(t); if(prog){ sub.append(` · passo ${prog.passi.findIndex(x=>x.id===t.id)+1} di ${prog.passi.length}`); li.title = `Fa parte di «${prog.name}»`; }
+  const prog = progOf(t);
   if(t.spent) sub.append(el('span','spent',` · Ripresa: ${t.spent} 🍅 già fatt${t.spent===1?'o':'i'}`));
-  box.append(nm, matita(li, nm, t), sub); const p = el('span', t.prio||t.star ? 'pd p'+(t.prio||0) : ''); if(t.star) p.textContent = '★'; p.title = [t.prio ? 'Priorità '+PRIO[t.prio].toLowerCase() : '', t.star ? 'Importante' : ''].filter(Boolean).join(', ');
+  box.append(nm, matita(li, nm, t)); if(prog) box.append(el('div','passo',qualePasso(t))); box.append(sub); const p = el('span', t.prio||t.star ? 'pd p'+(t.prio||0) : ''); if(t.star) p.textContent = '★'; p.title = [t.prio ? 'Priorità '+PRIO[t.prio].toLowerCase() : '', t.star ? 'Importante' : ''].filter(Boolean).join(', ');
   li.append(el('span','grip','⋮⋮'), chk, box, p);
   draggable(li, {t});
   if(!wide){
     li.onclick = () => clicca(t);
-    chk.onclick = e => { e.stopPropagation(); setCompleted(t, true); toast(`«${t.name}» completata.`, 'Annulla', () => setCompleted(t, false)); };
+    chk.onclick = e => { e.stopPropagation(); setCompleted(t, true); toast(sayFatta(t), 'Annulla', () => setCompleted(t, false)); };
     return li;
   }
   chk.onclick = e => { e.stopPropagation(); setCompleted(t, true); };
@@ -890,8 +892,8 @@ function rowTask(t, wide){
   } else c.append(pill('Senza pomodoro', () => pomOff(t.orig || t.name), '', 'Torna solo tempo occupato'));
   if(S.rotta.length){ // collega l'attività a una priorità della settimana: i pomodori contano lì
     const r = el('select'); r.setAttribute('aria-label','Priorità della settimana per '+t.name); r.add(new Option('Rotta: nessuna','')); S.rotta.forEach(x=>r.add(new Option('Rotta: '+x.name, x.id))); r.value = goalOf(t) || '';
-    r.onchange = () => { t.goal = r.value || 'no'; save(); render(); }; c.append(r);
-    const mia = S.rotta.find(x=>x.id===goalOf(t)); if(mia && !t.prog && low(mia.name)!==low(t.name)) c.append(pill('Usa il nome della rotta', () => { cambiaNome(t, mia.name); save(); render(); }, '', `Diventa «${mia.name}»`));
+    r.onchange = () => { t.goal = r.value || 'no'; if(prog) prog.goal = t.goal; save(); render(); }; c.append(r);
+    const mia = S.rotta.find(x=>x.id===goalOf(t)); if(mia && low(mia.name)!==low(t.name)) c.append(pill('Usa il nome della rotta', () => { cambiaNome(t, mia.name); save(); render(); }, '', `Diventa «${mia.name}»`));
   }
   const ren = pill('Rinomina', () => scriviNome(li, nm, t)), x = pill('Elimina', () => removeTask(t)); ren.classList.add('ren2'); x.classList.add('x2'); c.append(ren); if(!meet && !prog) c.append(x); if(prog) c.append(...comandiPassi(prog));
   li.append(c);
@@ -913,7 +915,7 @@ function rowEvent(i, wide){
 }
 function rowDone(f, wide){
   const li = el('li','att done'), chk = el('button','chk','✓'), box = el('div','nmbox'); chk.disabled = !f.task; chk.title = 'Togli la spunta'; chk.setAttribute('aria-label','Riapri '+f.name); chk.onclick = () => setCompleted(f.task, false);
-  box.append(el('span','nm',f.name), el('div','sub',f.t ? 'fatta alle '+hm(minOf(f.t)) : 'fatta')); li.append(el('span','grip'), chk, box); return li;
+  box.append(el('span','nm',f.name)); if(f.passo) box.append(el('div','passo',f.passo)); box.append(el('div','sub',f.t ? 'fatta alle '+hm(minOf(f.t)) : 'fatta')); li.append(el('span','grip'), chk, box); return li;
 }
 function renderFasce(box, wide){
   if(!renderFasce.reset && box.querySelector('.agg input')?.matches(':focus')) return; // si sta scrivendo una nuova attività
@@ -987,7 +989,7 @@ $('penNo').onclick = () => { $('pens').hidden = true; }; $('penGo').onclick = ()
 // Tutto quello che hai completato oggi, anche se l'attività non è più nell'elenco
 function doneToday(){
   const list = S.finished.filter(f=>dayKey(f.t)===S.day).map(f=>({...f, task:S.tasks.find(t=>t.id===f.id)}));
-  S.tasks.forEach(t=>{ if(t.completed && !list.some(f=>f.id===t.id)) list.push({t:null, id:t.id, name:t.name, task:t}); });
+  S.tasks.forEach(t=>{ if(t.completed && !list.some(f=>f.id===t.id)) list.push({t:null, id:t.id, name:t.name, passo:passoDi(t)?.name, task:t}); });
   return list.sort((a,b)=>(a.t||0)-(b.t||0));
 }
 function renderDone(){
@@ -998,7 +1000,7 @@ function renderDone(){
     const li = document.createElement('li'), min = S.log.filter(l=>l.task===f.id && dayKey(l.t)===S.day).reduce((a,l)=>a+l.min,0);
     li.className = 'task done';
     li.innerHTML = '<span class="chk">✓</span><span class="nm"></span><button class="when"></button><button class="x" title="Elimina">×</button>';
-    li.querySelector('.nm').textContent = f.name;
+    li.querySelector('.nm').textContent = f.name; if(f.passo) li.querySelector('.nm').append(el('div','passo',f.passo));
     const c = li.querySelector('.chk'), w = li.querySelector('.when');
     if(f.task){ c.title = 'Togli la spunta'; c.onclick = () => setCompleted(f.task, false); }
     w.textContent = (f.t ? 'alle '+hm(minOf(f.t))+' · ' : '')+(min ? hours(min) : 'aggiungi tempo'); w.title = 'Clicca per scrivere quanti minuti ci hai messo';
@@ -1023,7 +1025,7 @@ function renderLog(){
   const list = S.log.filter(l=>dayKey(l.t)===S.day && l.min>0), box = $('logList'); box.replaceChildren();
   $('logWrap').style.display = list.length ? '' : 'none'; $('nLog').textContent = `(${hours(S.log.filter(l=>dayKey(l.t)===S.day).reduce((a,l)=>a+l.min,0))})`; $('logBody').style.display = S.ui.log ? '' : 'none';
   if(!S.ui.log) return;
-  const names = new Map([...S.tasks.map(t=>[t.id,t.name]), ...doneToday().map(f=>[f.id,f.name])]);
+  const names = new Map([...S.tasks.map(t=>[t.id,intero(t)]), ...doneToday().map(f=>[f.id,conPasso(f.name,f.passo)])]);
   list.forEach(l=>{
     const d = document.createElement('div'), t = document.createElement('small'), c = document.createElement('select'), known = names.has(l.task);
     d.className = 'logrow'; t.textContent = `${hm(minOf(l.t-l.min*60000))}–${hm(minOf(l.t))}`; c.setAttribute('aria-label', 'Attività delle '+t.textContent);
@@ -1035,7 +1037,7 @@ function renderLog(){
         if(from) from.done = Math.max(0, from.done-1); if(to){ to.first ??= to.est; to.done++; }
         const a = fin(l.task), b = fin(c.value); if(a) a.used = Math.max(0, a.used-1); if(b) b.used++;
       }
-      Object.assign(l, {task:c.value, name:names.get(c.value), own:!!to && !to.src, goal:goalOf(to)}); save(); render();
+      Object.assign(l, {task:c.value, name:to?.name || fin(c.value)?.name || names.get(c.value), own:!!to && !to.src, goal:goalOf(to)}); save(); render();
     };
     d.append(t,c); box.append(d);
   });
@@ -1051,7 +1053,7 @@ let slots = new Map(); // attività -> {from,to,segs,breaks} oppure null se oggi
 
 function setEst(t, d){
   t.est = Math.max(1, Math.min(20, t.est + d));
-  if(!t.spent) S.learn[low(t.orig || t.name)] = t.est; // una ripresa non insegna la durata vera
+  if(!t.spent && !t.prog) S.learn[low(t.orig || t.name)] = t.est; // una ripresa non insegna la durata vera
   delete t.dur; // la durata ora la decidi tu, non più l'evento
   save(); render();
 }
@@ -1061,7 +1063,7 @@ function setLen(t, min){
   t.est = Math.min(99, done + Math.max(1, Math.round((t.est-done)*old/v)));
   if(!done) delete t.first;
   if(v===S.settings.focus){ delete t.focus; delete S.learnLen[name]; } else { t.focus = v; S.learnLen[name] = v; }
-  if(!t.spent && !done) S.learn[name] = t.est;
+  if(!t.spent && !done && !t.prog) S.learn[name] = t.est;
   // pomodoro già avviato: si allunga o si accorcia subito, se non è già oltre la nuova durata
   if(T.mode==='focus' && t.id && t.id===S.currentTask && (T.endAt || T.remaining!=null)){
     const spent = dur('focus')-remaining();
@@ -1243,7 +1245,7 @@ const needsAnswer = t => todo(t) && t.done > 0 && t.done >= t.est; // pomodori p
 function recordDone(t, at, extra=0){
   S.finished = S.finished.filter(f=>!(f.id===t.id && dayKey(f.t)===S.day));
   const s = t.at!=null && slots.get(t), hour = s && s.from<minOf(at) ? {a:s.from, b:s.to} : {}; // con un orario fisso resta alla sua ora
-  S.finished.push({t:at, id:t.id, name:t.name, est:t.first ?? t.est, focus:t.focus, used:(t.spent||0)+(t.done||0)+extra, own:!t.src, meet:isMeeting(t), ...hour});
+  S.finished.push({t:at, id:t.id, name:t.name, passo:passoDi(t)?.name, est:t.first ?? t.est, focus:t.focus, used:(t.spent||0)+(t.done||0)+extra, own:!t.src, meet:isMeeting(t), ...hour});
 }
 // Cosa è stato fatto in un giorno e quando: i pomodori veri, l'orario dell'impegno,
 // oppure, se spuntata senza timer, la durata prevista fino al momento della spunta
@@ -1254,13 +1256,13 @@ function doneBlocks(day){
     if(fin.some(f=>f.id===id && f.meet && f.a!=null) || list.reduce((x,l)=>x+l.min,0)<=0) continue;
     const t = S.tasks.find(x=>x.id===id), mine = [];
     list.filter(l=>l.min>0).sort((a,b)=>a.t-b.t).forEach(l=>{ const a = Math.max(start, l.t-l.min*60000), p = mine[mine.length-1];
-      if(p && a-p.b<=gap){ p.b = Math.max(p.b,l.t); p.a = Math.min(p.a,a); } else mine.push({id, name:t?.name || fin.find(f=>f.id===id)?.name || l.name || 'Senza attività', own:!!l.own, a, b:l.t}); });
+      if(p && a-p.b<=gap){ p.b = Math.max(p.b,l.t); p.a = Math.min(p.a,a); } else mine.push({id, name:t?.name || fin.find(f=>f.id===id)?.name || l.name || 'Senza attività', passo:passoId(id) || fin.find(f=>f.id===id)?.passo, own:!!l.own, a, b:l.t}); });
     out.push(...mine);
   }
   for(const f of fin.sort((a,b)=>(a.a==null)-(b.a==null) || a.t-b.t)){
     if(out.some(x=>x.id===f.id)) continue;
     const t = S.tasks.find(x=>x.id===f.id), own = f.own ?? (!!t && !t.src);
-    out.push(f.a!=null ? {id:f.id, name:f.name, own, meet:!!f.meet, a:start+f.a*60000, b:start+f.b*60000} : {id:f.id, name:f.name, own, a:Math.min(f.t-5*60000, Math.max(start, f.t-spanOf(Math.max(1,f.est), focusOf(f))*60000, ...out.map(x=>x.b).filter(b=>b<=f.t))), b:f.t}); // senza coprire quello che hai fatto prima
+    out.push(f.a!=null ? {id:f.id, name:f.name, passo:f.passo, own, meet:!!f.meet, a:start+f.a*60000, b:start+f.b*60000} : {id:f.id, name:f.name, passo:f.passo, own, a:Math.min(f.t-5*60000, Math.max(start, f.t-spanOf(Math.max(1,f.est), focusOf(f))*60000, ...out.map(x=>x.b).filter(b=>b<=f.t))), b:f.t}); // senza coprire quello che hai fatto prima
   }
   return out.sort((a,b)=>a.a-b.a);
 }
@@ -1289,7 +1291,7 @@ function setCompleted(t, yes){
   save(); render();
 }
 function askDone(t){
-  const d = document.createElement('div'); d.className = 'ask'; d.innerHTML = '<b>Pomodori finiti. L’hai completata?</b>';
+  const d = document.createElement('div'); d.className = 'ask'; d.innerHTML = `<b>${t.prog ? 'Pomodori del passo finiti. L’hai completato?' : 'Pomodori finiti. L’hai completata?'}</b>`;
   for(const [label,cls,run] of [['Completata',' ok',()=>setCompleted(t,true)],['Ancora 1 🍅','',()=>{ t.est = t.done+1; delete t.dur; save(); render(); }],['Riprendo domani','',()=>{ t.wait = S.day; save(); render(); }]]){
     const b = document.createElement('button'); b.type = 'button'; b.className = 'sm'+cls; b.textContent = label;
     b.onclick = e => { e.stopPropagation(); run(); }; d.append(b);
@@ -1470,7 +1472,7 @@ function pushMenu(){
   const cur = panelEvent ? null : open.find(t=>t.id===(panelTask || S.currentTask));
   const m = {type:'menu', toggle:panelEvent ? 'Usa il pomodoro per '+panelEvent.name : T.endAt ? 'Metti in pausa' : (T.remaining!=null && T.remaining<dur(T.mode) ? 'Riprendi' : 'Avvia')+(brk ? ' la pausa' : cur ? ': '+cur.name : ''),
     head:brk ? 'Dopo la pausa' : T.endAt ? 'Passa a' : 'Scegli e parti', current:cur?.name || '',
-    tasks:open.slice(0,10).map(t=>({id:t.id, name:t.name, count:`${t.done} di ${t.est}`, on:t===cur})), more:Math.max(0,open.length-10), off:offPlan().length>0};
+    tasks:open.slice(0,10).map(t=>({id:t.id, name:t.name, count:`${t.prog && passoDi(t) ? passoDi(t).name+', ' : ''}${t.done} di ${t.est}`, on:t===cur})), more:Math.max(0,open.length-10), off:offPlan().length>0};
   const j = JSON.stringify(m); if(j !== pushMenu.last){ pushMenu.last = j; HOST.post(m); }
 }
 window.focusMenu = (what, id) => {
@@ -1600,9 +1602,9 @@ function calEntries(day, planned){
     const moved = new Set(S.tasks.filter(t=>t.src && t.moved).map(t=>t.src.key));
     S.plan.skip = S.busy.filter(b=>!moved.has(b.key)).map(b=>low(b.name)); // impegni già in calendario con lo stesso nome
     const seen = new Set([...S.plan.skip, ...S.tasks.filter(t=>t.src).map(t=>low(t.name)), ...S.props.map(p=>low(p.name))]);
-    for(const t of S.tasks) if(!t.src && todo(t) && slots.get(t) && !seen.has(low(t.name))) slots.get(t).segs.forEach(([a,b])=>add(t.name, start+a*60000, start+b*60000));
+    for(const t of S.tasks) if(!t.src && todo(t) && slots.get(t) && !seen.has(low(t.name))) slots.get(t).segs.forEach(([a,b])=>add(intero(t), start+a*60000, start+b*60000));
   }
-  for(const x of doneBlocks(day)) if(!x.meet && !(S.plan.skip||[]).includes(low(x.name))) add('✓ '+x.name, x.a, x.b);
+  for(const x of doneBlocks(day)) if(!x.meet && !(S.plan.skip||[]).includes(low(x.name))) add('✓ '+conPasso(x.name,x.passo), x.a, x.b);
   return out.sort((a,b)=>a.from-b.from);
 }
 function calTick(){
@@ -1613,7 +1615,7 @@ function calTick(){
   const list = P.write ? calEntries(S.day,true) : [], j = JSON.stringify(list);
   if(j===calSent || (!list.length && !P.wrote)) return;
   // un cambiamento tuo arriva dopo pochi secondi; se scorre solo l'orologio basta ogni quarto d'ora
-  const sig = JSON.stringify([P.write, S.hold, S.settings, T.mode, !!T.endAt, S.currentTask, S.tasks.map(t=>[t.id,t.name,t.est,t.done,t.at,t.completed,t.wait]), S.log.length, S.finished.length, S.busy, S.life, S.lifeSkip]);
+  const sig = JSON.stringify([P.write, S.hold, S.settings, T.mode, !!T.endAt, S.currentTask, S.tasks.map(t=>[t.id,intero(t),t.est,t.done,t.at,t.completed,t.wait]), S.log.length, S.finished.length, S.busy, S.life, S.lifeSkip]);
   if(sig!==calSig){ calSig = sig; calSoon = now+4000; }
   if(!(calSoon && now>=calSoon) && now-calAt < 15*60000) return;
   calSoon = 0; calAt = now; calSent = j; P.wrote = list.length ? S.day : null; save();
@@ -1623,7 +1625,8 @@ window.focusCalendar = ok => { $('writeNote').textContent = ok ? '' : 'Non riesc
 // Nuovo giorno: gli eventi di ieri escono, il resto riparte senza spunte
 function planNewDay(){
   torna();
-  S.tasks.forEach(t=>{ const x = progOf(t)?.passi.find(y=>y.id===t.id); if(x) Object.assign(x, {fatti:(x.fatti||0)+(t.done||0), name:t.name, f:t.f}); }); // il passo riparte con ciò che resta
+  S.tasks.forEach(t=>{ const x = progOf(t)?.passi.find(y=>y.id===t.id); if(x){ Object.assign(x, {fatti:(x.fatti||0)+(t.done||0), f:t.f}); if(!t.completed) progOf(t).come = tratti(t); } }); // il passo riparte con ciò che resta
+  S.progetti.forEach(p=>{ p.come = domani(p, p.come); });
   S.tasks = S.tasks.filter(t=>!t.prog); S.progetti = S.progetti.filter(p=>!p.fine);
   S.tasks = S.tasks.filter(t => t.src ? t.src.kind!=='cal' && !t.completed : !(t.once && t.completed));
   // Non finita: si riprende da dove eri, con i pomodori rimasti (almeno uno)
@@ -1750,12 +1753,13 @@ function giornoN(n){
   const k = fra(n), d = dataOf(k), a0 = new Date(d).setHours(0,0,0,0), a1 = dataOf(fra(n+1)).setHours(0,0,0,0), min = ms => ms<=a0 ? 0 : ms>=a1 ? 1440 : minOf(ms);
   const ev = S.avanti.ev.filter(e=>sourceOn(e.cal) && e.to>a0 && e.from<a1), busy = ev.filter(e=>!e.allDay && !e.free).map(e=>({key:e.key, name:e.name, a:min(e.from), b:min(e.to), busy:true})).filter(e=>e.b>e.a);
   const riga = (tipo, t, more) => ({tipo, t, id:t.id, name:t.name, est:t.est, F:focusOf(t), at:t.at ?? null, dur:t.dur, f:t.at!=null ? fasciaAt(t.at).id : t.f, ...more});
-  const back = new Map(S.back.map(b=>[b.k,b.f])), righe = [
-    ...S.tasks.filter(t=>!t.src && !t.prog && !t.once).map(t=>riga('ogni', t, {est:t.est, at:t.home ?? t.at ?? null, f:back.get(t.id) || t.f})),
+  const passi = S.progetti.filter(p=>!p.fine).flatMap(p=>p.passi.map((x,i)=>({x,i,q:quotaIl(x,n)})).filter(o=>o.q).map(o=>riga('passo', {id:o.x.id, name:p.name, est:o.q, focus:p.come?.focus, at:p.key ? null : p.come?.home ?? p.come?.at, f:o.x.f || S.posto[p.ord], prog:p.id}, {p, x:o.x, i:o.i})));
+  const ord = new Map(S.order.map((k,i)=>[k,i])), dove1 = q => ord.get(q.p ? q.p.ord : q.id) ?? 1e6;
+  const back = new Map(S.back.map(b=>[b.k,b.f])), righe = [ // anche nei giorni dopo il passo tiene il posto dell'attività
+    ...[...S.tasks.filter(t=>!t.src && !t.prog && !t.once).map(t=>riga('ogni', t, {est:t.est, at:t.home ?? t.at ?? null, f:back.get(t.id) || t.f})), ...passi].sort((a,b)=>dove1(a)-dove1(b)),
     ...(n===1 ? S.tasks.filter(t=>waiting(t) && (t.src || t.once) && !t.prog).map(t=>riga('riprende', t, {est:leftOf(t)})) : []),
     ...S.futuro.filter(t=>!t.src && !t.once && distanza(t.day)<n).map(t=>riga('ogni', t)),
     ...S.futuro.filter(t=>t.day===k).map(t=>riga(t.prop ? 'attesa' : 'mio', t)),
-    ...S.progetti.filter(p=>!p.fine).flatMap(p=>p.passi.map((x,i)=>({x,i,q:quotaIl(x,n)})).filter(o=>o.q).map(o=>riga('passo', {id:o.x.id, name:o.x.name, est:o.q, f:o.x.f, prog:p.id}, {p, x:o.x, i:o.i}))),
     ...remAvanti().filter(r=>r.due && dayKey(r.due)===k).map(r=>{ const t = remTask(r); t.at = r.timed ? minOf(r.due) : null; return riga('rem', t, {id:r.key, f:t.at!=null ? fasciaAt(t.at).id : undefined}); })];
   const fissi = righe.filter(q=>q.at!=null); fissi.forEach(q=>{ q.segs = [[q.at, Math.min(1440, q.at+(q.dur || spanOf(q.est, q.F)))]]; });
   const occ = [...busy.map(e=>[e.a,e.b]), ...fissi.map(q=>q.segs[0])], me = lifeOn(occ, d.getDay()), muro = [...occ.map(([a,b])=>[a,b+S.settings.short]), ...me.map(l=>[l.a,l.b])], L = fasce(), qui = Object.fromEntries(L.map(f=>[f.id,f.a]));
@@ -1831,8 +1835,8 @@ function campoData(k, name, run){
 // Una riga di un giorno che deve venire (o dell'elenco «Più avanti», con la data)
 function rigaGiorno(q, k, elenco){
   const {t, tipo} = q, id = (elenco ? 'e:' : '')+tipo+q.id+k, li = el('li','att fut '+tipo+(aperta===id ? ' apri' : '')+(q.segs || elenco ? '' : ' no')), box = el('div','nmbox'), c = el('div','strum2'), rem = t.src?.kind==='rem';
-  const info = [elenco && (k ? cap1(nomeGiorno(k)) : 'Senza data'), !elenco && !q.segs && 'Non ci sta', q.at!=null && 'alle '+hm(q.at), tipo==='passo' && `passo ${q.i+1} di ${q.p.passi.length} di «${q.p.name}»`, `${q.est} da ${q.F} min`, tipo==='ogni' && 'ogni giorno', tipo==='riprende' && 'riprende', (tipo==='rem' || tipo==='attesa') && !elenco && 'da confermare'].filter(Boolean);
-  box.append(el('span','nm',q.name), el('div','sub',info.join(' · ')));
+  const info = [elenco && (k ? cap1(nomeGiorno(k)) : 'Senza data'), !elenco && !q.segs && 'Non ci sta', q.at!=null && 'alle '+hm(q.at), `${q.est} da ${q.F} min`, tipo==='ogni' && 'ogni giorno', tipo==='riprende' && 'riprende', (tipo==='rem' || tipo==='attesa') && !elenco && 'da confermare'].filter(Boolean);
+  box.append(el('span','nm',q.name)); if(tipo==='passo') box.append(el('div','passo',`Passo ${q.i+1} di ${q.p.passi.length}: ${q.x.name}`)); box.append(el('div','sub',info.join(' · ')));
   if(tipo==='ogni' || tipo==='riprende'){ li.append(el('span','grip'), box); li.title = tipo==='ogni' ? 'Si ripete ogni giorno: si cambia da oggi' : 'Riprende da sola'; return li; }
   if(tipo==='mio' && !elenco) li.dataset.id = t.id;
   const what = tipo==='passo' ? {q} : {t}; li.append(el('span','grip','⋮⋮'), box, c); draggable(li, what); c.onclick = e => e.stopPropagation(); li.onclick = () => toggleOpen(li, id);
@@ -1865,6 +1869,31 @@ $('avantiBox').ontoggle = () => renderAvanti();
 // il passo del momento (t.prog, con lo stesso id del passo). Finiti tutti, si completa anche il promemoria.
 const divisibile = t => !t.completed && !t.prog && (!t.src || (t.src.kind==='rem' && !t.recurs)); // scritte da te, o promemoria che non si ripetono
 const progOf = t => t.prog && S.progetti.find(p=>p.id===t.prog);
+// Il titolo di un passo è sempre quello dell'attività (t.name = p.name); il nome del passo sta in p.passi e si vede sotto
+const passoDi = t => progOf(t)?.passi.find(x=>x.id===t.id);
+const passoId = id => { for(const p of S.progetti){ const x = p.passi.find(y=>y.id===id); if(x) return x.name; } };
+const conPasso = (name, passo) => passo ? `${name} · ${passo}` : name;
+const intero = t => conPasso(t.name, passoDi(t)?.name);
+const qualePasso = t => { const p = progOf(t), i = p ? p.passi.findIndex(x=>x.id===t.id) : -1; return i<0 ? '' : `Passo ${i+1} di ${p.passi.length}: ${p.passi[i].name}`; };
+const sayFatta = t => { const p = progOf(t); return !p ? `«${t.name}» completata.` : p.fine ? sayFinita(p) : `Fatto il passo «${passoDi(t)?.name}» di «${p.name}».`; };
+const sayFinita = p => `Tutti i passi di «${p.name}» sono fatti${p.key ? ': è completata anche in Promemoria' : ''}.`;
+// Il passo del momento occupa il posto dell'attività (p.ord è la sua chiave nell'ordine), quelli già fatti no
+const chiavePasso = t => { const p = progOf(t); return p?.ord && p.passi.find(x=>!x.ok)?.id===t.id ? p.ord : t.id; };
+// Ciò che ogni passo eredita dall'attività: l'ora fissa, la priorità, i minuti del pomodoro
+const tratti = t => Object.fromEntries(['at','home','prio','star','focus'].filter(k=>t[k]!=null).map(k=>[k,t[k]]));
+const domani = (p, {at, home, ...c}={}) => p.key || (home ?? at)==null ? c : {...c, at:home ?? at}; // l'ora fissa di sempre vale solo per le attività scritte a mano
+function intitola(p){ // dopo un cambio di nome: passi in corso, fatti e tempo registrato
+  const ids = new Set(p.passi.map(x=>x.id)); if(p.sua) ids.add(p.sua.id);
+  S.tasks.forEach(t=>{ if(t.prog===p.id) t.name = p.name; }); S.log.forEach(l=>{ if(ids.has(l.task)) l.name = p.name; });
+  S.finished.forEach(f=>{ if(ids.has(f.id)){ f.name = p.name; f.passo = p.passi.find(x=>x.id===f.id)?.name; } });
+}
+function sistemaPassi(){ // attività divise con la 5.1.0: tornano al loro posto e con il loro titolo
+  for(const p of S.progetti.filter(p=>!p.ord)){
+    p.ord = p.sua ? p.sua.id : series(p.key); p.come = p.sua ? tratti(p.sua) : {}; const f = S.posto[p.ord], x = p.passi.find(y=>!y.ok), t = x && vivo(x);
+    if(t){ if(f && !passata(f)) t.f = f; if(p.come.at>nowMin()) t.at ??= p.come.at; for(const k of ['prio','star']) if(p.come[k]) t[k] ??= p.come[k]; }
+    intitola(p);
+  }
+}
 const vivo = x => S.tasks.find(t=>t.id===x.id && !t.completed);
 const resto = x => Math.max(1, x.est-(x.fatti||0)-(vivo(x)?.done || 0));
 const quotaOggi = x => Math.max(1, Math.ceil(resto(x)/Math.max(1, distanza(x.al)+1)));
@@ -1882,15 +1911,15 @@ function passiOggi(){ // in Oggi c'è solo il passo del momento
   for(const p of S.progetti) if(!p.fine){
     const i = p.passi.findIndex(x=>!x.ok), x = p.passi[i]; if(!x) continue;
     if(distanza(x.al)<0) riparti(p, i);
-    if(distanza(x.dal)<=0 && !S.tasks.some(t=>t.id===x.id)) S.tasks.push({id:x.id, name:x.name, est:quotaOggi(x), done:0, completed:false, once:true, prog:p.id, f:x.f, ...(p.goal ? {goal:p.goal} : {})});
+    if(distanza(x.dal)<=0 && !S.tasks.some(t=>t.id===x.id)) S.tasks.push({id:x.id, name:p.name, est:quotaOggi(x), done:0, completed:false, once:true, prog:p.id, f:x.f, ...p.come, ...(p.goal ? {goal:p.goal} : {})});
   }
 }
 function passoFatto(t, yes){
   const p = progOf(t), x = p?.passi.find(y=>y.id===t.id); if(!x) return; x.ok = yes;
   if(!yes){ if(p.fine){ p.fine = false; if(p.key) HOST?.post({type:'reminder', key:p.key, done:false}); } S.tasks = S.tasks.filter(o=>o===t || o.prog!==p.id || o.completed || o.done || o.id===S.currentTask); return; }
-  x.al = S.day; if(distanza(x.dal)>0) x.dal = S.day;
+  x.al = S.day; if(distanza(x.dal)>0) x.dal = S.day; p.come = tratti(t); if(t.at!=null && t.at<=nowMin()){ p.come.home ??= t.at; delete p.come.at; } // l'ora di oggi è passata: il prossimo passo segue l'ordine
   if(!p.passi.every(y=>y.ok)) return passiOggi();
-  p.fine = true; p.tries = 0; if(p.key) HOST?.post({type:'reminder', key:p.key, done:true}); toast(`Tutti i passi di «${p.name}» sono fatti${p.key ? ': è completata anche in Promemoria' : ''}.`);
+  p.fine = true; p.tries = 0; if(p.key) HOST?.post({type:'reminder', key:p.key, done:true}); toast(sayFinita(p));
 }
 function togliPasso(x){ const t = vivo(x); if(!t) return null; closePomodoro(t); x.fatti = (x.fatti||0)+t.done; S.tasks = S.tasks.filter(y=>y!==t); if(S.currentTask===t.id) S.currentTask = null; if(S.scelta?.id===t.id) S.scelta = null; return t; }
 function portaPasso(p, id, k, f){
@@ -1898,12 +1927,12 @@ function portaPasso(p, id, k, f){
   if(n<0){ toast('Quel giorno è già passato.'); return render(); }
   if(prima && n<distanza(prima.al)){ toast(`Prima c’è «${prima.name}», fino a ${nomeGiorno(prima.al)}.`); return render(); }
   if(n===0 && v) return f ? moveTo(v, f) : render();
-  const was = structuredClone(p.passi), cur = S.currentTask, old = v && {...v}; if(f){ x.f = f; S.posto[x.id] = f; }
+  const was = structuredClone(p.passi), cur = S.currentTask, old = v && {...v}; const come = p.come; if(v) p.come = domani(p, tratti(v)); if(f){ x.f = f; if(p.come?.at!=null && fasciaAt(p.come.at).id!==f){ p.come = {...p.come}; delete p.come.at; } }
   const qui = f && !v && n>=distanza(x.dal) && n<=distanza(x.al); // solo un'altra fascia, stesso giorno
   if(!qui){ togliPasso(x); riparti(p, i, k); if(n===0) passiOggi(); }
   computePlan(); if(v) lascia(v); save(); render(); const av = avviso(p);
   toast(`«${x.name}» ${qui ? 'in '+FNOMI[f].toLowerCase() : 'da '+nomeGiorno(k)+', e i passi dopo si spostano di conseguenza'}.${av && !qui ? ' '+av : ''}`, 'Annulla', () => {
-    S.tasks = S.tasks.filter(t=>t.prog!==p.id || t.completed || was.some(y=>y.id===t.id && y.id!==x.id)); p.passi = was; if(old){ S.tasks.push(old); S.currentTask = S.currentTask || cur; } S.posto[x.id] = old?.f || was[i].f; save(); render(); });
+    S.tasks = S.tasks.filter(t=>t.prog!==p.id || t.completed || was.some(y=>y.id===t.id && y.id!==x.id)); p.passi = was; p.come = come; if(old){ S.tasks.push(old); S.currentTask = S.currentTask || cur; } if(old) S.posto[p.ord] = old.f; save(); render(); });
 }
 // Un avviso solo quando serve: la scadenza è passata, i passi non ci stanno, o il ritmo di questi giorni non basta
 function avviso(p){
@@ -1923,7 +1952,7 @@ function barrePassi(p){
 const comandiPassi = p => { const av = avviso(p), g = barrePassi(p); if(av) g.prepend(el('p','no',av)); return [g, pill('Modifica i passi', () => apriPassi(null, p)), pill('Togli i passi', () => togliPassi(p), '', p.key ? 'Torna un promemoria normale' : 'Torna un’attività normale')]; };
 function togliPassi(p){
   const via = S.tasks.filter(t=>t.prog===p.id && !t.completed); via.forEach(closePomodoro); S.tasks = S.tasks.filter(t=>!via.includes(t)); S.progetti = S.progetti.filter(x=>x!==p); if(!S.tasks.some(t=>t.id===S.currentTask)) S.currentTask = null;
-  const sua = p.sua && {...p.sua, name:p.name, done:0, completed:false}; if(sua){ if(sua.day && distanza(sua.day)>0) S.futuro.push(sua); else { delete sua.day; S.tasks.push(sua); } }
+  const sua = p.sua && {...p.sua, ...p.come, name:p.name, f:S.posto[p.ord] || p.sua.f, goal:p.goal || p.sua.goal, done:0, completed:false}; if(sua){ if(sua.day && distanza(sua.day)>0) S.futuro.push(sua); else { delete sua.day; S.tasks.push(sua); } }
   save(); render(); if(p.key) requestSync(); toast(`«${p.name}» è di nuovo ${p.key ? 'un promemoria' : 'un’attività'} normale.`, 'Annulla', () => { S.progetti.push(p); if(sua){ closePomodoro(sua); S.tasks = S.tasks.filter(t=>t!==sua); S.futuro = S.futuro.filter(t=>t!==sua); } S.tasks.push(...via); S.props = S.props.filter(t=>!divisa(t)); save(); render(); });
 }
 // La finestra dei passi: nome e pomodori, nient'altro
@@ -1943,18 +1972,18 @@ function apriPassi(t, p){
   const nuova = () => { const r = {name:'', est:2}; righe.push(r); return riga(r); };
   righe.forEach(riga); const primo = nuova(); conto(); $('passiBox').showModal(); primo.focus();
   $('passiYes').onclick = () => {
-    const l = letti(); if(l.length<2) return; const nuovo = !p;
+    const l = letti(); if(l.length<2) return; const nuovo = !p; let mano = false;
     if(mia){ if(dd.validity.badInput || (dd.value && dd.value<dd.min && dd.value!==(due && iso(new Date(due))))){ $('passiSay').textContent = 'La scadenza deve essere da oggi in poi.'; return dd.focus(); } due = dd.value ? +dataOf(dd.value.split('-').map(Number).join('-')) : null; if(p) p.due = due; }
     if(nuovo){
-      p = {id:newId(), key:mia ? null : t.src.key, orig:t.orig || t.name, name:t.name, due, nato:S.day, goal:goalOf(t), passi:[]}; if(S.tasks.includes(t)) closePomodoro(t); if(mia) p.sua = structuredClone(t); else delete S.carry[series(t.src.key)];
-      for(const x of ['tasks','props','futuro']) S[x] = S[x].filter(y=>y!==t); if(S.scelta?.id===t.id) S.scelta = null; if(S.currentTask===t.id) S.currentTask = null; S.progetti.push(p);
+      p = {id:newId(), key:mia ? null : t.src.key, orig:t.orig || t.name, name:t.name, due, nato:S.day, goal:t.goal==='no' ? 'no' : goalOf(t), passi:[], ord:t.src ? series(t.src.key) : t.id, come:mia || S.tasks.includes(t) ? tratti(t) : {}}; if(t.f) S.posto[p.ord] = t.f; if(S.tasks.includes(t)) closePomodoro(t); if(mia) p.sua = structuredClone(t); else delete S.carry[series(t.src.key)];
+      for(const x of ['tasks','props','futuro']) S[x] = S[x].filter(y=>y!==t); if(S.scelta?.id===t.id) S.scelta = null; if(S.currentTask===t.id){ S.currentTask = null; mano = true; } S.progetti.push(p);
     }
     p.passi.filter(x=>!l.some(r=>r.x===x)).forEach(togliPasso);
     p.passi = l.map(r=>Object.assign(r.x || {id:newId(), fatti:0, ok:false}, {name:r.name.trim(), est:r.est}));
     // il passo del momento non è più il primo aperto: torna al suo posto nell'ordine
     const i = p.passi.findIndex(x=>!x.ok); p.passi.forEach((x,j)=>{ if(j!==i && !x.ok) togliPasso(x); });
-    if(i>=0) riparti(p, i, nuovo || !p.passi[i].dal || distanza(p.passi[i].dal)<0 ? S.day : p.passi[i].dal); const v = i>=0 && vivo(p.passi[i]); if(v){ v.name = p.passi[i].name; if(!running(v)) v.est = v.done+quotaOggi(p.passi[i]); }
-    if(i<0){ $('passiBox').close(); return; } passiOggi(); aperta = null; $('passiBox').close(); save(); render();
+    if(i>=0) riparti(p, i, nuovo || !p.passi[i].dal || distanza(p.passi[i].dal)<0 ? S.day : p.passi[i].dal); const v = i>=0 && vivo(p.passi[i]); if(v && !running(v)) v.est = v.done+quotaOggi(p.passi[i]);
+    if(i<0){ $('passiBox').close(); return; } passiOggi(); intitola(p); if(mano && vivo(p.passi[i])) S.currentTask = p.passi[i].id; aperta = null; $('passiBox').close(); save(); render();
     const x = p.passi[i], av = avviso(p); toast(`${nuovo ? `«${p.name}» è divisa in ${p.passi.length} passi` : 'Passi aggiornati'}: ${distanza(x.dal)<=0 ? 'oggi' : nomeGiorno(x.dal)} «${x.name}», l’ultimo ${nomeGiorno(p.passi.at(-1).al)}.${av ? ' '+av : ''}`);
   };
 }
@@ -1976,7 +2005,7 @@ function syncAvanti(data, fatti){
   for(const p of S.progetti.filter(p=>p.key)){ // quelle scritte a mano non dipendono da Promemoria
     const r = trova(p.key), i = p.passi.findIndex(x=>!x.ok), open = S.tasks.filter(t=>t.prog===p.id && !t.completed);
     if(p.fine){ if(r && (p.tries||0)<3){ p.tries = (p.tries||0)+1; HOST.post({type:'reminder', key:p.key, done:true}); } continue; }
-    if(r){ p.key = r.key; if(p.orig!==r.title){ if(p.name===p.orig) p.name = r.title; p.orig = r.title; } const due = r.due || null; if(due!==p.due){ const cambia = (due && dayKey(due))!==(p.due && dayKey(p.due)); p.due = due; if(cambia && i>=0) riparti(p, i, distanza(p.passi[i].dal)>0 ? p.passi[i].dal : S.day); } continue; }
+    if(r){ p.key = r.key; if(p.orig!==r.title){ if(p.name===p.orig){ p.name = r.title; intitola(p); } p.orig = r.title; } const due = r.due || null; if(due!==p.due){ const cambia = (due && dayKey(due))!==(p.due && dayKey(p.due)); p.due = due; if(cambia && i>=0) riparti(p, i, distanza(p.passi[i].dal)>0 ? p.passi[i].dal : S.day); } continue; }
     // completato o eliminato in Promemoria: i passi rimasti escono, un pomodoro già avviato no
     open.forEach(t=>{ if(inCorso() && t.id===S.currentTask) delete t.prog; else S.tasks = S.tasks.filter(x=>x!==t); });
     if(fattoStem.has(serie(p.key))) p.fine = true; else S.progetti = S.progetti.filter(x=>x!==p);
@@ -2115,7 +2144,7 @@ function renderWeek(){
   // stime: pomodori previsti all'inizio e pomodori usati davvero
   const est = ended.filter(f=>f.used>0), ok = est.filter(f=>f.est===f.used).length, A = est.reduce((a,f)=>a+f.est,0), B = est.reduce((a,f)=>a+f.used,0), diff = A ? Math.round((B/A-1)*100) : 0;
   $('wkSay').textContent = !est.length ? 'Quando completi un’attività, qui confronti i pomodori previsti con quelli usati.' : `${ok} su ${est.length} giust${ok===1?'a':'e'}. `+(Math.abs(diff)<5 ? 'Nel complesso le tue stime tornano.' : diff>0 ? `In totale ti è servito il ${diff}% di tempo in più del previsto.` : `In totale ti è servito il ${-diff}% di tempo in meno del previsto.`);
-  $('wkEst').replaceChildren(...est.filter(f=>f.est!==f.used).sort((a,b)=>Math.abs(b.used-b.est)-Math.abs(a.used-a.est)).slice(0,5).map(f=>{ const d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('em'); d.className = 'erow'; a.textContent = f.name; b.textContent = `previsti ${f.est}, usati ${f.used} 🍅`; d.append(a,b); return d; }));
+  $('wkEst').replaceChildren(...est.filter(f=>f.est!==f.used).sort((a,b)=>Math.abs(b.used-b.est)-Math.abs(a.used-a.est)).slice(0,5).map(f=>{ const d = document.createElement('div'), a = document.createElement('span'), b = document.createElement('em'); d.className = 'erow'; a.textContent = conPasso(f.name,f.passo); b.textContent = `previsti ${f.est}, usati ${f.used} 🍅`; d.append(a,b); return d; }));
 }
 // ---------- la schermata: sezioni, giorno e sera ----------
 function vai(v){
@@ -2178,7 +2207,7 @@ function renderHero(){
   $('goBtn').title = run ? 'Metti in pausa' : panelEvent ? `Avvia un pomodoro per «${panelEvent.name}»` : panelProp ? 'Aggiungi la proposta e avvia il pomodoro' : 'Avvia';
   $('nState').textContent = run ? 'In corso' : !brk && T.remaining!=null ? 'In pausa' : me ? 'Tempo per me' : show && here.t!==cur ? 'Adesso' : panelProp ? 'Proposta' : 'Pronta';
   const s = show ? {from:here.a, to:here.b} : t && slots.get(t); $('nQuando').textContent = s ? `, dalle ${hm(s.from)} alle ${hm(s.poi ? s.segs[0][1] : s.to)}` : '';
-  $('nNow').textContent = name; $('nNow').className = 'nome'+(name.length>42 ? ' lunghissimo' : name.length>17 ? ' lungo' : '');
+  $('nPasso').textContent = t ? qualePasso(t) : ''; $('nNow').textContent = name; $('nNow').className = 'nome'+(name.length>42 ? ' lunghissimo' : name.length>17 ? ' lungo' : '');
   // prossima
   const busyWith = run && !brk ? cur : here ? here.t||here : null;
   const next = items.find(i=>i.a>=now && (i.t||i)!==busyWith && i.t!==(t||0)), left = open.filter(x=>x!==busyWith);
@@ -2187,12 +2216,12 @@ function renderHero(){
   $('nIn').textContent = next ? (next.a-now<=5 && !next.busy && next.t && next.t.at==null ? 'subito dopo' : next.a===now ? 'ora' : 'tra '+hours(next.a-now)) : 'senza un posto oggi';
   $('nNext').textContent = next ? next.name : late ? late.name : '';
   const endAt = run ? hm(minOf(T.endAt)) : '';
-  $('nPerche').textContent = run ? (brk ? `La pausa finisce alle ${endAt}.` : `Questo pomodoro finisce alle ${endAt}, poi una pausa.`) : brk ? 'Alzati, bevi un bicchiere d’acqua, guarda lontano.' : me ? `Questo momento è tuo, fino alle ${hm(here.b)}.` : show && here.busy ? `Impegno del Calendario, fino alle ${hm(here.b)}.` : t ? (needsAnswer(t) ? '' : (progOf(t) ? `Passo ${progOf(t).passi.findIndex(x=>x.id===t.id)+1} di ${progOf(t).passi.length} di «${progOf(t).name}». ` : '')+reason(t, now, open))
+  $('nPerche').textContent = run ? (brk ? `La pausa finisce alle ${endAt}.` : `Questo pomodoro finisce alle ${endAt}, poi una pausa.`) : brk ? 'Alzati, bevi un bicchiere d’acqua, guarda lontano.' : me ? `Questo momento è tuo, fino alle ${hm(here.b)}.` : show && here.busy ? `Impegno del Calendario, fino alle ${hm(here.b)}.` : t ? (needsAnswer(t) ? '' : reason(t, now, open))
     : panelProp ? (slots.get(panelProp) ? `Arriva da ${panelProp.src.kind==='rem' ? 'Promemoria' : 'Calendario'}, e c’è posto alle ${hm(slots.get(panelProp).from)}.` : `Arriva da ${panelProp.src.kind==='rem' ? 'Promemoria' : 'Calendario'}.`) : done && !open.length ? 'Tutto fatto. Goditi il resto della giornata.' : open.length ? '' : 'Scrivi la prima attività: Kairos le trova il posto giusto.';
   // pomodori finiti: la domanda sta dove si guarda
   const ask = idle || brk ? open.filter(needsAnswer).sort((a,b)=>(b.id===S.currentTask)-(a.id===S.currentTask))[0] : null, box = $('chiedi'); box.replaceChildren();
-  if(ask){ const d = askDone(ask); d.querySelector('b').textContent = `«${ask.name}»: pomodori finiti. L’hai completata?`; box.append(d); }
-  $('fattaBtn').style.display = t && !ask && !(show && !here.t) ? '' : 'none'; $('fattaBtn').onclick = () => { const x = t; setCompleted(x, true); toast(`«${x.name}» completata.`, 'Annulla', () => setCompleted(x, false)); };
+  if(ask){ const d = askDone(ask); d.querySelector('b').textContent = ask.prog ? `«${passoDi(ask)?.name}»: pomodori del passo finiti. L’hai completato?` : `«${ask.name}»: pomodori finiti. L’hai completata?`; box.append(d); }
+  $('fattaBtn').style.display = t && !ask && !(show && !here.t) ? '' : 'none'; $('fattaBtn').textContent = t?.prog ? 'Passo fatto' : 'Completata'; $('fattaBtn').onclick = () => { const x = t; setCompleted(x, true); toast(sayFatta(x), 'Annulla', () => setCompleted(x, false)); };
   $('resetBtn').style.display = run || T.remaining!=null ? '' : 'none'; $('skipBtn').style.display = run || brk || T.remaining!=null ? '' : 'none';
   // numeri di oggi
   const today = S.log.filter(l=>dayKey(l.t)===dayKey(Date.now())).reduce((a,l)=>a+worth(l),0);
@@ -2371,7 +2400,7 @@ function render(){
   arrange(); computePlan(); renderHero(); renderClock(); renderBricks(); renderTempo(); renderLife(); renderPlan(); renderOneProp(); renderTasks(); renderPens(); renderRotta(); renderRev(); renderStats(); renderWeek(); pushMenu();
 }
 // if the timer ran out while the page was closed
-newDayCheck(); toFasce();
+sistemaPassi(); newDayCheck(); toFasce();
 // i pomodori di oggi registrati prima della 2.6.0 non avevano il nome dell'attività
 S.log.forEach(l=>{ if(l.name===undefined && dayKey(l.t)===S.day){ const t = S.tasks.find(x=>x.id===l.task); if(t){ l.name = t.name; l.own = !t.src; } } });
 if(T.endAt && remaining()<=0) finish(true);
