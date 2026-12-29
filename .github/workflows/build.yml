@@ -51,6 +51,23 @@ jobs:
           grep -q "Prova migrazione" "$HOME/Library/Application Support/Kairos/data.json"
           rm -rf /private/tmp/vecchia
 
+      - name: Prova il feedback con la foto
+        run: |
+          pkill -x Kairos; sleep 2
+          /Applications/Kairos.app/Contents/MacOS/Kairos --prova-feedback > feedback.log 2>&1 &
+          F="$HOME/Kairos/feedback"
+          for i in $(seq 20); do sleep 2; ls "$F"/*.json >/dev/null 2>&1 && break; done
+          cat feedback.log; ls -l "$F"; cat "$F"/*.json
+          grep -q "Prova «feedback»" "$F"/*.json
+          python3 -c "import json,sys,os; d=json.load(open(sys.argv[1])); assert d['motivo']=='Un’idea' and d['dove']['pagina']=='Oggi'; assert open(os.path.join(os.path.dirname(sys.argv[1]),d['schermata']),'rb').read(2)==b'\xff\xd8'" "$F"/*.json
+          mkdir -p prova-feedback && mv "$F"/* prova-feedback/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prova-feedback
+          path: prova-feedback
+          retention-days: 7
+
       - uses: actions/upload-artifact@v4
         with:
           name: Kairos

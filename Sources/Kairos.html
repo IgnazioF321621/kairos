@@ -216,7 +216,7 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
 .pen{border-radius:12px;padding:9px 10px;background:var(--bg);margin-bottom:6px;cursor:grab;display:flex;gap:9px;align-items:start} .pen.drag{opacity:.35} .pen div{flex:1;line-height:1.3} .pen small{display:block;font-size:14px;color:var(--muted)} .pen .grip{line-height:20px} .pen.pr0{background:none;border:1.5px dashed var(--cor)}
 .sotto{display:flex;gap:6px 24px;flex-wrap:wrap;font-size:15px}
 #pens{position:fixed;z-index:8;right:calc(max(36px,50vw - 644px));top:74px;width:380px;max-width:calc(100% - 24px);box-shadow:0 20px 60px rgba(0,0,0,.3)} #pens p{margin:2px 0 12px;color:var(--muted);font-size:15px} #pens[hidden]{display:none}
-#fb{position:fixed;z-index:8;right:calc(max(36px,50vw - 644px));top:74px;width:400px;max-width:calc(100% - 24px);box-shadow:0 20px 60px rgba(0,0,0,.3)} #fb p{margin:2px 0 12px;color:var(--muted);font-size:15px} #fb[hidden]{display:none} #fb .sm{margin:0} #fb textarea{width:100%;min-height:110px;resize:vertical;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px} #fb .fbDove{font-size:13px;margin:8px 0 12px} #fb .si:disabled{opacity:.45;cursor:default} .strum .ico{width:38px;padding:0;justify-content:center}
+#fb{position:fixed;z-index:8;right:calc(max(36px,50vw - 644px));top:74px;width:400px;max-width:calc(100% - 24px);box-shadow:0 20px 60px rgba(0,0,0,.3)} #fb p{margin:2px 0 12px;color:var(--muted);font-size:15px} #fb[hidden]{display:none} #fb .sm{margin:0} #fb textarea{width:100%;min-height:110px;resize:vertical;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px} .fbFoto{display:flex;gap:6px;align-items:center;margin-top:8px} .fbFoto[hidden]{display:none} .fbFoto span{width:180px;height:120px;background:center/contain no-repeat;border-radius:8px;border:1px solid var(--line)} #fb .fbDove{font-size:13px;margin:8px 0 12px} #fb .si:disabled{opacity:.45;cursor:default} .strum .ico{width:38px;padding:0;justify-content:center}
 /* settimana */
 .rev .q{margin-top:16px} .rev .q>b{font-size:18px;font-weight:500;display:block} .rev .q small{font-size:14px;color:var(--muted);display:block;margin:1px 0 7px} .rev textarea{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;resize:vertical;min-height:62px}
 .rev .tre3{display:flex;flex-direction:column;gap:7px} .rev .tre3 input{width:100%} .idee{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
@@ -442,13 +442,13 @@ input[type=date]{font:inherit;color:var(--text);background:var(--bg);border:1px 
       <p class="note">Gli impegni del Calendario occupano il loro orario, senza pomodoro. Lo accendi tu cliccando l’impegno in Attività.</p>
       <details id="neverBox"><summary id="neverN"></summary><div id="neverList"></div></details>
     </div>
-    <p class="note">I dati restano solo su questo Mac. Escono solo i feedback che invii tu: il testo, la pagina in cui eri e la versione.</p>
+    <p class="note">I dati restano solo su questo Mac.</p>
     </section>
   </main>
 </div>
 <div class="card giorni" id="giorniSotto"></div>
 <section class="card" id="pens" aria-label="Svuota mente" hidden><h2>Svuota mente</h2><p>Scrivi e premi Invio. Il pomodoro continua.</p><input type="text" class="penIn" placeholder="Un pensiero al volo…" aria-label="Un pensiero al volo" autocomplete="off"><div class="az"><button id="penGo"></button><button id="penNo">Chiudi</button></div></section>
-<section class="card" id="fb" aria-label="Invia un feedback" hidden><h2>Invia un feedback</h2><p>Lo raccolgo con gli altri per il prossimo aggiornamento.</p><div class="seg" id="fbMotivi" role="group" aria-label="Che cos’è"><button class="sm" data-motivo="non_funziona">Non funziona</button><button class="sm" data-motivo="non_capisco">Non capisco</button><button class="sm" data-motivo="idea">Un’idea</button></div><textarea id="fbTesto" maxlength="2000" placeholder="Scrivi qui, anche due parole" aria-label="Il tuo feedback"></textarea><p class="fbDove" id="fbDove"></p><div class="az"><button id="fbNo">Chiudi</button><button class="si" id="fbSi" disabled>Invia</button></div></section>
+<section class="card" id="fb" aria-label="Invia un feedback" hidden><h2>Invia un feedback</h2><p>Lo raccolgo con gli altri per il prossimo aggiornamento.</p><div class="seg" id="fbMotivi" role="group" aria-label="Che cos’è"><button class="sm" data-motivo="non_funziona">Non funziona</button><button class="sm" data-motivo="non_capisco">Non capisco</button><button class="sm" data-motivo="idea">Un’idea</button></div><textarea id="fbTesto" maxlength="2000" placeholder="Scrivi qui, anche due parole" aria-label="Il tuo feedback"></textarea><div class="fbFoto" id="fbVuota"><button class="sm" id="fbScatta">Fotografa Kairos</button><button class="sm" id="fbIncolla">Incolla screenshot</button></div><div class="fbFoto" id="fbPiena" hidden><span id="fbImg" role="img" aria-label="La schermata allegata"></span><button class="sm" id="fbTogli">Togli</button></div><p class="fbDove" id="fbDove"></p><div class="az"><button id="fbNo">Chiudi</button><button class="si" id="fbSi" disabled>Invia</button></div></section>
 <dialog id="verBox"><div class="vtop"><h3>Novità di Kairos</h3><button class="sm ok" id="updCheck">Cerca aggiornamenti</button><button class="sm" id="verClose">Chiudi</button><p class="note" id="updInfo" aria-live="polite"></p></div><div class="vlist"><dl id="verList"></dl><details id="verOld"><summary>Versioni precedenti</summary><dl id="verOldList"></dl></details></div></dialog>
 <dialog id="fixBox"><h3>Risistema la giornata</h3><p class="lead" id="fixLead"></p><div class="seg" id="fixFrom"></div><div id="fixList"></div><button class="sm" id="fixNo">Annulla</button> <button class="sm ok" id="fixYes">Applica</button></dialog>
 <dialog id="cleanBox"><h3>Fai pulizia</h3><p class="lead" id="cleanLead"></p><div id="cleanList"></div><button class="sm" id="cleanNo">Annulla</button> <button class="sm ok" id="cleanYes">Escludi</button></dialog>
@@ -458,7 +458,7 @@ input[type=date]{font:inherit;color:var(--text);background:var(--bg);border:1px 
 <script>
 // Versione standard: grande cambiamento . novità . correzione. Aggiornare anche Info.plist
 const VERSIONS = [
-  ['5.2.0','29 dicembre 2026','In alto c’è l’icona del feedback, il piccolo insetto come in MB21. Scrivi cosa non funziona, cosa non capisci o un’idea: Kairos aggiunge da sola la pagina in cui eri e la versione. I feedback si raccolgono insieme per il prossimo aggiornamento. Senza connessione partono appena torna.'],
+  ['5.2.0','29 dicembre 2026','In alto c’è l’icona del feedback, il piccolo insetto come in MB21. Scrivi cosa non funziona, cosa non capisci o un’idea: puoi aggiungere una foto di Kairos o uno screenshot copiato. I feedback restano sul tuo Mac, nella cartella Kairos, e si guardano tutti insieme per il prossimo aggiornamento.'],
   ['5.1.1','29 dicembre 2026','Un’attività divisa in passi tiene sempre il suo titolo, con il passo del momento scritto sotto, in tutte le pagine. Resta anche al suo posto nella fascia e alla sua ora, quando la dividi e quando passi al passo dopo. Le attività che avevi già diviso si sistemano da sole.'],
   ['5.1.0','29 dicembre 2026','«Dividi in passi» vale anche per le attività scritte da te in Kairos, non solo per i promemoria: la scadenza è facoltativa, e una volta divisa l’attività non riparte ogni giorno. Se cambi il nome di una priorità della rotta, cambia anche quello dell’attività divisa.'],
   ['5.0.1','29 dicembre 2026','Il nome di un’attività si cambia anche da Oggi, con la matita accanto al nome. Una priorità della rotta e la sua attività hanno lo stesso nome: lo cambi da una parte e cambia anche dall’altra. I minuti già registrati e le durate imparate seguono il nome nuovo.'],
@@ -499,7 +499,6 @@ const defaults = {
   lifeSkip:{}, lifeTold:{},
   ui:{props:true, day:false, life:true, week:true, done:true, log:false, tempo:7, aspetto:'auto'}, // sezioni aperte o chiuse
   props:[], later:[], order:[], posto:{}, back:[], pom:{}, allDay:[], // order e posto: ordine e fascia di ogni attività, anche di quelle che oggi non ci sono; back: chi è stato recuperato oggi e domani torna nella sua fascia
-  fb:{chiave:null, coda:[]}, // feedback: chiave di questo Mac e quelli ancora da inviare
   pens:[], rotta:[], mese:null, reviews:{}, // svuota mente, priorità della settimana, obiettivo del mese, revisioni della domenica
   never:{}, dismissed:{}, hidden:{}, learn:{}, learnLen:{}, auto:{}, carry:{}, // carry: pomodori già fatti e rimasti dei promemoria spostati a un'altra data
   futuro:[], avanti:{ev:[], rem:[], date:{}}, progetti:[], // attività decise per altri giorni; impegni e promemoria dei prossimi giorni; promemoria divisi in passi
@@ -991,42 +990,34 @@ $('penBtn').onclick = () => { const p = $('pens'); $('fb').hidden = true; p.hidd
 $('penNo').onclick = () => { $('pens').hidden = true; }; $('penGo').onclick = () => { $('pens').hidden = true; vai('attivita'); };
 
 // ----- feedback -----
-// Chiave pubblica: permette solo di aggiungere un feedback, non di leggerli (supabase/feedback.sql).
-const FB_URL = 'https://qxiyeiahpoiliwpqslpr.supabase.co/rest/v1/rpc/kairos_feedback_invia', FB_KEY = 'sb_publishable_cuyDYC3WzaNGqGRs_J-JnQ_7kZ2B4to';
+// Li scrive l'app in ~/Kairos/feedback (Feedback.swift): restano sul Mac.
 const FB_PAGINE = {oggi:'Oggi', settimana:'Settimana', attivita:'Attività', impostazioni:'Impostazioni'};
-let fbMotivo = null, fbInvio = false;
-const fbPronto = () => { $('fbSi').disabled = !fbMotivo || !$('fbTesto').value.trim(); };
+let fbMotivo = null, fbFoto = null;
+const fbPronto = () => { $('fbSi').disabled = !fbMotivo || !($('fbTesto').value.trim() || fbFoto); };
 const fbDove = () => { $('fbDove').textContent = `Pagina ${FB_PAGINE[document.body.dataset.vista]} · versione ${VERSIONS[0][0]}`; };
 function fbScegli(m){ fbMotivo = m; $('fbMotivi').querySelectorAll('button').forEach(b=>{ const on = b.dataset.motivo===m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); fbPronto(); }
-const esa = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x=>x.toString(16).padStart(2,'0')).join('');
-// Manda i feedback in attesa, uno alla volta. Quello che non parte resta in coda e si riprova; l'id evita i doppioni.
-async function fbInvia(){
-  if(fbInvio) return null; fbInvio = true;
-  try {
-    while(S.fb.coda.length){
-      const f = S.fb.coda[0];
-      const r = await fetch(FB_URL, {method:'POST', signal:AbortSignal.timeout(15000), headers:{apikey:FB_KEY, 'Content-Type':'application/json'}, body:JSON.stringify({p_chiave:S.fb.chiave, p_id:f.id, p_motivo:f.motivo, p_testo:f.testo, p_dove:f.dove, p_versione:f.versione, p_scritto_il:new Date(f.t).toISOString()})});
-      if(!r.ok) return 'rifiutato';
-      S.fb.coda = S.fb.coda.filter(x=>x!==f); save();
-    }
-    return 'inviato';
-  } catch(e){ return 'offline'; } finally { fbInvio = false; }
-}
+function fbAllega(b64){ fbFoto = b64; $('fbVuota').hidden = !!b64; $('fbPiena').hidden = !b64; $('fbImg').style.backgroundImage = b64 ? `url(data:image/jpeg;base64,${b64})` : ''; fbPronto(); }
+window.focusFoto = (b64, problema) => { $('fb').style.visibility = ''; if(b64) fbAllega(b64); else toast(problema); };
+window.focusFeedback = ok => {
+  if(!ok){ fbPronto(); return toast('Non sono riuscita a salvare il feedback: quello che hai scritto è ancora qui, riprova.'); }
+  $('fbTesto').value = ''; fbAllega(null); fbScegli(null); $('fb').hidden = true; toast('Feedback salvato. Lo guardiamo con gli altri al prossimo aggiornamento.');
+};
+if(!HOST) $('fbBtn').style.display = 'none';
 $('fbMotivi').querySelectorAll('button').forEach(b=>b.onclick = () => fbScegli(b.dataset.motivo));
 $('fbTesto').oninput = fbPronto;
 $('fb').onkeydown = e => { e.stopPropagation(); if(e.key==='Escape') $('fb').hidden = true; if(e.key==='Enter' && (e.metaKey || e.ctrlKey) && !$('fbSi').disabled) $('fbSi').click(); };
+$('fb').onpaste = e => { if([...e.clipboardData.items].some(i=>i.kind==='file')){ e.preventDefault(); HOST.post({type:'feedbackIncolla'}); } };
 $('fbBtn').onclick = () => { const p = $('fb'); $('pens').hidden = true; p.hidden = !p.hidden; if(!p.hidden){ fbDove(); $('fbTesto').focus(); } };
 $('fbNo').onclick = () => { $('fb').hidden = true; }; // quello che hai scritto resta lì
-$('fbSi').onclick = async () => {
-  const testo = $('fbTesto').value.trim(); if(!fbMotivo || !testo) return;
-  const h = esa(16); S.fb.chiave ||= esa(32);
-  S.fb.coda.push({id:`${h.slice(0,8)}-${h.slice(8,12)}-4${h.slice(13,16)}-a${h.slice(17,20)}-${h.slice(20)}`, motivo:fbMotivo, testo, versione:VERSIONS[0][0], t:Date.now(),
-    dove:{pagina:FB_PAGINE[document.body.dataset.vista], finestra:innerWidth+'×'+innerHeight, colori:document.documentElement.dataset.tema, timer:T.endAt ? T.mode : 'fermo'}});
-  save(); $('fbTesto').value = ''; fbScegli(null); $('fb').hidden = true;
-  const come = await fbInvia();
-  toast(come==='inviato' ? 'Grazie, feedback inviato.' : come==='rifiutato' ? 'Il feedback è salvato qui, ma il servizio non lo accetta ancora. Riprovo da sola più tardi.' : 'Feedback salvato: lo invio appena torna la connessione.');
+// Il riquadro si nasconde per un attimo, così nella foto si vede la pagina
+$('fbScatta').onclick = () => { $('fb').style.visibility = 'hidden'; requestAnimationFrame(()=>requestAnimationFrame(()=>HOST.post({type:'feedbackFoto'}))); };
+$('fbIncolla').onclick = () => HOST.post({type:'feedbackIncolla'}); $('fbTogli').onclick = () => fbAllega(null);
+$('fbSi').onclick = () => {
+  if($('fbSi').disabled) return; $('fbSi').disabled = true;
+  const m = {type:'feedback', motivo:$('fbMotivi').querySelector('.on').textContent, testo:$('fbTesto').value.trim(), versione:VERSIONS[0][0],
+    dove:{pagina:FB_PAGINE[document.body.dataset.vista], finestra:innerWidth+'×'+innerHeight, colori:document.documentElement.dataset.tema, timer:T.endAt ? T.mode : 'fermo'}};
+  if(fbFoto) m.foto = fbFoto; HOST.post(m);
 };
-setInterval(fbInvia, 600000); addEventListener('online', fbInvia);
 
 // Tutto quello che hai completato oggi, anche se l'attività non è più nell'elenco
 function doneToday(){
@@ -2446,7 +2437,7 @@ sistemaPassi(); newDayCheck(); toFasce();
 // i pomodori di oggi registrati prima della 2.6.0 non avevano il nome dell'attività
 S.log.forEach(l=>{ if(l.name===undefined && dayKey(l.t)===S.day){ const t = S.tasks.find(x=>x.id===l.task); if(t){ l.name = t.name; l.own = !t.src; } } });
 if(T.endAt && remaining()<=0) finish(true);
-updateNotifBtn(); vai('oggi'); requestSync(); checkUpdate(false); if(HOST) HOST.post({type:'loginState'}); fbInvia();
+updateNotifBtn(); vai('oggi'); requestSync(); checkUpdate(false); if(HOST) HOST.post({type:'loginState'});
 </script>
 </body>
 </html>

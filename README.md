@@ -6,7 +6,7 @@ App personale per Mac di Ignazio: timer del pomodoro e piano della giornata da C
 - `Sources/*.swift`: finestra, barra dei menu, Calendario e Promemoria (compreso il calendario «Kairos»), aggiornamenti.
 - `scripts/make-app.sh`: compila l'app. Lo esegue GitHub a ogni modifica su `main`.
 - `Support/Outfit-OFL.txt`: licenza del carattere Outfit, incluso in `Kairos.html`.
-- `supabase/feedback.sql`: dove arrivano i feedback inviati dall'app. Con la chiave pubblica si possono solo aggiungere, mai leggere.
+- `Sources/Feedback.swift`: salva i feedback scritti nell'app in `~/Kairos/feedback`, sul Mac.
 - `installa.sh`: prima installazione.
 - `tests/*.test.js`: prove di fasce, giorni e passi, ordine, orari, ripresa, impegni e schermate (`node tests/fasce.test.js`, serve Playwright).
 
