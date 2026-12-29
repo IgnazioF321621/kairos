@@ -10,7 +10,7 @@ const E=(k,title,n,a,z,x={})=>({key:'cal:'+k,title,cal:'c',allDay:false,free:fal
 const src=[{id:'r',title:'Da fare',kind:'rem',on:true},{id:'c',title:'Casa',kind:'cal',on:true}];
 const sync=(pg,x,n=0)=>pg.evaluate(x=>focusSync(x),{day:at(n),calOK:true,remOK:true,remDenied:false,sources:src,done:[],events:[],ahead:[],reminders:[],later:[],...x});
 const day=async(pg,n,h='09:00')=>{await pg.clock.setFixedTime(new Date(at(n,h)));await pg.evaluate(()=>focusTick())};
-const S=(pg,f,a)=>pg.evaluate(f,a),li=(pg,n)=>pg.locator('#tasks .att:not(.done)',{hasText:n}),resch=pg=>S(pg,()=>sent.filter(m=>m.type==='reschedule')),ban=pg=>pg.textContent('#banner');
+const S=(pg,f,a)=>pg.evaluate(f,a),li=(pg,n)=>pg.locator('#tasks .att:not(.done)').filter({has:pg.locator('.nm',{hasText:n})}),resch=pg=>S(pg,()=>sent.filter(m=>m.type==='reschedule')),ban=pg=>pg.textContent('#banner');
 const chip=(pg,n)=>pg.locator('#giorni .gg').nth(n);
 // --- striscia: sposta una attività da promemoria, cambia la data, si annulla
 let pg=await open({tasks:[T('a','Palestra',2,{f:'m'}),T('b','Chiamare Luca',1,{f:'p',once:true})]});
@@ -76,5 +76,18 @@ for(let i=0;i<3;i++)await S(pg,()=>{passiOggi();const x=S.progetti[0].passi.find
 assert.deepEqual(await S(pg,()=>sent.filter(m=>m.type==='reminder').at(-1)),{type:'reminder',key:`rem:g@${K(10)}`,done:true});await S(pg,()=>setCompleted(S.tasks.find(t=>t.name==='Revisione'),false));assert.equal(await S(pg,()=>sent.filter(m=>m.type==='reminder').at(-1).done),false);assert.equal(await S(pg,()=>S.progetti[0].fine),false);
 // completato in Promemoria: i passi rimasti escono
 await sync(pg,{later:[],done:[{key:`rem:g@${K(10)}`,title:'Tesi di master',at:at(8,'09:00')}]},8);assert.equal(await S(pg,()=>S.tasks.some(t=>t.name==='Revisione')),false);await day(pg,9);assert.equal(await S(pg,()=>S.progetti.length),0);
+// --- passi di un'attività scritta a mano: scadenza facoltativa, niente Promemoria, non riparte ogni giorno
+pg=await open({tasks:[T('a','Sito nuovo',3,{f:'p'}),T('b','Palestra',1,{f:'m'})],rotta:[{id:'r1',name:'Sito nuovo'}]});await sync(pg,{events:[E('z','Riunione',0,'18:00','18:30')]});
+const dividi=async(n,due)=>{await li(pg,n).locator('.nm').click();await li(pg,n).getByRole('button',{name:'Dividi in passi'}).click();assert(await pg.isVisible('#passiDue'));if(due)await pg.fill('#passiDue',due);await pg.locator('#passiList input[type=text]').last().fill('Testi');await pg.locator('#passiList input[type=text]').last().fill('Foto');};
+await dividi('Sito nuovo',D(-1));await pg.click('#passiYes');assert.match(await pg.textContent('#passiSay'),/da oggi in poi/);await pg.fill('#passiDue',D(8));await pg.click('#passiYes');
+P=await S(pg,()=>S.progetti[0]);assert.deepEqual([P.key,P.passi[0].dal,P.passi.length,new Date(P.due).toISOString().slice(0,10)],[null,K(0),2,D(8)]);assert.deepEqual(await S(pg,()=>S.tasks.map(t=>t.name)),['Palestra','Testi']);assert.equal(await S(pg,()=>goalOf(S.tasks[1])),'r1');
+// la sincronizzazione non la tocca, e il giorno dopo non torna intera
+await sync(pg,{});await day(pg,1);await sync(pg,{},1);assert.deepEqual(await S(pg,()=>[S.progetti.length,S.tasks.map(t=>t.name)]),[1,['Palestra','Testi']]);
+// la scadenza si toglie e si cambia da «Modifica i passi»
+await li(pg,'Testi').locator('.nm').click();await li(pg,'Testi').getByRole('button',{name:'Modifica i passi'}).click();assert.equal(await pg.inputValue('#passiDue'),D(8));await pg.fill('#passiDue','');await pg.click('#passiYes');assert.equal(await S(pg,()=>S.progetti[0].due),null);
+// tolti i passi torna com'era; si annulla
+await S(pg,()=>togliPassi(S.progetti[0]));assert.deepEqual(await S(pg,()=>S.tasks.map(t=>[t.id,t.name,t.est,!!t.once])),[['a','Sito nuovo',3,false],['b','Palestra',1,false]]);await pg.click('#banner button');assert.deepEqual(await S(pg,()=>[S.progetti.length,S.tasks.map(t=>t.name)]),[1,['Palestra','Testi']]);
+// finita: nessun messaggio a Promemoria, domani non c'è più
+for(const n of ['Testi','Foto'])await S(pg,n=>{const x=S.progetti[0].passi.find(x=>x.name===n);x.dal=S.day;passiOggi();setCompleted(S.tasks.find(t=>t.id===x.id),true)},n);assert.equal(await S(pg,()=>sent.filter(m=>m.type==='reminder').length),0);await day(pg,2);assert.deepEqual(await S(pg,()=>[S.progetti.length,S.tasks.map(t=>t.name)]),[0,['Palestra']]);
 assert.deepEqual(errs,[]);console.log('giorni ok');await b.close();
 })().catch(e=>{console.error(e);process.exit(1)});
