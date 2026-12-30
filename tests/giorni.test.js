@@ -3,8 +3,8 @@ const {chromium}=require('playwright');const assert=require('assert');const tmp=
 (async()=>{
 const b=await chromium.launch({executablePath:process.env.CHROME||undefined});const errs=[];
 const D=n=>{const d=new Date('2026-12-28T12:00:00+01:00');d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)},K=n=>D(n).split('-').map(Number).join('-'),at=(n,h='00:00')=>new Date(`${D(n)}T${h}:00+01:00`).getTime(),T=(id,name,est,x={})=>({id,name,est,done:0,completed:false,...x});
-async function open(data,h='09:00',scale=1){const pg=await b.newPage({viewport:{width:1440,height:1500},timezoneId:'Europe/Rome',locale:'it-IT',deviceScaleFactor:scale});pg.setDefaultTimeout(6000);pg.on('pageerror',e=>errs.push(e.stack));await pg.clock.install({time:new Date(at(0,h))});
-  await pg.addInitScript(d=>{window.sent=[];window.FocusHost={name:'Ignazio',data:d,post:m=>window.sent.push(m)}},JSON.stringify({day:K(0),life:[],v4:2,...data}));await pg.goto('file://'+require('path').resolve(__dirname,'../Sources/Kairos.html'));await pg.evaluate(()=>vai('attivita'));return pg}
+async function open(data,h='09:00',scale=1){const pg=await b.newPage({viewport:{width:1440,height:1900},timezoneId:'Europe/Rome',locale:'it-IT',deviceScaleFactor:scale});pg.setDefaultTimeout(6000);pg.on('pageerror',e=>errs.push(e.stack));await pg.clock.install({time:new Date(at(0,h))});
+  await pg.addInitScript(d=>{window.sent=[];window.FocusHost={name:'Ignazio',data:d,post:m=>window.sent.push(m)}},JSON.stringify({day:K(0),life:[],v4:2,...data}));await pg.goto('file://'+require('path').resolve(__dirname,'../Sources/Kairos.html'));await pg.evaluate(()=>vai('oggi'));return pg}
 const R=(id,n,title,x={})=>({key:`rem:${id}@${K(n)}`,title,cal:'r',priority:0,notes:'',due:at(n),timed:false,recurs:false,...x});
 const E=(k,title,n,a,z,x={})=>({key:'cal:'+k,title,cal:'c',allDay:false,free:false,from:at(n,a),to:at(n,z),...x});
 const src=[{id:'r',title:'Da fare',kind:'rem',on:true},{id:'c',title:'Casa',kind:'cal',on:true}];
@@ -46,11 +46,11 @@ assert.deepEqual(await S(pg,()=>[S.tasks.map(t=>t.name).sort(),S.props.length,S.
 // data cambiata in Promemoria: segue; completato lì: esce
 await sync(pg,{later:[{...A,key:`rem:a@${K(5)}`,due:at(5)}],reminders:[{...later[0],key:`rem:c@${K(1)}`,due:at(1)}]},1);assert.equal(await S(pg,()=>S.futuro[0].day),K(5));
 await sync(pg,{reminders:[{...later[0],key:`rem:c@${K(1)}`,due:at(1)}]},1);assert.equal(await S(pg,()=>S.futuro.length),0);
-// da Oggi: la striscia compare solo mentre trascini
-await S(pg,()=>{S.ui.tre=false;vai('oggi')});assert(!await pg.isVisible('#giorniSotto'));const r=pg.locator('#fasceOggi .att',{hasText:'Chiamare'});await r.scrollIntoViewIfNeeded();await r.hover();await pg.mouse.down();const q=await r.boundingBox();await pg.mouse.move(q.x+40,q.y+30,{steps:4});await pg.waitForSelector('#giorniSotto',{state:'visible'});
+// se la striscia non si vede più, compare mentre trascini
+await S(pg,()=>{S.ui.tre=false;vai('oggi')});assert(!await pg.isVisible('#giorniSotto'));const r=pg.locator('#tasks .att',{hasText:'Chiamare'});await pg.setViewportSize({width:1440,height:700});await S(pg,()=>$('tasks').scrollIntoView());await r.hover();await pg.mouse.down();const q=await r.boundingBox();await pg.mouse.move(q.x+40,q.y+30,{steps:4});await pg.waitForSelector('#giorniSotto',{state:'visible'});
 const g=await pg.locator('#giorniSotto .gg').nth(4).boundingBox();await pg.mouse.move(g.x+20,g.y+20,{steps:5});await pg.mouse.up();assert.equal(await S(pg,()=>S.futuro.find(t=>t.id==='b')?.day),K(5));assert(!await pg.isVisible('#giorniSotto'));
 // un impegno con il pomodoro non cambia giorno
-await sync(pg,{events:[E('z','Lettura',1,'19:00','19:45')]},1);await S(pg,()=>{vai('attivita');pomOn('Lettura')});await li(pg,'Lettura').dragTo(chip(pg,2));assert.match(await ban(pg),/resta oggi alle 19:00/);
+await pg.setViewportSize({width:1440,height:1900});await sync(pg,{events:[E('z','Lettura',1,'19:00','19:45')]},1);await S(pg,()=>{vai('oggi');pomOn('Lettura')});await li(pg,'Lettura').dragTo(chip(pg,2));assert.match(await ban(pg),/resta oggi alle 19:00/);
 // --- passi
 pg=await open({tasks:[T('a','Palestra',1,{f:'m'})]});await sync(pg,{reminders:[R('k',0,'Annaffiare',{recurs:true})],later:[R('g',10,'Tesi di master'),R('h',40,'Trasloco')]});
 await pg.click('#avantiN');assert.equal(await pg.textContent('#avantiN'),'Più avanti (2)');const el=n=>pg.locator('#avantiList .att',{hasText:n});await el('Tesi').locator('.nm').click();await el('Tesi').getByRole('button',{name:'Dividi in passi'}).click();
@@ -94,7 +94,7 @@ const tre=x=>[T('a','Prima',1,{f:'p'}),T('b','Sito',2,{f:'p',...x}),T('c','Ultim
 const passi2=async()=>{await li(pg,'Sito').locator('.nm').click();await li(pg,'Sito').getByRole('button',{name:'Dividi in passi'}).click();await pg.locator('#passiList input[type=text]').last().fill('Testi');await pg.locator('#passiList input[type=text]').last().fill('Foto');await pg.click('#passiYes')};
 pg=await open({ordered:true,tasks:tre({focus:50,prio:3}),currentTask:'b'});await sync(pg,{});await passi2();
 assert.deepEqual(await elenco(),['Prima','Sito · Testi','Ultima']);assert.deepEqual(await S(pg,()=>{const t=S.tasks.find(t=>t.prog);return [t.focus,t.prio,S.currentTask===t.id]}),[50,3,true]);
-await S(pg,()=>{scegli(S.tasks.find(t=>t.prog),true);save();vai('oggi')});assert.equal(await pg.textContent('#nNow'),'Sito');assert.equal(await pg.textContent('#nPasso'),'Passo 1 di 2: Testi');assert.match(await pg.locator('#fasceOggi .att',{hasText:'Sito'}).innerText(),/Sito\s+Passo 1 di 2: Testi/);
+await S(pg,()=>{scegli(S.tasks.find(t=>t.prog),true);save();vai('oggi')});assert.equal(await pg.textContent('#nNow'),'Sito');assert.equal(await pg.textContent('#nPasso'),'Passo 1 di 2: Testi');assert.match(await pg.locator('#tasks .att',{hasText:'Sito'}).innerText(),/Sito\s+Passo 1 di 2: Testi/);
 assert.deepEqual(await S(pg,()=>{const m=sent.filter(m=>m.type==='menu').at(-1);return [m.current,m.tasks.find(t=>t.on).name,m.tasks.find(t=>t.on).count]}),['Sito','Sito','Testi, 0 di 2']);assert(await S(pg,()=>calEntries(S.day,true).some(e=>e.title==='Sito · Testi')));
 await S(pg,()=>{T.mode='focus';finish(true);setMode('focus')});assert.equal(await S(pg,()=>S.log.at(-1).name),'Sito');
 await S(pg,()=>{S.progetti[0].passi[1].dal=S.day;setCompleted(S.tasks.find(t=>t.prog),true)});assert.deepEqual(await elenco(),['Prima','Sito · Foto','Ultima']);assert(await S(pg,()=>calEntries(S.day,true).some(e=>e.title==='✓ Sito · Testi')));

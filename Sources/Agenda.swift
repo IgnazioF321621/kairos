@@ -7,6 +7,7 @@ import EventKit
 final class AgendaReader {
     let store = EKEventStore()
     static let daysAhead = 8
+    private(set) var writes = 0 // quante volte ha scritto nel calendario "Kairos": dice alla pagina se una lettura è più vecchia dell'ultima scrittura
     private var localID: [String: String] = [:] // chiave del promemoria -> identificativo su questo Mac
 
     // Chiede i permessi (solo la prima volta compare la finestra di macOS) e poi legge la giornata.
@@ -41,6 +42,7 @@ final class AgendaReader {
         var out: [String: Any] = ["day": dayStart.timeIntervalSince1970 * 1000, "calOK": calOK, "remOK": false, "remDenied": !remOK]
         var sources: [[String: Any]] = []
         var events: [[String: Any]] = []
+        var mine: [[String: Any]] = [] // le voci di Kairos come stanno adesso: Ignazio può averle spostate
         var ahead: [[String: Any]] = [] // impegni dei prossimi giorni, per la striscia e la vista "3 giorni"
         let aheadEnd = cal.date(byAdding: .day, value: Self.daysAhead + 1, to: dayStart)!
 
@@ -54,7 +56,12 @@ final class AgendaReader {
             let found = store.events(matching: store.predicateForEvents(withStart: dayStart, end: aheadEnd, calendars: nil))
             for e in found {
                 guard let start = e.startDate, let end = e.endDate, let c = e.calendar else { continue }
-                if c.calendarIdentifier == own || e.notes == Self.mark { continue } // voci scritte da Kairos: non sono impegni nuovi
+                if c.calendarIdentifier == own || e.notes == Self.mark { // voci scritte da Kairos: non sono impegni nuovi
+                    if c.calendarIdentifier == own && e.notes == Self.mark && !e.isAllDay {
+                        mine.append(["title": e.title ?? "", "from": (start.timeIntervalSince1970 * 1000).rounded(), "to": (end.timeIntervalSince1970 * 1000).rounded()])
+                    }
+                    continue
+                }
                 if e.status == .canceled { continue }
                 if (e.attendees ?? []).contains(where: { $0.isCurrentUser && $0.participantStatus == .declined }) { continue }
                 let base: String = e.eventIdentifier ?? e.calendarItemIdentifier
@@ -77,6 +84,8 @@ final class AgendaReader {
         }
         out["events"] = events
         out["ahead"] = ahead
+        out["own"] = mine
+        out["rev"] = writes
 
         guard remOK else {
             out["sources"] = sources; out["reminders"] = [Any]()
@@ -190,6 +199,7 @@ final class AgendaReader {
             }
             for e in old { try store.remove(e, span: .thisEvent, commit: false) }
             try store.commit()
+            writes += 1
             return true
         } catch {
             NSLog("Calendario Kairos: \(error)")

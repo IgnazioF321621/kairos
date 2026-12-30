@@ -30,7 +30,7 @@ assert.match(await li('Preventivo').innerText(),/Riprende domani/);assert.equal(
 await li('Bolletta').locator('.chk').click();
 assert.deepEqual(await pg.evaluate(()=>sent.filter(m=>m.type==='reminder').at(-1)),{type:'reminder',key:B.key,done:true});
 await sync(28,[A,C]);assert.equal((await task('Bolletta')).completed,true);
-await li('Bolletta').locator('.chk').click();assert.equal(await pg.evaluate(()=>sent.filter(m=>m.type==='reminder').at(-1).done),false);
+await pg.locator('#tasks .att.done',{hasText:'Bolletta'}).locator('.chk').click();assert.equal(await pg.evaluate(()=>sent.filter(m=>m.type==='reminder').at(-1).done),false);
 await li('Bolletta').locator('.chk').click();
 await pg.evaluate(k=>focusReminder(k,true,false),B.key);assert.match(await pg.textContent('#banner'),/«Bolletta» in Promemoria/);
 // giorno dopo

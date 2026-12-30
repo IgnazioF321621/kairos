@@ -130,7 +130,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     @objc func agendaChanged() {
         DispatchQueue.main.async {
             self.changeTimer?.invalidate()
-            self.changeTimer = Timer.scheduledTimer(withTimeInterval: 5, repeats: false) { [weak self] _ in
+            self.changeTimer = Timer.scheduledTimer(withTimeInterval: 2, repeats: false) { [weak self] _ in
                 self?.web.evaluateJavaScript("window.focusAgendaChanged && window.focusAgendaChanged()", completionHandler: nil)
             }
         }
@@ -190,7 +190,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         } else if type == "reschedule", let key = m["key"] as? String, let day = m["day"] as? String {
             agenda.moveReminder(key: key, day: day) { [weak self] ok in self?.call("focusRescheduled", [key, m["to"] as? String ?? key, ok]) }
         } else if type == "calendar", let day = m["day"] as? Double, let entries = m["entries"] as? [[String: Any]] {
-            call("focusCalendar", [agenda.writeDay(Date(timeIntervalSince1970: day / 1000), entries)])
+            let ok = agenda.writeDay(Date(timeIntervalSince1970: day / 1000), entries)
+            call("focusCalendar", [ok, agenda.writes])
         } else if type == "login", let on = m["on"] as? Bool {
             UserDefaults.standard.set(true, forKey: "loginChosen")
             setLogin(on)

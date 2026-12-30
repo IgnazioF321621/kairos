@@ -7,11 +7,11 @@ await pg.addInitScript(d=>{window.sent=[];window.FocusHost={name:'Ignazio',data:
 await pg.goto('file://'+require('path').resolve(__dirname,'../Sources/Kairos.html'));
 const ultimi=t=>pg.evaluate(t=>sent.filter(m=>m.type===t),t),banner=()=>pg.textContent('#banner');
 
-await pg.click('[data-vai=attivita]');await pg.click('#fbBtn');assert.ok(await pg.isDisabled('#fbSi'));
+await pg.click('[data-vai=settimana]');await pg.click('#fbBtn');assert.ok(await pg.isDisabled('#fbSi'));
 await pg.click('[data-motivo=idea]');assert.ok(await pg.isDisabled('#fbSi'));
 // lo spazio nel testo non avvia il timer
 await pg.focus('#fbTesto');await pg.keyboard.type('Vorrei vedere anche le attività di ieri');assert.equal(await pg.evaluate(()=>!!T.endAt),false);
-assert.ok(!await pg.isDisabled('#fbSi'));assert.match(await pg.textContent('#fbDove'),/Attività · versione \d/);
+assert.ok(!await pg.isDisabled('#fbSi'));assert.match(await pg.textContent('#fbDove'),/Settimana · versione \d/);
 // chiudere o aprire Svuota mente non perde il testo
 await pg.click('#penBtn');assert.ok(await pg.isHidden('#fb'));await pg.click('#fbBtn');assert.ok(await pg.isHidden('#pens'));assert.match(await pg.inputValue('#fbTesto'),/di ieri/);
 // la foto: il riquadro sparisce, poi torna con l'anteprima
@@ -24,7 +24,7 @@ if(process.env.FOTO){await pg.evaluate(()=>{banner.style.display='none'});await 
 // se il salvataggio non riesce resta tutto lì
 await pg.keyboard.press('ControlOrMeta+Enter');if(!(await ultimi('feedback')).length)await pg.click('#fbSi');
 assert.ok(await pg.isDisabled('#fbSi'));await pg.evaluate(()=>focusFeedback(false));assert.match(await pg.inputValue('#fbTesto'),/di ieri/);assert.ok(await pg.isVisible('#fbImg'));
-await pg.click('#fbSi');const [,m]=await ultimi('feedback');assert.equal(m.motivo,'Un’idea');assert.equal(m.foto,foto);assert.equal(m.dove.pagina,'Attività');assert.equal(m.testo,'Vorrei vedere anche le attività di ieri');
+await pg.click('#fbSi');const [,m]=await ultimi('feedback');assert.equal(m.motivo,'Un’idea');assert.equal(m.foto,foto);assert.equal(m.dove.pagina,'Settimana');assert.equal(m.testo,'Vorrei vedere anche le attività di ieri');
 await pg.evaluate(()=>focusFeedback(true));assert.ok(await pg.isHidden('#fb'));assert.match(await banner(),/Feedback salvato/);
 await pg.click('#fbBtn');assert.equal(await pg.inputValue('#fbTesto'),'');assert.ok(await pg.isHidden('#fbImg'));assert.ok(await pg.isDisabled('#fbSi'));await pg.keyboard.press('Escape');assert.ok(await pg.isHidden('#fb'));
 // il feedback non finisce nei dati di Kairos

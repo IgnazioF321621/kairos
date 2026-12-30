@@ -19,14 +19,14 @@ assert.equal(await pg.evaluate(()=>S.sort),undefined);
 // la divisione si fa una volta sola
 const once=await view(pg);await sync(pg,28,[]);assert.deepEqual(await view(pg),once);
 // trascinare da una fascia all'altra, prima di un'altra attività, dalle due pagine
-await pg.evaluate(()=>vai('attivita'));await li(pg,'Delta').dragTo(li(pg,'Alfa'),{targetPosition:{x:100,y:4}});assert.deepEqual(await view(pg),[['Gamma'],['Delta','Alfa','Beta'],['Epsilon']]);assert.deepEqual(await col(pg,'#tasks'),await view(pg));
-await pg.evaluate(()=>vai('oggi'));await li(pg,'Beta','#fasceOggi').dragTo(pg.locator('#fasceOggi [data-f=s] .ft'));
+await pg.evaluate(()=>vai('oggi'));await li(pg,'Delta').dragTo(li(pg,'Alfa'),{targetPosition:{x:100,y:4}});assert.deepEqual(await view(pg),[['Gamma'],['Delta','Alfa','Beta'],['Epsilon']]);assert.deepEqual(await col(pg,'#tasks'),await view(pg));
+await pg.evaluate(()=>vai('oggi'));await li(pg,'Beta','#tasks').dragTo(pg.locator('#tasks [data-f=s] .ft'));
 // in fondo alla colonna, se la lasci sul titolo va prima di tutto: le ore fisse stanno al loro posto
-assert((await view(pg))[2].includes('Beta'));assert.deepEqual(await col(pg,'#fasceOggi'),await view(pg));
+assert((await view(pg))[2].includes('Beta'));assert.deepEqual(await col(pg,'#tasks'),await view(pg));
 const mine=await view(pg);
 // passa il tempo, cambia la priorità, arriva una sincronizzazione con novità: niente si muove
 await to(pg,at(28,'10:40'));assert.deepEqual(await view(pg),mine);
-await pg.evaluate(()=>vai('attivita'));await li(pg,'Alfa').locator('.nm').click();await li(pg,'Alfa').locator('.pr').click();assert.deepEqual(await view(pg),mine);
+await pg.evaluate(()=>vai('oggi'));await li(pg,'Alfa').locator('.nm').click();await li(pg,'Alfa').locator('.pr').click();assert.deepEqual(await view(pg),mine);
 await sync(pg,28,[rem('b',28,'Bolletta',{recurs:true}),rem('n',28,'Urgente',{priority:1})]);assert.deepEqual(await view(pg),mine);
 // confermate: in fondo alla fascia scelta
 for(const n of ['Bolletta','Urgente']){const p=pg.locator('#props .prop',{hasText:n});await p.locator('.pn').click();await p.getByRole('button',{name:'Pomeriggio'}).click()}
@@ -35,7 +35,7 @@ let now=[mine[0],[...mine[1],'Bolletta','Urgente'],mine[2]];assert.deepEqual(awa
 await li(pg,'Urgente').locator('.nm').click();await li(pg,'Urgente').locator('.up').click();now[1]=[...mine[1],'Urgente','Bolletta'];assert.deepEqual(await view(pg),now);
 await li(pg,'Urgente').locator('.down').click();now[1]=[...mine[1],'Bolletta','Urgente'];assert.deepEqual(await view(pg),now);
 // completare e riaprire riporta al suo posto
-await li(pg,'Delta').locator('.chk').click();await pg.locator('#doneList li',{hasText:'Delta'}).locator('.chk').click();assert.deepEqual(await view(pg),now);
+await li(pg,'Delta').locator('.chk').click();await pg.locator('#tasks .att.done',{hasText:'Delta'}).locator('.chk').click();assert.deepEqual(await view(pg),now);
 // recupero: la mattina è finita, Gamma passa al pomeriggio solo per oggi
 await to(pg,at(28,'14:40'));assert.deepEqual(await view(pg),now);assert.match(await pg.textContent('#tasks [data-f=m] .libero'),/^Finita, una da recuperare/);
 await pg.locator('#tasks [data-f=m] .libero .link').click();assert.deepEqual((await view(pg))[0],[]);assert((await view(pg))[1].includes('Gamma'));

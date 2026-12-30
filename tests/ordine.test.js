@@ -7,7 +7,7 @@ async function open(h,data){
   const pg=await b.newPage({viewport:{width:1040,height:3000},timezoneId:'Europe/Rome',locale:'it-IT',deviceScaleFactor:2});pg.on('pageerror',e=>errs.push(e.message));
   await pg.clock.install({time:new Date(at(h))});
   await pg.addInitScript(d=>{window.sent=[];window.FocusHost={name:'Ignazio',data:d,post:m=>window.sent.push(m)}},JSON.stringify({day:'2026-12-28',life:[],v4:2,pom:{riunione:true},...data}));
-  await pg.goto('file://'+require('path').resolve(__dirname,'../Sources/Kairos.html'));await pg.addStyleTag({content:'.vista{display:flex!important;flex-direction:column}.duecol{display:grid!important}.strum2{display:flex!important}'}); /* tutte le sezioni insieme: la navigazione si prova in dashboard.test.js */return pg;
+  await pg.goto('file://'+require('path').resolve(__dirname,'../Sources/Kairos.html'));await pg.addStyleTag({content:'.vista{display:flex!important;flex-direction:column}.duecol{display:grid!important}.apri>.strum2,.done>.strum2{display:flex!important}'}); /* tutte le sezioni insieme: la navigazione si prova in dashboard.test.js */return pg;
 }
 let pg=await open('09:00',{currentTask:'a',tasks:[T('a','Relazione',2),T('b','Posta',1,{prio:3}),T('c','Archivio',1),T('d','Telefonata',1,{at:900}),T('e','Riunione',2,{at:660,dur:60,src:{kind:'cal',key:'cal:e'},orig:'Riunione'})]});
 const li=n=>pg.locator('#tasks li.task',{hasText:n});
@@ -27,14 +27,14 @@ await li('Relazione').dragTo(li('Archivio'),{targetPosition:{x:100,y:4}});assert
 // completare a metà ferma il pomodoro e salva i minuti
 await pg.clock.fastForward(18*60000);await pg.evaluate(()=>focusTick());await li('Telefonata').locator('.chk').click();
 assert.deepEqual(await pg.evaluate(()=>[!!T.endAt,S.log.map(l=>[l.min,l.name,l.part]),S.finished[0].used]),[false,[[18,'Telefonata',true]],1]);
-assert.match(await pg.innerText('#doneList'),/Telefonata[\s\S]*18 min/);assert.match(await pg.textContent('#gPom'),/^0 su/);
+assert.match(await pg.innerText('#tasks .att.done'),/Telefonata[\s\S]*18 min/);assert.match(await pg.textContent('#gPom'),/^0 su/);
 // il prossimo pomodoro non va all'attività completata
 await pg.click('#goBtn');assert.equal(await pg.evaluate(()=>S.currentTask),'a');
 await pg.clock.fastForward(25*60000);await pg.evaluate(()=>focusTick());assert.equal(await pg.evaluate(()=>S.tasks.find(t=>t.id==='a').done),1);
 // salta: i minuti restano
 await pg.evaluate(()=>{setMode('focus',true)});await pg.clock.fastForward(10*60000);await pg.click('#skipBtn');assert.equal(await pg.evaluate(()=>S.log.at(-1).min),10);
 // spuntata senza timer: si aggiunge il tempo
-await li('Posta').locator('.chk').click();const pd=pg.locator('#doneList li',{hasText:'Posta'});await pd.locator('.when').click();await pd.locator('input').fill('40');await pg.keyboard.press('Enter');assert.match(await pd.innerText(),/40 min/);
+await li('Posta').locator('.chk').click();const pd=pg.locator('#tasks .att.done',{hasText:'Posta'});await pd.locator('.cnt .len').click();await pd.locator('input').fill('40');await pg.keyboard.press('Enter');assert.match(await pd.innerText(),/40 min/);
 // pomodoro all'attività sbagliata: si corregge
 await pg.click('[data-fold=log]');await pg.locator('.logrow select').nth(1).selectOption({label:'Archivio'});
 assert.deepEqual(await pg.evaluate(()=>['a','c'].map(i=>S.tasks.find(t=>t.id===i).done)),[0,1]);
@@ -46,7 +46,7 @@ const src={kind:'rem',key:'rem:x@2026-12-28'};
 pg=await open('12:30',{currentTask:'x',tasks:[T('x','Pulizia Mac',2,{src,orig:'Pulizia Mac',done:2})],props:[{name:'Bolletta',est:1,from:'Promemoria',src:{kind:'rem',key:'rem:y'}},{name:'Tolta',est:1,from:'Promemoria',src:{kind:'rem',key:'rem:z'}}],
  log:[{t:at('10:45'),min:25,task:'x'},{t:at('11:15'),min:25,task:'x'}]});
 await pg.evaluate(x=>focusSync(x),{day:at('00:00'),calOK:true,remOK:true,remDenied:false,sources:[],reminders:[],events:[],done:[{key:src.key,title:'Pulizia Mac',at:at('11:20')},{key:'rem:y',title:'Bolletta',at:at('12:00')}]});
-assert.match((await pg.innerText('#doneList')).replace(/\s+/g,' '),/Pulizia Mac alle 11:20 · 50 min .*Bolletta alle 12:00/);assert(!/Tolta/.test(await pg.innerText('#doneList')));
+const fatte=(await pg.locator('#tasks .att.done').allInnerTexts()).join(' ').replace(/\s+/g,' ');assert.match(fatte,/Pulizia Mac fatta alle 11:20 · 50 min .*Bolletta fatta alle 12:00/);assert(!/Tolta/.test(fatte));
 assert.match(await pg.textContent('#gTasks'),/^2 su/);assert.match(await pg.innerText('#wkBars'),/Pulizia Mac/);assert(!await pg.evaluate(()=>sent.some(m=>m.type==='reminder')));
 // le cose fatte restano: nella giornata e nel calendario Kairos
 pg=await open('10:00',{tasks:[T('a','Scrivere',2),T('b','Posta',1),T('m','Riunione',2,{at:540,dur:45,src:{kind:'cal',key:'cal:m'},orig:'Riunione'}),T('r','Bolletta',1,{src:{kind:'rem',key:'rem:r'},orig:'Bolletta'})]});

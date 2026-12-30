@@ -4,7 +4,7 @@ const {chromium}=require('playwright');const assert=require('assert');
 const b=await chromium.launch({executablePath:process.env.CHROME||undefined});const errs=[];
 const at=(h,d='2026-12-28')=>new Date(`${d}T${h}:00+01:00`).getTime(),T=(id,name,est,x={})=>({id,name,est,done:0,completed:false,...x});
 async function open(when,data){const pg=await b.newPage({viewport:{width:1280,height:1100},timezoneId:'Europe/Rome',locale:'it-IT'});pg.setDefaultTimeout(6000);pg.on('pageerror',e=>errs.push(e.stack));await pg.clock.install({time:new Date(when)});
-  await pg.addInitScript(d=>{window.sent=[];window.FocusHost={name:'Ignazio',data:d,post:m=>window.sent.push(m)}},JSON.stringify({day:'2026-12-28',life:[],v4:2,...data}));await pg.goto('file://'+require('path').resolve(__dirname,'../Sources/Kairos.html'));await pg.evaluate(()=>vai('attivita'));return pg}
+  await pg.addInitScript(d=>{window.sent=[];window.FocusHost={name:'Ignazio',data:d,post:m=>window.sent.push(m)}},JSON.stringify({day:'2026-12-28',life:[],v4:2,...data}));await pg.goto('file://'+require('path').resolve(__dirname,'../Sources/Kairos.html'));await pg.evaluate(()=>vai('oggi'));return pg}
 const E=(k,title,a,z,x={})=>({key:'cal:'+k,title,cal:'c',allDay:false,free:false,from:at(a),to:at(z),...x});
 const sync=(pg,events,d='2026-12-28',reminders=[])=>pg.evaluate(x=>focusSync(x),{day:at('00:00',d),calOK:true,remOK:true,remDenied:false,sources:[],done:[],reminders,events});
 const li=(pg,n)=>pg.locator('#tasks .att:not(.done)',{hasText:n}),text=(pg,s)=>pg.textContent(s);

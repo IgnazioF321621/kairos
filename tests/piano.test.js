@@ -29,7 +29,7 @@ const act=(name,btn)=>pg.locator('.prop',{hasText:name}).getByRole('button',{nam
 await pg.screenshot({path:OUT+'/f.png'});
 // sezioni richiudibili, stato ricordato
 await pg.click('[data-fold=props]');assert(!await pg.isVisible('#props'));assert(await pg.evaluate(()=>JSON.parse(sent.filter(m=>m.type=='save').at(-1).data).ui.props===false));
-await pg.click('#goProps');assert(await pg.isVisible('#props'));
+await pg.click('[data-fold=props]');assert(await pg.isVisible('#props'));
 await pg.locator('#heat i.now').hover();assert.match(await pg.textContent('#hInfo'),/Mercoledì 23 dicembre: 3 pomodori \(oggi\)/);await pg.locator('#heat').screenshot({path:OUT+'/heat0.png'});
 await pg.click('[data-fold=day]');await pg.mouse.move(0,0);await pg.evaluate(()=>scrollTo(0,0));await pg.screenshot({path:OUT+'/g.png',fullPage:true});
 await pg.click('[data-fold=day]');
@@ -48,7 +48,7 @@ s=await st();console.log(JSON.stringify(s.t));
 await pg.screenshot({path:OUT+'/b.png'});
 await pg.clock.setFixedTime(new Date('2026-12-23T21:30:00+01:00'));await tick();
 console.log('sera:',await pg.innerText('#panel'));await pg.screenshot({path:OUT+'/i.png'});
-await pg.locator('li.task',{hasText:'banca'}).locator('.chk').click(); // riaperta: deve tornare domani
+await pg.locator('#tasks .att.done',{hasText:'banca'}).locator('.chk').click(); // riaperta: deve tornare domani
 // giorno dopo: banca ancora aperta, Preventivo spostato, riunione ricorrente
 await pg.clock.setFixedTime(new Date('2026-12-24T09:01:00+01:00'));await tick();
 await sync(mk(24,[ev('cal:st@2','Riunione team',24,10,11)],[R[1]]));
