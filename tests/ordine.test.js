@@ -19,10 +19,10 @@ await li('Archivio').dragTo(li('Posta'),{targetPosition:{x:100,y:4}});
 assert.deepEqual(await view(),['Archivio 09:00','Posta 09:30','Relazione 10:00','Riunione 11:00','Telefonata 15:00']);
 assert.equal(await pg.textContent('#nNow'),'Archivio');assert.equal(await pg.evaluate(()=>S.currentTask),'c');
 // l'orario fisso trascinato diventa libero, la riunione no
-await li('Telefonata').dragTo(li('Archivio'),{targetPosition:{x:100,y:4}});assert.equal((await view())[0],'Telefonata 09:00');
+await li('Telefonata').dragTo(li('Archivio'),{targetPosition:{x:100,y:4}});assert.equal((await view())[0],'Telefonata 09:00');await pg.waitForFunction(()=>!document.getAnimations().length); // le righe stanno ancora scivolando al loro posto
 await li('Riunione').dragTo(li('Telefonata'),{targetPosition:{x:100,y:4}});assert((await view()).includes('Riunione 11:00'));assert.match(await pg.textContent('#banner'),/resta alle 11:00/);
 // con il timer in corso, chi sale in cima è la prossima
-await pg.click('#goBtn');assert.equal(await pg.evaluate(()=>S.currentTask),'d');
+await pg.click('#goBtn');assert.equal(await pg.evaluate(()=>S.currentTask),'d');await pg.waitForFunction(()=>!document.getAnimations().length);
 await li('Relazione').dragTo(li('Archivio'),{targetPosition:{x:100,y:4}});assert.equal(await pg.evaluate(()=>S.currentTask),'d');assert.deepEqual((await view()).slice(0,3),['Telefonata 09:00','Relazione 09:30','Archivio 10:30']);
 // completare a metà ferma il pomodoro e salva i minuti
 await pg.clock.fastForward(18*60000);await pg.evaluate(()=>focusTick());await li('Telefonata').locator('.chk').click();

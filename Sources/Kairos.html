@@ -38,7 +38,6 @@ button{font-family:inherit} button:focus-visible,input:focus-visible,select:focu
 h2{font-size:20px;margin:0;font-weight:500;letter-spacing:-.01em} .col .card>h2{margin-bottom:14px}
 /* Adesso: attività, pulsanti e tempo che scorre */
 .eroe{border-radius:28px;padding:22px 34px;color:#fff;background:radial-gradient(50% 90% at 100% 0,#c9614f 0,transparent 75%),radial-gradient(50% 80% at 0 100%,#2f7d6b 0,transparent 80%),#1d3b40;display:flex;align-items:center;justify-content:space-between;gap:20px 30px;box-shadow:0 14px 34px rgba(20,48,47,.2)}
-body.short .eroe,body.long .eroe{background:radial-gradient(50% 90% at 100% 0,#2f8f74 0,transparent 75%),radial-gradient(50% 80% at 0 100%,#2c6f86 0,transparent 80%),#1d3b40}
 .eroe .dire{flex:1 1 0;min-width:0} .eroe .stato{font-size:17px} .eroe .nome{font-size:clamp(34px,5.6vw,72px);line-height:1.06;letter-spacing:-.03em;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-bottom:.06em} .eroe .nome.lungo{font-size:clamp(28px,3.8vw,46px);line-height:1.12} .eroe .nome.lunghissimo{font-size:clamp(22px,2.6vw,32px);line-height:1.2}
 .eroe .perche{margin:6px 0 0;font-size:18px;line-height:1.4;max-width:540px} .eroe .poi{margin:3px 0 0;font-size:16px;color:#d5e4e1} .eroe .poi b{font-weight:500;color:#fff}
 .comandi{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px} .comandi button{border-radius:999px;min-height:52px;padding:0 22px;font-size:17px;cursor:pointer} .comandi .vetro:hover,.modes button:hover{background:rgba(255,255,255,.16)} .comandi .go{border:0;background:#fff;color:#19302f;min-width:140px;padding:0 30px;font-size:19px;font-weight:600} .comandi .go:hover{background:#e6f1ee} .comandi .ico{width:52px;padding:0;display:grid;place-items:center} .comandi svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -180,7 +179,6 @@ input[type=time]{font:inherit;color:var(--text);background:var(--bg);border:1px 
 @media (max-width:700px){.wrap{padding:14px 12px 24px}.eroe{flex-direction:column;align-items:stretch}.testa nav{order:3;width:100%;justify-content:space-between}.testa nav button{padding:0 11px;font-size:15px}.gettoni{width:100%}.gettoni div{flex:1;min-width:92px;padding:8px 13px}.agenda div{grid-template-columns:96px 1fr}.agenda em{display:none}.card{padding:18px 16px;border-radius:22px}:root{--cielo:linear-gradient(#1f4650 0,#417a82 460px,#b9d9d3 760px,#eef4f2 960px)}}
 @media (max-height:1170px) and (min-width:981px){.wrap{padding-top:14px;gap:12px}.oggi.vista{gap:12px!important}.saluto h1{font-size:34px}.saluto p{margin:0}.gettoni div{padding:6px 16px}.gettoni b{font-size:26px}.eroe{padding:12px 30px}.eroe .nome:not(.lungo,.lunghissimo){font-size:56px}.comandi{margin-top:10px}.comandi button{min-height:44px}.comandi .ico{width:44px}.lato{gap:5px}.anello{width:192px}.anello b{font-size:44px}.anello.ore b{font-size:34px}.anello .in{font-size:14px}.dots{margin-top:6px}.oggi .card{padding:14px 20px}.nomi{margin-top:4px}.striscia{height:34px}.sottogiorno{margin-top:2px}.oggi .sm{padding:3px 12px}.invito{padding:13px 15px;margin-top:8px;gap:9px}.invito b{font-size:18px}.az button{min-height:38px;padding:0 13px}.mattoni i{height:10px}.mattoni{margin-top:6px}.voci{gap:9px;margin-top:10px}}
 @media (min-height:940px) and (max-height:1170px) and (min-width:981px){.wrap{gap:14px}.eroe{padding:18px 34px}.anello{width:226px}.anello b{font-size:50px}.anello .in{font-size:15px}.eroe .nome:not(.lungo,.lunghissimo){font-size:64px}.striscia{height:38px}.mattoni i{height:13px}.voci{gap:13px}}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 /* 4.0.0: fasce, rotta, svuota mente, revisione, mappa */
 .rotta{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(0,1fr);gap:0 26px;padding:16px 24px!important}
 .rotta h2,.mese h2{font-size:17px;margin:0 0 8px!important}
@@ -253,13 +251,34 @@ input[type=date]{font:inherit;color:var(--text);background:var(--bg);border:1px 
 .gantt{width:100%;display:flex;flex-direction:column;gap:8px;padding:4px 0;font-size:14px;cursor:default} .gantt div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px} .gantt span{overflow-wrap:anywhere} .gantt em{font-style:normal;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap} .gantt i{grid-column:1/-1;position:relative;height:9px;border-radius:5px;background:var(--vuoto)} .att:hover .gantt i,.apri .gantt i{background:var(--line)} .gantt i b{position:absolute;top:0;bottom:0;border-radius:5px;background:var(--tenue)} .gantt .ora i b{background:var(--cor)} .gantt .ok i b{background:var(--mat)} .gantt .ok span{color:var(--muted)} .gantt i b.oltre{background:var(--focus)} .gantt u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--text)} .att .gantt small{color:var(--muted);font-weight:400;margin:0;font-size:13.5px} .gantt p{margin:0;font-weight:500}
 #passiBox{max-width:560px} #passiBox h3{overflow-wrap:anywhere} #passiBox .lead{margin:0 0 10px;color:var(--muted);font-size:14px} #passiList{max-height:min(380px,45vh);overflow-y:auto;margin:0 -5px;padding:0 5px} .pdue{display:flex;gap:10px;align-items:center;margin-bottom:12px;font-size:15px} .phead{display:flex;justify-content:space-between;padding-right:40px;font-size:13.5px;color:var(--muted)} .prow{display:grid;grid-template-columns:minmax(0,1fr) 68px 30px;gap:8px;align-items:center;padding:4px 0} .prow.ok{opacity:.55} .prow:last-child .x{visibility:hidden} #passiSay{margin:10px 0 0!important}
 @media(max-width:900px){.tre{display:flex;flex-direction:column}.giorni,.oggi .barra{flex-wrap:wrap}.striscetta{flex-basis:100%}.gg{padding:6px 5px 8px;font-size:14px}}
+@media(max-width:700px){.oggi #giorni{flex:1 0 100%}.gg b{display:block}}
+/* 6.1.0: movimento. Una curva sola per tutto: parte svelta e si posa piano. Niente si muove da solo mentre lavori. */
+:root{--posa:cubic-bezier(.22,1,.36,1);--svelto:.15s;--calmo:.28s}
+@keyframes sali{from{opacity:0;transform:translateY(10px)}} @keyframes apri{from{opacity:0;transform:translateY(-8px) scale(.98)}} @keyframes vedi{from{opacity:0}}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:background-color var(--svelto),border-color var(--svelto),color var(--svelto),opacity var(--svelto),scale var(--svelto) var(--posa)} button:active:not(:disabled){scale:.97}
+.att,.gg{transition:background-color var(--svelto),outline-color var(--svelto)}
+/* avvisi: in basso, sopra la pagina, così non la spostano più */
+.banner{position:fixed;z-index:9;left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));width:fit-content;max-width:min(620px,calc(100% - 28px));margin:0 auto;border-radius:16px;padding:12px 18px;font-size:15px;box-shadow:0 14px 44px rgba(0,0,0,.28);pointer-events:none;animation:sali var(--calmo) var(--posa)} .banner button{pointer-events:auto}
+.banner[style*=none]{opacity:0} @supports (transition-behavior:allow-discrete){.banner{transition:opacity var(--svelto),display var(--svelto) allow-discrete}}
+#pens,#fb{transform-origin:85% 0;animation:apri var(--calmo) var(--posa)} dialog[open]{animation:sali var(--calmo) var(--posa)} dialog[open]::backdrop{animation:vedi var(--calmo)}
+#agenda,#logBody,#planCard>:not(.cardhead),#weekCard>:not(.cardhead){animation:vedi var(--calmo)}
+/* il fondo chiaro che scorre sotto la scelta attiva */
+.scorre{position:relative;isolation:isolate} .scorre::before{content:'';position:absolute;inset:0;z-index:-1;background:#fff;clip-path:inset(var(--st) var(--sr) var(--sb) var(--sl) round 999px);transition:clip-path var(--calmo) var(--posa)} .scelta.scorre::before{background:var(--card)}
+.testa nav.scorre button[aria-current=page],.modes.scorre button.on,.scelta.scorre button[aria-pressed=true]{background:none}
+/* chi viaggia da un posto all’altro passa sopra */
+.fascia:has(.viaggia){z-index:1} .att.viaggia{z-index:2;background:var(--card);box-shadow:0 8px 26px rgba(20,48,47,.18)}
+/* dal pomodoro alla pausa: i colori sfumano, le tacche si riaccendono in giro */
+.eroe{position:relative;isolation:isolate} .eroe::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;opacity:0;transition:opacity .5s;background:radial-gradient(50% 90% at 100% 0,#2f8f74 0,transparent 75%),radial-gradient(50% 80% at 0 100%,#2c6f86 0,transparent 80%),#1d3b40} body.short .eroe::before,body.long .eroe::before{opacity:1}
+.anello.giro line{transition-delay:calc(var(--i)*6ms)}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.3s}
+@media (prefers-reduced-motion:reduce){*,::before,::after,::backdrop{animation:none!important;transition:none!important} button:active:not(:disabled){scale:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="testa">
     <span class="marca"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M3 10V6a3 3 0 0 1 3-3h4M22 3h4a3 3 0 0 1 3 3v4M29 22v4a3 3 0 0 1-3 3h-4M10 29H6a3 3 0 0 1-3-3v-4"/><circle cx="16" cy="16" r="4.6" fill="#ff8b78" stroke="none"/></svg>Kairos</span>
-    <nav class="vetro" aria-label="Sezioni"><button data-vai="oggi">Oggi</button><button data-vai="settimana">Settimana</button><button data-vai="impostazioni">Impostazioni</button></nav>
+    <nav class="vetro scorre" aria-label="Sezioni"><button data-vai="oggi">Oggi</button><button data-vai="settimana">Settimana</button><button data-vai="impostazioni">Impostazioni</button></nav>
     <span class="strum"><button class="link" id="notifBtn">Attiva notifiche</button><button class="upd" id="updBtn" style="display:none"></button><button class="vetro" id="penBtn" title="Scrivi un pensiero e torna al lavoro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>Svuota mente</button><button class="vetro ico" id="fbBtn" title="Invia un feedback" aria-label="Invia un feedback"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a4.4 4.4 0 0 1 4.4 4.4v2.6a4.4 4.4 0 0 1-8.8 0V13A4.4 4.4 0 0 1 12 8.6z"/><path d="M12 8.6v11.4M9.3 8.8a2.7 2.7 0 0 1 5.4 0"/><path d="m8.8 6.4 1.2 1.6M15.2 6.4 14 8M4.6 11.2l3.1.9M19.4 11.2l-3.1.9M4.6 17.6l3.1-1.3M19.4 17.6l-3.1-1.3M7.6 13.6l-3 .3M16.4 13.6l3 .3"/></svg></button><button class="vetro" id="verBtn" title="Novità delle versioni"></button><button class="vetro" id="temaBtn"></button></span>
   </header>
   <div class="banner" id="banner" role="status"></div>
@@ -287,7 +306,7 @@ input[type=date]{font:inherit;color:var(--text);background:var(--bg);border:1px 
       </div>
       <div class="lato">
         <div class="anello" id="anello"><svg viewBox="0 0 270 270" id="tacche" aria-hidden="true"></svg><div class="in"><span id="nResta"></span><b id="clock">25:00</b><span id="nGiro"></span><span class="dots" id="dots"></span></div></div>
-        <div class="modes vetro"><button data-m="focus">Concentrazione</button><button data-m="short">Pausa breve</button><button data-m="long">Pausa lunga</button></div>
+        <div class="modes vetro scorre"><button data-m="focus">Concentrazione</button><button data-m="short">Pausa breve</button><button data-m="long">Pausa lunga</button></div>
       </div>
     </section>
     <section class="card barra"><div class="giorni" id="giorni" role="group" aria-label="I prossimi giorni"></div><button class="sm" id="goFix" style="display:none">Risistema la giornata</button></section>
@@ -316,7 +335,7 @@ input[type=date]{font:inherit;color:var(--text);background:var(--bg);border:1px 
     <section class="card rotta" id="rotta" aria-label="Rotta della settimana"><div><div class="capo"><h2>Rotta della settimana</h2><button class="link" id="revGo">Fai la revisione della settimana</button></div><div class="tris" id="tris"></div></div><div class="mese"><h2 id="meseT"></h2><div id="mese"></div></div></section>
     <div class="basso">
         <section class="card"><div class="capo"><h2>I tuoi pomodori</h2><span class="dx" id="giornoSay" aria-live="polite"></span></div><div class="mattoni" id="mattoni"></div></section>
-        <section class="card"><div class="capo" style="align-items:center"><h2>Dove va il tuo tempo</h2><span class="scelta"><button data-tempo="1">Oggi</button><button data-tempo="7">7 giorni</button></span></div><div class="voci" id="voci"></div>
+        <section class="card"><div class="capo" style="align-items:center"><h2>Dove va il tuo tempo</h2><span class="scelta scorre"><button data-tempo="1">Oggi</button><button data-tempo="7">7 giorni</button></span></div><div class="voci" id="voci"></div>
           <div id="logWrap"><button class="fold donefold" data-fold="log">Tempo registrato oggi <span id="nLog"></span></button>
           <div id="logBody"><p class="p12" style="margin:6px 0 0">Se un pomodoro è finito all’attività sbagliata, scegli quella giusta.</p><div id="logList"></div></div></div></section>
     </div>
@@ -437,8 +456,13 @@ input[type=date]{font:inherit;color:var(--text);background:var(--bg);border:1px 
 <dialog id="updBox"><h3 id="updTitle"></h3><p style="margin:0">Kairos scarica la nuova versione, la installa e si riapre da sola. Attività e statistiche restano.</p><button class="sm" id="updNo">Più tardi</button> <button class="sm ok" id="updYes">Aggiorna e riapri</button></dialog>
 
 <script>
+/* Motion 15.0.4, Copyright (c) 2024 Motion B.V., licenza MIT (Support/Motion-MIT.txt). Solo animate (motion/mini) e spring, ricavati con esbuild. */
+var Motion=(()=>{var z=Object.defineProperty;var Le=Object.getOwnPropertyDescriptor;var We=Object.getOwnPropertyNames;var _e=Object.prototype.hasOwnProperty;var Ke=(e,t)=>{for(var o in t)z(e,o,{get:t[o],enumerable:!0})},je=(e,t,o,r)=>{if(t&&typeof t=="object"||typeof t=="function")for(let i of We(t))!_e.call(e,i)&&i!==o&&z(e,i,{get:()=>t[i],enumerable:!(r=Le(t,i))||r.enumerable});return e};var ze=e=>je(z({},"__esModule",{value:!0}),e);var st={};Ke(st,{animate:()=>fe,spring:()=>oe});var N=class{constructor(t){this.stop=()=>{for(let r of this.animations)r.stop()};let o=new Set;for(let r of t)r&&o.add(r.grouped||r);this.animations=[...o]}get finished(){return Promise.all(this.animations.map(t=>t.finished))}getAll(t){return this.animations[0][t]}attachTimeline(t){let o=this.animations.map(r=>r.attachTimeline(t));return()=>{o.forEach((r,i)=>{r&&r(),this.animations[i].stop()})}}get time(){return this.getAll("time")}set time(t){for(let o of this.animations)o.time=t}get speed(){return this.getAll("speed")}set speed(t){for(let o of this.animations)o.speed=t}get state(){return this.getAll("state")}get startTime(){return this.getAll("startTime")}get duration(){return de(this.animations,"duration")}get iterationDuration(){return de(this.animations,"iterationDuration")}play(){for(let t of this.animations)t.play()}pause(){for(let t of this.animations)t.pause()}cancel(){for(let t of this.animations)t.cancel()}complete(){for(let t of this.animations)t.complete()}};function de(e,t){let o=0;for(let r=0;r<e.length;r++){let i=e[r][t];i!==null&&i>o&&(o=i)}return o}var B=class extends N{then(t,o){return this.finished.finally(t).then(()=>{})}};var q=(e,t,o)=>o>t?t:o<e?e:o;var H={};function $(e){let t;return()=>(t===void 0&&(t=e()),t)}var U=e=>e;var v=e=>e*1e3,V=e=>e/1e3;var Z=e=>Array.isArray(e)&&typeof e[0]=="number";var D={delta:0,timestamp:0,isProcessing:!1};var O;function qe(){O=void 0}var J={now:()=>(O===void 0&&J.set(D.isProcessing||H.useManualTiming?D.timestamp:performance.now()),O),set:e=>{O=e,queueMicrotask(qe)}};var F=e=>e.startsWith("--");function xe(e,t,o){F(t)?e.style.setProperty(t,o):e.style[t]=o}var he=(e,t,o)=>e.animate(t,o);function ge(e,{repeat:t,repeatType:o="loop"},r,i=1){let n,s,u=0;for(let l=0;l<e.length;l++){let c=e[l];c!==null&&(u++||(n=c),s=c)}let m=i<0||t&&o!=="loop"&&t%2===1?0:u-1;return!m||r===void 0?m?s:n:r}var G=(e,t,o=10)=>{let r="",i=Math.max(Math.round(t/o),2);for(let n=0;n<i;n++)r+=Math.round(e(n/(i-1))*1e4)/1e4+", ";return`linear(${r.substring(0,r.length-2)})`};function k(e,t=50,o=2e4,r){let i=0,n=e.next(i);for(r?.push(n.value);!n.done&&i<o;)i+=t,n=e.next(i),r?.push(n.value);return i>=o?1/0:i}function ye(e,t=100,o){let{keyframes:r,velocity:i}=e,n=r&&r[r.length-1]-r[0],s=o({...e,velocity:i&&n?i*t/n:i,keyframes:[0,t]}),u=Math.min(k(s),2e4);return{type:"keyframes",ease:x=>s.next(u*x).value/t,duration:V(u)}}var Se=100,Te=10,He=1,$e=800,be=.3,Ue=.3,Ze=.01,Je=2,Qe=.005,Xe=.5,Ye=.01,et=10,ve=.05,Me=e=>e<0?1/Math.max(1+e,ve):Math.max(1-e,ve);function Ee(e,t){if(!(e>1))return 1;let o=Math.sqrt(e*e-1),r=e-o,i=e+o,n=2*o*Math.exp(-t)*(1+t);return De(s=>i*Math.exp(-r*s)-r*Math.exp(-i*s)-n,s=>Math.exp(-i*s)-Math.exp(-r*s),t)/t}function ee(e,t){return e*Math.sqrt(1-t*t)}var tt=12;function De(e,t,o){let r=o;for(let i=1;i<tt;i++)r=r-e(r)/t(r);return r}var X=.001;function ot({duration:e=$e,bounce:t=be}){let o,r,i=Me(t);e=q(Ye,et,V(e)),i<1?(o=m=>{let l=m*i,c=l*e,d=ee(m,i),h=Math.exp(-c);return X-l/d*h},r=m=>{let c=m*i*e,d=i*i*m*m*e,h=Math.exp(-c),y=ee(m*m,i);return(-o(m)+X>0?-1:1)*-d*h/y}):(o=m=>{let l=Math.exp(-m*e),c=m*e+1;return-X+l*c},r=m=>{let l=Math.exp(-m*e),c=-m*(e*e);return l*c});let n=5/e,s=De(o,r,n),u=s*Ee(i,s*e),x=u*u;return{stiffness:x,damping:i*2*Math.sqrt(x),duration:v(e)}}var te=(e,t)=>(t?e>=0:e>0)&&e<1/0;function Y(e,t){if(te(e,t))return e}function Ae(e){let t=Y(e.stiffness),o=Y(e.damping,!0),r=Y(e.mass),i={...e,stiffness:t??Se,damping:o??Te,mass:r??He,isResolvedFromDuration:!1,isTimeDefined:(t??o??r)===void 0&&(e.duration!==void 0||e.bounce!==void 0)};if(i.isTimeDefined){if(e.visualDuration){let n=Me(e.bounce||0),s=2*Math.PI/(e.visualDuration*1.2)*Ee(n,2*Math.PI/1.2);i.stiffness=s*s,i.damping=2*n*Math.sqrt(i.stiffness)}else Object.assign(i,ot(i)),i.isResolvedFromDuration=!0;(!te(i.stiffness)||!te(i.damping,!0))&&(i.stiffness=Se,i.damping=Te)}return i}function Ve(e=Ue,t=be){let o=typeof e!="object"?{visualDuration:e,keyframes:[0,1],bounce:t}:e,r=o.keyframes[0],i=o.keyframes[o.keyframes.length-1],n={done:!1,value:r},{stiffness:s,damping:u,mass:x,duration:m,isResolvedFromDuration:l,isTimeDefined:c}=Ae(o),d=p=>l?0:-V(p),h=u/(2*Math.sqrt(s*x)),y=V(Math.sqrt(s/x)),g=h*y,f={target:i,delta:i-r,velocity:d(o.velocity)||0,restSpeed:0,restDelta:0},ce=()=>{let p=Math.abs(f.delta)<5;f.restSpeed=o.restSpeed||(p?Ze:Je),f.restDelta=o.restDelta||(p?Qe:Xe)};ce();let I,A,P;if(h<1){let p=ee(y,h),a={A:0,sinC:0,cosC:0,t:-1,env:0,sin:0,cos:0};P=()=>{a.A=(f.velocity+g*f.delta)/p,a.sinC=g*a.A+f.delta*p,a.cosC=g*f.delta-a.A*p};let b=S=>{S!==a.t&&(a.t=S,a.env=Math.exp(-g*S),a.sin=Math.sin(p*S),a.cos=Math.cos(p*S))};I=S=>(b(S),f.target-a.env*(a.A*a.sin+f.delta*a.cos)),A=S=>(b(S),a.env*(a.sinC*a.sin+a.cosC*a.cos))}else if(h===1){let p={C:0};P=()=>{p.C=f.velocity+y*f.delta},I=a=>f.target-Math.exp(-y*a)*(f.delta+p.C*a),A=a=>Math.exp(-y*a)*(y*p.C*a-f.velocity)}else{let p=y*Math.sqrt(h*h-1),a=g-p,b=g+p,S=p<1||c?1/0:300/p,w=(T,j)=>Math.exp(j>S?(g-T)*S-g*j:-T*j),E={S:0,F:0};P=()=>{let T=(f.velocity+g*f.delta)/p;E.S=(f.delta+T)/2,E.F=(f.delta-T)/2},I=T=>f.target-E.S*w(a,T)-E.F*w(b,T),A=T=>a*E.S*w(a,T)+b*E.F*w(b,T)}P();let ue=l&&m||null,R={calculatedDuration:ue,retarget:(p,a)=>{f.target=p[p.length-1],f.delta=f.target-p[0],f.velocity=d(a),o.restSpeed&&o.restDelta||ce(),R.calculatedDuration=ue,n.done=!1,P()},velocity:p=>v(A(p)),next:p=>{let a=I(p);if(l)n.done=p>=m;else{let b=v(A(p));n.done=Math.abs(b)<=f.restSpeed&&Math.abs(f.target-a)<=f.restDelta}return n.value=n.done?f.target:a,n},toString:()=>{let p=Math.min(k(R),2e4),a=G(b=>R.next(p*b).value,p,30);return p+"ms "+a}};return R}var oe=Object.assign(Ve,{applyToOptions:e=>{let t=ye(e,100,Ve);return e.ease=t.ease,e.duration=v(t.duration),e.type="keyframes",e}});function rt(e,t){return{kind:e,animation:t,timestamp:J.now(),frameTimestamp:D.timestamp,frameIsProcessing:D.isProcessing}}function Pe(e,t,o){let r=globalThis.__MOTION_INSPECT__;if(r)try{r({...rt("animation-start",e),options:o?{...t,...o}:t})}catch{}}var L=class{constructor(){this.isResolved=!1}get finished(){return this._finished||(this._finished=this.isResolved?Promise.resolve():new Promise(t=>{this._resolve=t}))}updateFinished(){this._finished=this._resolve=void 0,this.isResolved=!1}notifyFinished(){this.isResolved=!0,this._resolve?.()}then(t,o){return this.finished.then(t,o)}};var Be={};function W(e,t){let o=$(e);return()=>Be[t]??o()}var Ce=W(()=>window.ScrollTimeline!==void 0,"scrollTimeline");function re(e){for(let t=1;t<e.length;t++)e[t]??(e[t]=e[t-1])}var M=([e,t,o,r])=>`cubic-bezier(${e}, ${t}, ${o}, ${r})`;var ie={linear:"linear",ease:"ease",easeIn:"ease-in",easeOut:"ease-out",easeInOut:"ease-in-out",circIn:M([0,.65,.55,1]),circOut:M([.55,0,1,.45]),backIn:M([.31,.01,.66,-.59]),backOut:M([.33,1.53,.69,.99])};var _=W(()=>{try{document.createElement("div").animate({opacity:0},{easing:"linear(0, 1)"})}catch{return!1}return!0},"linearEasing");function ne(e,t){if(e)return typeof e=="function"?_()?G(e,t):"ease-out":Z(e)?M(e):Array.isArray(e)?e.map(o=>ne(o,t)||ie.easeOut):ie[e]}function Ie(e,t,o,{delay:r=0,duration:i=300,repeat:n=0,repeatType:s,ease:u="easeOut",times:x}={},m){let l={[t]:o};x&&(l.offset=x);let c=ne(u,i);Array.isArray(c)&&(l.easing=c);let d={delay:r,duration:i,easing:Array.isArray(c)?"linear":c,fill:"both",iterations:n+1,direction:s==="reverse"?"alternate":"normal"};return m&&(d.pseudoElement=m),he(e,l,d)}function Re(e){return typeof e=="function"&&"applyToOptions"in e}function we({type:e,...t}){return Re(e)&&_()?e.applyToOptions(t):(t.duration??(t.duration=300),t.ease??(t.ease="easeOut"),t)}var C=class extends L{constructor(t){if(super(),this.finishedTime=null,this.isStopped=!1,this.manualStartTime=null,!t)return;let{element:o,name:r,keyframes:i,pseudoElement:n,allowFlatten:s=!1,finalKeyframe:u,onComplete:x}=t;this.isPseudoElement=!!n,this.allowFlatten=s,this.options=t,typeof process<"u";let m=we(t);this.animation=Ie(o,r,i,m,n),m.autoplay===!1&&this.animation.pause(),this.animation.onfinish=this.onFinish=()=>{if(this.animation.onfinish=null,this.finishedTime=this.time,!n){let l=ge(i,this.options,u,this.speed);this.updateMotionValue?.(l),xe(o,r,l),this.animation.cancel()}x?.(),this.notifyFinished()},Pe(this,t,m)}play(){this.isStopped||(this.manualStartTime=null,this.animation.onfinish=this.onFinish,this.animation.play(),this.state==="finished"&&this.updateFinished())}pause(){this.animation.pause()}complete(){this.isStopped||(this.animation.onfinish=this.onFinish),this.animation.finish?.()}cancel(){this.animation.onfinish=null;try{this.animation.cancel()}catch{}}stop(){this.isStopped||(this.isStopped=!0,!(this.state==="idle"||this.finishedTime!==null)&&(this.updateMotionValue?this.updateMotionValue():this.commitStyles(),this.isPseudoElement||this.cancel()))}commitStyles(){let t=this.options?.element;!this.isPseudoElement&&t?.isConnected&&this.animation.commitStyles?.()}get duration(){let t=this.animation.effect?.getComputedTiming?.().duration||0;return V(Number(t))}get iterationDuration(){let{delay:t=0}=this.options||{};return this.duration+V(t)}get time(){return V(Number(this.animation.currentTime)||0)}set time(t){let o=this.finishedTime!==null;this.manualStartTime=null,this.finishedTime=null,this.animation.currentTime=v(t),o&&(this.animation.pause(),this.updateFinished())}get speed(){return this.animation.playbackRate}set speed(t){t<0&&(this.finishedTime=null),this.animation.playbackRate=t}get state(){return this.finishedTime!==null?"finished":this.animation.playState}get startTime(){return this.manualStartTime??Number(this.animation.startTime)}set startTime(t){this.manualStartTime=this.animation.startTime=t}attachTimeline({timeline:t,onAttach:o,observe:r}){return this.allowFlatten&&this.animation.effect?.updateTiming({easing:"linear"}),this.animation.onfinish=this.onFinish=null,t&&Ce()?(this.animation.timeline=t,o?.(this.animation),U):r(this)}};var Ne=new WeakMap,ae=(e,t="")=>`${e}:${t}`;function se(e){let t=Ne.get(e);return t||(t=new Map,Ne.set(e,t)),t}function Oe(e,t){if(e?.inherit&&t){let{inherit:o,...r}=e;return{...t,...r}}return e}function me(e,t){let o=e?.[t]??e?.default??e;return o!==e?Oe(o,e):o}var Fe=new Set(["borderWidth","borderTopWidth","borderRightWidth","borderBottomWidth","borderLeftWidth","borderRadius","borderTopLeftRadius","borderTopRightRadius","borderBottomRightRadius","borderBottomLeftRadius","width","maxWidth","height","maxHeight","top","right","bottom","left","inset","insetBlock","insetBlockStart","insetBlockEnd","insetInline","insetInlineStart","insetInlineEnd","padding","paddingTop","paddingRight","paddingBottom","paddingLeft","paddingBlock","paddingBlockStart","paddingBlockEnd","paddingInline","paddingInlineStart","paddingInlineEnd","margin","marginTop","marginRight","marginBottom","marginLeft","marginBlock","marginBlockStart","marginBlockEnd","marginInline","marginInlineStart","marginInlineEnd","fontSize","backgroundPositionX","backgroundPositionY"]);function pe(e,t){for(let o=0;o<e.length;o++)typeof e[o]=="number"&&Fe.has(t)&&(e[o]=e[o]+"px")}var Ge={};function le(e,t,o){if(e==null)return[];if(e instanceof EventTarget)return[e];if(typeof e=="string"){let r=t?t.current:Ge.current?.root||document,i=o?.[e]??r.querySelectorAll(e);return i?Array.from(i):[]}return Array.from(e).filter(r=>r!=null)}function K(e,t){let o=window.getComputedStyle(e);return F(t)?o.getPropertyValue(t):o[t]}function ke(e,t,o,r){let i=[];return it(i,e,t,o,r),nt(i)}function it(e,t,o,r,i){if(t==null)return;let n=le(t,i),s=n.length;typeof process<"u";for(let u=0;u<s;u++){let x=n[u],m={...r};typeof m.delay=="function"&&(m.delay=m.delay(u,s));for(let l in o){let c=o[l];Array.isArray(c)||(c=[c]);let d={...me(m,l)};d.duration&&(d.duration=v(d.duration)),d.delay&&(d.delay=v(d.delay));let h=se(x),y=ae(l,d.pseudoElement||""),g=h.get(y);g&&g.stop(),e.push({map:h,key:y,unresolvedKeyframes:c,options:{...d,element:x,name:l,allowFlatten:!m.type&&!m.ease}})}}}function nt(e){for(let o=0;o<e.length;o++){let{unresolvedKeyframes:r,options:i}=e[o],{element:n,name:s,pseudoElement:u}=i;!u&&r[0]===null&&(r[0]=K(n,s)),re(r),pe(r,s),!u&&r.length<2&&r.unshift(K(n,s)),i.keyframes=r}let t=[];for(let o=0;o<e.length;o++){let{map:r,key:i,options:n}=e[o],s=new C(n);r.set(i,s),s.finished.finally(()=>r.delete(i)),t.push(s)}return t}var at=e=>{function t(o,r,i){return new B(ke(o,r,i,e))}return t},fe=at();return ze(st);})();
+</script>
+<script>
 // Versione standard: grande cambiamento . novità . correzione. Aggiornare anche Info.plist
 const VERSIONS = [
+  ['6.1.0','30 dicembre 2026','Kairos si muove con te: quando sposti, completi o aggiungi un’attività la vedi scivolare al suo posto, e le altre le fanno spazio. Le voci si aprono e si chiudono con dolcezza, e passando dal pomodoro alla pausa i colori sfumano. Gli avvisi, con Annulla, ora compaiono in basso e non spostano più la pagina. Mentre ti concentri non si muove niente. Se sul Mac è attivo «Riduci movimento», le animazioni si spengono.'],
   ['6.0.0','30 dicembre 2026','Una pagina sola per la giornata: Attività non c’è più, è tutto in Oggi. Clicca una voce in mattina, pomeriggio o sera e si apre lì sotto tutto quello che puoi farci: iniziarla, cambiare pomodori, giorno e ora, darle importanza, dividerla in passi, eliminarla. Vale anche per gli impegni, il tempo per te e le attività già fatte. Proposte e Svuota mente stanno sotto le fasce. Le attività a un’ora fissa non si accavallano più con il Calendario: si spostano da sole e ti dicono perché. E se sposti o allunghi un’attività di Kairos nell’app Calendario, Kairos la segue.'],
   ['5.2.0','29 dicembre 2026','In alto c’è l’icona del feedback, il piccolo insetto come in MB21. Scrivi cosa non funziona, cosa non capisci o un’idea: puoi aggiungere una foto di Kairos o uno screenshot copiato. I feedback restano sul tuo Mac, nella cartella Kairos, e si guardano tutti insieme per il prossimo aggiornamento.'],
   ['5.1.1','29 dicembre 2026','Un’attività divisa in passi tiene sempre il suo titolo, con il passo del momento scritto sotto, in tutte le pagine. Resta anche al suo posto nella fascia e alla sua ora, quando la dividi e quando passi al passo dopo. Le attività che avevi già diviso si sistemano da sole.'],
@@ -803,7 +827,7 @@ function dropOn(what, f, before, ev, k=S.day){
   moveTo(what.t, f, before);
 }
 let aperta = null; // attività, proposta o impegno con i comandi in vista
-const toggleOpen = (li, id) => { const on = aperta!==id; aperta = on ? id : null; document.querySelectorAll('.apri').forEach(x=>x.classList.remove('apri')); if(on){ li.classList.add('apri'); li.scrollIntoView({block:'nearest'}); } };
+const toggleOpen = (li, id) => { const prima = foto(), on = aperta!==id; aperta = on ? id : null; document.querySelectorAll('.apri').forEach(x=>x.classList.remove('apri')); if(on){ li.classList.add('apri'); li.scrollIntoView({block:'nearest', behavior:fermo() ? 'auto' : 'smooth'}); } muovi(prima); };
 // I comandi dentro una voce, divisi per domanda: quanto, quando, quanto conta
 const gruppo = (label, ...what) => { const g = el('div','gr'); if(label) g.append(el('span','gl',label)); g.append(...what.filter(Boolean)); return g; };
 
@@ -837,7 +861,7 @@ function matita(li, nm, t){
 }
 
 function rowTask(t){
-  const li = el('li','att task'+(t.id===(panelTask || S.currentTask) ? ' cur' : '')+(waiting(t) ? ' wait' : '')+(aperta===t.id ? ' apri' : '')), s = slots.get(t);
+  const li = el('li','att task'+(t.id===(panelTask || S.currentTask) ? ' cur' : '')+(waiting(t) ? ' wait' : '')+(aperta===t.id ? ' apri' : '')), s = slots.get(t); li.dataset.mk = segno(t);
   if(t.at==null) li.dataset.id = t.id;
   const chk = el('button','chk'), box = el('div','nmbox'), nm = el('span','nm',t.name), sub = el('div','sub'), w = whenButton(t);
   chk.title = 'Segna come completata'; chk.setAttribute('aria-label','Completa '+t.name);
@@ -890,14 +914,14 @@ function removeTask(t){
 function rowEvent(i, fermo){ // fermo: di un altro giorno, si guarda e basta
   const id = i.life ? 'me:'+i.id : i.key, li = el('li','att ev'+(i.life ? ' me' : '')+(!fermo && id && aperta===id ? ' apri' : '')), box = el('div','nmbox'), sub = el('div','sub',`${hm(i.a)}–${hm(i.b)} · ${i.life ? 'tempo per me' : 'dal Calendario'}`);
   li.innerHTML = i.life ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7.500-4.600-7.500-10A4.200 4.200 0 0 1 12 7.500 4.200 4.200 0 0 1 19.500 10c0 5.400-7.500 10-7.500 10z"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg>';
-  box.append(el('span','nm',i.name), sub); li.append(box); li.evento = i.life ? null : i; if(fermo) return li;
+  if(!fermo && id) li.dataset.mk = 'c:'+id; box.append(el('span','nm',i.name), sub); li.append(box); li.evento = i.life ? null : i; if(fermo) return li;
   const c = el('div','strum2'), l = i.life && S.life.find(x=>x.id===i.id); c.onclick = e => e.stopPropagation();
   if(l) c.append(rigaMomento(l)); else if(!i.life) c.append(gruppo('Adesso è solo tempo occupato', pill('Usa il pomodoro', () => pomOn(i.name), ' ok')));
   li.append(c); li.title = i.life ? 'Clicca per cambiarlo' : 'Clicca per scegliere se usare il pomodoro'; li.onclick = () => toggleOpen(li, id); return li;
 }
 function rowDone(f){
   const id = 'ok:'+f.id, li = el('li','att done'+(aperta===id ? ' apri' : '')), chk = el('button','chk','✓'), box = el('div','nmbox'), min = S.log.filter(l=>l.task===f.id && dayKey(l.t)===S.day).reduce((a,l)=>a+l.min,0);
-  chk.disabled = !f.task; chk.title = 'Togli la spunta'; chk.setAttribute('aria-label','Riapri '+f.name); chk.onclick = e => { e.stopPropagation(); setCompleted(f.task, false); };
+  li.dataset.mk = segno(f.task || f); chk.disabled = !f.task; chk.title = 'Togli la spunta'; chk.setAttribute('aria-label','Riapri '+f.name); chk.onclick = e => { e.stopPropagation(); setCompleted(f.task, false); };
   box.append(el('span','nm',f.name)); if(f.passo) box.append(el('div','passo',f.passo)); box.append(el('div','sub',(f.t ? 'fatta alle '+hm(minOf(f.t)) : 'fatta')+(min ? ' · '+hours(min) : ''))); li.append(el('span','grip'), chk, box);
   const c = el('div','strum2'), w = el('button','len',min ? hours(min) : 'aggiungi tempo'), cnt = el('span','cnt'); c.onclick = e => e.stopPropagation(); w.title = 'Clicca per scrivere quanti minuti ci hai messo';
   w.onclick = () => {
@@ -971,7 +995,7 @@ function renderTasks(){ renderFasce(); renderGiorni(); renderTre(); renderAvanti
 // ----- svuota mente -----
 function renderPens(){
   $('penList').replaceChildren(...S.pens.map(p=>{
-    const d = el('div','pen'+(aperta===p.id ? ' apri' : '')), n = el('button','pn',p.text), x = el('button','x','×'), c = el('div','strum2'); x.title = 'Elimina'; x.setAttribute('aria-label','Elimina '+p.text);
+    const d = el('div','pen'+(aperta===p.id ? ' apri' : '')), n = el('button','pn',p.text), x = el('button','x','×'), c = el('div','strum2'); d.dataset.mk = 'n:'+p.id; x.title = 'Elimina'; x.setAttribute('aria-label','Elimina '+p.text);
     n.onclick = () => toggleOpen(d, p.id); x.onclick = () => { S.pens = S.pens.filter(y=>y!==p); save(); render(); toast('Pensiero eliminato.', 'Annulla', () => { S.pens.unshift(p); save(); render(); }); };
     c.append(...scelte().map(f=>pill('In '+f.name.toLowerCase(), () => dropOn({pen:p}, f.id)))); d.append(el('span','grip','⋮⋮'), n, x, c); draggable(d, {pen:p}); return d; }));
   if(!S.pens.length) $('penList').append(el('p','empty','Mente libera.'));
@@ -1376,7 +1400,7 @@ function renderPlan(){
   const list = propList();
   if(!list.length) box.innerHTML = '<div class="empty">Nessuna proposta in attesa.</div>';
   list.slice(0, showAll ? undefined : 8).forEach(p=>{
-    const d = el('div','prop'+(aperta===p.src.key ? ' apri' : '')), top = el('div','top'), box = el('div','nmbox'), n = el('button','pn',p.name), s = slots.get(p), c = el('div','strum2'), cnt = el('span','cnt'), acts = el('div','acts');
+    const d = el('div','prop'+(aperta===p.src.key ? ' apri' : '')); d.dataset.mk = segno(p); const top = el('div','top'), box = el('div','nmbox'), n = el('button','pn',p.name), s = slots.get(p), c = el('div','strum2'), cnt = el('span','cnt'), acts = el('div','acts');
     box.append(n, el('div','src',`${p.from}${p.late ? ' · in ritardo' : ''} · ${pomodori(p.est)}${p.at!=null ? ', alle '+hm(p.at) : ''}`)); top.append(el('span','grip','⋮⋮'), box); n.onclick = () => toggleOpen(d, p.src.key);
     const b = (x,k,say) => { const z = el('button','est',x); z.title = say; z.onclick = () => setEst(p,k); return z; };
     cnt.append(b('−',-1,'Un pomodoro in meno'), `${p.est} 🍅`, b('+',1,'Un pomodoro in più'), lenButton(p)); c.append(cnt, whenButton(p), ...prioButtons(p));
@@ -1844,7 +1868,7 @@ function renderGiorni(){
       b.onclick = () => { S.ui.tre = true; primoGiorno = n; save(); render(); }; lasciaSu(b, P.k); row.append(b);
     }
     if(sotto){ box.replaceChildren(el('span','','Lascia qui per spostarla a un altro giorno'), row); continue; }
-    const v = el('div','scelta'); for(const [x,l] of [[false,'Oggi'],[true,'3 giorni']]){ const b = el('button','',l); b.setAttribute('aria-pressed', !!S.ui.tre===x); b.onclick = () => { S.ui.tre = x; primoGiorno = 0; save(); render(); }; v.append(b); }
+    const v = el('div','scelta scorre'); for(const [x,l] of [[false,'Oggi'],[true,'3 giorni']]){ const b = el('button','',l); b.setAttribute('aria-pressed', !!S.ui.tre===x); b.onclick = () => { S.ui.tre = x; primoGiorno = 0; save(); render(); }; v.append(b); }
     box.replaceChildren(row, v);
   }
 }
@@ -1881,7 +1905,7 @@ function campoData(k, name, run){
 }
 // Una riga di un giorno che deve venire (o dell'elenco «Più avanti», con la data)
 function rigaGiorno(q, k, elenco){
-  const {t, tipo} = q, id = (elenco ? 'e:' : '')+tipo+q.id+k, li = el('li','att fut '+tipo+(aperta===id ? ' apri' : '')+(q.segs || elenco ? '' : ' no')), box = el('div','nmbox'), c = el('div','strum2'), rem = t.src?.kind==='rem';
+  const {t, tipo} = q, id = (elenco ? 'e:' : '')+tipo+q.id+k, li = el('li','att fut '+tipo+(aperta===id ? ' apri' : '')+(q.segs || elenco ? '' : ' no')), box = el('div','nmbox'), c = el('div','strum2'), rem = t.src?.kind==='rem'; li.dataset.mk = (elenco ? 'e:' : '')+(tipo==='passo' ? 'q:'+q.x.id : segno(t))+(tipo==='ogni' || tipo==='riprende' ? k : '');
   const info = [elenco && (k ? cap1(nomeGiorno(k)) : 'Senza data'), !elenco && !q.segs && 'Non ci sta', q.at!=null && 'alle '+hm(q.at), `${q.est} da ${q.F} min`, tipo==='ogni' && 'ogni giorno', tipo==='riprende' && 'riprende', (tipo==='rem' || tipo==='attesa') && !elenco && 'da confermare'].filter(Boolean);
   box.append(el('span','nm',q.name)); if(tipo==='passo') box.append(el('div','passo',`Passo ${q.i+1} di ${q.p.passi.length}: ${q.x.name}`)); box.append(el('div','sub',info.join(' · ')));
   if(tipo==='ogni' || tipo==='riprende'){ li.append(el('span','grip'), box); li.title = tipo==='ogni' ? 'Si ripete ogni giorno: si cambia da oggi' : 'Riprende da sola'; return li; }
@@ -2195,8 +2219,9 @@ function renderWeek(){
 }
 // ---------- la schermata: sezioni, giorno e sera ----------
 function vai(v){
-  document.body.dataset.vista = v; document.querySelectorAll('[data-vai]').forEach(b=>v===b.dataset.vai ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
-  scrollTo(0,0); render(); fbDove();
+  const da = document.body.dataset.vista; document.body.dataset.vista = v; document.querySelectorAll('[data-vai]').forEach(b=>v===b.dataset.vai ? b.setAttribute('aria-current','page') : b.removeAttribute('aria-current'));
+  scrollTo(0,0); foto.no = da!==v; render(); foto.no = false; fbDove();
+  if(da && da!==v) anima(document.querySelector('.vista.'+v), {opacity:[0,1], transform:['translateY(10px)','none']});
 }
 document.querySelectorAll('[data-vai]').forEach(b=>b.onclick = () => vai(b.dataset.vai));
 // Di sera (dalle 18 alle 6) i colori diventano caldi e scuri. Il pulsante vale fino a domani, le Impostazioni per sempre.
@@ -2206,7 +2231,7 @@ function renderTema(){
   if(renderTema.last===sera) return; renderTema.last = sera;
   $('temaBtn').innerHTML = (sera ? '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.200"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.400 1.400M17 17l1.400 1.400M18.400 5.600L17 7M7 17l-1.400 1.400"/></svg>' : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.500A8.200 8.200 0 0 1 9.500 4a8.200 8.200 0 1 0 10.500 10.500z"/></svg>')+(sera ? 'Vedi di giorno' : 'Vedi di sera');
 }
-$('temaBtn').onclick = () => { S.ui.tema = {day:S.day, sera:!diSera()}; save(); render(); };
+$('temaBtn').onclick = () => { const cambia = () => { S.ui.tema = {day:S.day, sera:!diSera()}; save(); render(); }; if(document.startViewTransition && !fermo()) document.startViewTransition(cambia); else cambia(); };
 $('aspetto').value = S.ui.aspetto; $('aspetto').onchange = () => { S.ui.aspetto = $('aspetto').value; delete S.ui.tema; save(); render(); };
 
 // ---------- la giornata in alto ----------
@@ -2298,7 +2323,7 @@ function renderHero(){
   document.querySelectorAll('[data-fold]').forEach(f=>f.setAttribute('aria-expanded', S.ui[f.dataset.fold]));
 }
 // Anello di 60 tacche: si spengono man mano che il tempo passa
-$('tacche').innerHTML = Array.from({length:60},(_,i)=>{ const g = (i+.5)*6*Math.PI/180, p = r => `${(135+r*Math.sin(g)).toFixed(1)},${(135-r*Math.cos(g)).toFixed(1)}`.split(','), [a,b] = p(106), [c,d] = p(128); return `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`; }).join('');
+$('tacche').innerHTML = Array.from({length:60},(_,i)=>{ const g = (i+.5)*6*Math.PI/180, p = r => `${(135+r*Math.sin(g)).toFixed(1)},${(135-r*Math.cos(g)).toFixed(1)}`.split(','), [a,b] = p(106), [c,d] = p(128); return `<line style="--i:${i}" x1="${a}" y1="${b}" x2="${c}" y2="${d}"/>`; }).join('');
 function renderRing(t){
   const every = S.settings.every, pos = T.count % every, togo = every-pos, brk = T.mode!=='focus';
   $('nResta').textContent = T.endAt ? 'restano' : T.remaining!=null ? 'in pausa' : 'durata';
@@ -2406,13 +2431,75 @@ $('repeat').value = S.settings.repeat; $('repeat').onchange = () => { S.settings
 $('testFocus').onclick = () => playSound('focus');
 $('testBreak').onclick = () => playSound('break');
 
+// ---------- movimento ----------
+// Ogni render() rifà le righe da capo: per farle scorrere si guarda dov'erano prima, dove sono adesso, e si anima solo la
+// differenza (transform, clip-path e opacity: la pagina non si ricalcola). Con «Riduci movimento» del Mac o dell'iPhone tutto cambia subito.
+const CALMA = matchMedia('(prefers-reduced-motion: reduce)'), fermo = () => CALMA.matches || document.hidden;
+const POSA = {type:Motion.spring, visualDuration:.28, bounce:0}, SCATTO = {type:Motion.spring, visualDuration:.25, bounce:.45};
+const segno = t => t.src ? 's:'+t.src.key : 't:'+t.id; // resta lo stesso da proposta ad attività a fatta
+const MOSSI = '.oggi>.barra,#tasks,#tre,.banco,.banco>.card,#giornata,#rotta,.basso,.fascia,.gtesta,.fascia>.agg,.fascia>.mezzo,.vista.oggi [data-mk]';
+const nomeMosso = (e, i) => e.dataset.mk || e.id || (e.closest('.fascia') ? 'f:'+e.closest('.fascia').parentNode.id+e.closest('.fascia').dataset.f+(e.closest('.fascia').dataset.k||'')+(e.matches('.agg,.mezzo') ? e.className : '') : 'b:'+e.className.split(' ').slice(0,2)+(e.classList.contains('gtesta') ? i : ''));
+const inMoto = new Map(); // elemento → animazioni in corso
+function anima(e, kf, opt=POSA){
+  if(!e || fermo()) return; const a = Motion.animate(e, kf, opt), l = inMoto.get(e) || []; l.push(a); inMoto.set(e, l);
+  a.finished.then(() => { if(inMoto.get(e)!==l) return; l.splice(l.indexOf(a),1); for(const k in kf) e.style[k] = ''; if(!l.length) inMoto.delete(e); });
+}
+function smetti(e){ const l = inMoto.get(e); if(!l) return; inMoto.delete(e); l.forEach(a=>a.cancel()); }
+let presa = null, mollata = null; // trascinando: la riga e dove l'ha presa, poi dove l'ha lasciata. Da lì scivola al suo posto
+document.addEventListener('dragstart', e => { const r = e.target.closest?.('[data-mk]')?.getBoundingClientRect(); presa = r && {k:e.target.closest('[data-mk]').dataset.mk, x:e.clientX-r.left, y:e.clientY-r.top}; }, true);
+document.addEventListener('drop', e => { mollata = presa && {k:presa.k, x:e.clientX-presa.x+scrollX, y:e.clientY-presa.y+scrollY, t:performance.now()}; }, true);
+const mossi = () => { const m = new Map(); document.querySelectorAll(MOSSI).forEach((e,i)=>{ const k = nomeMosso(e, i); if(!m.has(k) && e.offsetParent) m.set(k, e); }); return m; };
+const giorniVisti = () => S.ui.tre ? 'tre'+primoGiorno : 'oggi';
+function foto(){
+  if(foto.no || fermo() || document.body.dataset.vista!=='oggi') return null;
+  const p = {pos:new Map(), giorni:foto.giorni, nome:$('nNow').textContent, att:$('gTasks').textContent, pom:$('gPom').textContent};
+  mossi().forEach((e,k)=>{ const r = e.getBoundingClientRect(); p.pos.set(k, {x:r.left+scrollX, y:r.top+scrollY, h:r.height, fatta:e.classList.contains('done'), sec:e.closest('.fascia')?.dataset.f, op:inMoto.has(e) ? +getComputedStyle(e).opacity : 1}); });
+  if(mollata && performance.now()-mollata.t<200 && p.pos.has(mollata.k)) Object.assign(p.pos.get(mollata.k), {x:mollata.x, y:mollata.y}); mollata = null;
+  return p;
+}
+function muovi(p){
+  foto.giorni = giorniVisti(); if(!p) return;
+  if(p.nome!==$('nNow').textContent && p.nome) anima($('nNow'), {opacity:[0,1], transform:['translateY(10px)','none']});
+  for(const [id,was] of [['gTasks',p.att],['gPom',p.pom]]) if(was && was!==$(id).textContent) anima($(id), {opacity:[.2,1], transform:['translateY(8px)','none']});
+  if(!p.pos.size) return;
+  if(p.giorni && p.giorni!==foto.giorni) return anima($(S.ui.tre ? 'tre' : 'tasks'), {opacity:[0,1], transform:['translateY(10px)','none']});
+  const ora = mossi(); [...inMoto.keys()].forEach(e=>{ if(e.matches(MOSSI)) smetti(e); }); // prima si ferma tutto, poi si misura
+  const posti = [...ora].map(([k,e])=>[k, e, e.getBoundingClientRect(), p.pos.get(k)]), nuove = posti.filter(([k,e,r,v])=>!v && e.dataset.mk).length, tot = new Map(), via = [];
+  for(const [k,e,r,v] of posti){
+    const [px,py] = tot.get(e.parentElement.closest(MOSSI)) || [0,0]; tot.set(e, [px,py]); // chi sta dentro si muove già con chi lo contiene
+    if(!v){ if(e.dataset.mk && nuove<=6) via.push([e, {opacity:[0,1], transform:['translateY(8px)','none']}]); continue; }
+    const x = v.x-r.left-scrollX, y = v.y-r.top-scrollY, vede = t => t<innerHeight && t+Math.max(r.height,v.h)>0, kf = {};
+    if((vede(r.top) || vede(v.y-scrollY)) && !(e.matches('.agg,.mezzo') && y-py>1)){ // il piede di una fascia che si accorcia uscirebbe dal riquadro
+      if(Math.abs(x-px)>1 || Math.abs(y-py)>1){ tot.set(e, [x,y]); kf.transform = [`translate(${x-px}px,${y-py}px)`,'none']; }
+      if(e.classList.contains('apri') && r.height-v.h>8) kf.clipPath = [`inset(0 0 ${r.height-v.h}px 0 round 12px)`,'inset(0 0 0px 0 round 12px)'];
+      if(v.op<.99) kf.opacity = [v.op,1];
+    }
+    // chi cambia fascia o fa più strada passa sopra le altre, con il suo fondo
+    if(Object.keys(kf).length) via.push([e, kf, kf.transform && e.dataset.mk && (v.sec!==e.closest('.fascia')?.dataset.f || Math.hypot(x-px,y-py)>70)]);
+    if(e.classList.contains('done') && !v.fatta) via.push([e.querySelector('.chk'), {transform:['scale(.4)','none']}, null, SCATTO]);
+  }
+  for(const [e,kf,sopra,opt] of via){ anima(e, kf, opt); if(sopra) inMoto.get(e)?.[0].finished.then(()=>e.classList.remove('viaggia')); e.classList.toggle('viaggia', !!sopra); }
+}
+// La scelta attiva (sezioni, tipo di intervallo, Oggi o 3 giorni) ha un solo fondo chiaro, che scorre dall'una all'altra
+const guarda = new ResizeObserver(()=>scorri()), visti = new Set();
+function scorri(){
+  visti.forEach(b=>{ if(!b.isConnected){ guarda.unobserve(b); visti.delete(b); } });
+  document.querySelectorAll('.testa nav,.modes,.scelta').forEach(b=>{
+    const a = b.querySelector('[aria-current=page],.on,[aria-pressed=true]'), dove = b.closest('[id]')?.id || b.className.split(' ')[0]; const nuovo = !visti.has(b); if(nuovo){ visti.add(b); guarda.observe(b); } if(!a || !a.offsetWidth) return;
+    const v = [a.offsetTop, b.clientWidth-a.offsetLeft-a.offsetWidth, b.clientHeight-a.offsetTop-a.offsetHeight, a.offsetLeft].map(n=>n+'px'), metti = l => ['--st','--sr','--sb','--sl'].forEach((n,i)=>b.style.setProperty(n, l[i])), era = scorri.era[dove];
+    if(era && nuovo && era.join()!==v.join()){ metti(era); getComputedStyle(b,'::before').clipPath; } // rifatto da capo: riparte da dov'era
+    metti(v); scorri.era[dove] = v;
+  });
+}
+scorri.era = {};
+
 // ---------- render ----------
 const fmt = s => String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
 function renderClock(){
   const r = remaining(), total = dur(T.mode);
   $('clock').textContent = fmt(r); $('anello').classList.toggle('ore', r>=6000);
   const via = Math.min(60, Math.floor((1-r/total)*60+1e-6));
-  if(via!==renderClock.via){ renderClock.via = via; [...$('tacche').children].forEach((l,i)=>l.classList.toggle('on', i>=via)); }
+  if(via!==renderClock.via){ $('anello').classList.toggle('giro', Math.abs(via-renderClock.via)>3); renderClock.via = via; [...$('tacche').children].forEach((l,i)=>l.classList.toggle('on', i>=via)); }
   document.title = (T.endAt ? fmt(r)+' · ' : '') + (T.mode==='focus' ? '🍅 Kairos' : '☕ '+LABEL[T.mode]);
   // Nell'app per Mac: aggiorna il timer nella barra in alto
   if(HOST){
@@ -2421,9 +2508,11 @@ function renderClock(){
   }
 }
 function render(){
+  const prima = foto();
   document.body.className = T.mode==='focus' ? '' : T.mode; renderTema();
   document.querySelectorAll('.modes button').forEach(b=>b.classList.toggle('on', b.dataset.m===T.mode));
   arrange(); computePlan(); renderHero(); renderClock(); renderBricks(); renderTempo(); renderLife(); renderPlan(); renderTasks(); renderPens(); renderRotta(); renderRev(); renderStats(); renderWeek(); pushMenu();
+  scorri(); muovi(prima);
 }
 // if the timer ran out while the page was closed
 sistemaPassi(); newDayCheck(); toFasce();
