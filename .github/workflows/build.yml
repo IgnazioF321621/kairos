@@ -20,6 +20,13 @@ jobs:
       - name: Compila e crea l'app
         run: bash scripts/make-app.sh
 
+      # Kairos sul Mac usa il motore di Safari, come iPhone e iPad: le animazioni si provano anche lì.
+      - name: Prova le animazioni con il motore di Safari
+        if: github.event_name == 'pull_request'
+        run: |
+          mkdir -p "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && npm i --no-audit --no-fund playwright && npx playwright install webkit
+          NODE_PATH="$RUNNER_TEMP/pw/node_modules" BROWSER=webkit node "$GITHUB_WORKSPACE/tests/animazioni.test.js"
+
       - name: Prova l'installazione al posto di Focus
         run: |
           S="$HOME/Library/Application Support"
