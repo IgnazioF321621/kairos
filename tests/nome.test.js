@@ -14,23 +14,23 @@ const lungo='Essere in linea Book Leader Docet';
 let pg=await open({rotta:[{id:'r',name:lungo}]});await pg.getByRole('button',{name:'Mettila in una fascia'}).click();await pg.locator('#tris').getByRole('button',{name:'Pomeriggio'}).click();
 await pg.evaluate(()=>{S.log.push({t:Date.now(),min:25,task:S.tasks[0].id,name:S.tasks[0].name,goal:'r'});save()});
 await pg.locator('#tris .pn').click();await scrivi(pg,'Book Leader');assert.deepEqual(await nomi(pg),[['Book Leader'],['Book Leader']]);
-await matita(pg,'#fasceOggi','Book Leader');await pg.clock.fastForward(61000);await pg.evaluate(()=>focusTick());await scrivi(pg,'Leader Docet');assert.deepEqual(await nomi(pg),[['Leader Docet'],['Leader Docet']]);assert.match(await pg.textContent('#banner'),/anche nella rotta/);
+await matita(pg,'#tasks','Book Leader');await pg.clock.fastForward(61000);await pg.evaluate(()=>focusTick());await scrivi(pg,'Leader Docet');assert.deepEqual(await nomi(pg),[['Leader Docet'],['Leader Docet']]);assert.match(await pg.textContent('#banner'),/anche nella rotta/);
 assert.deepEqual(await pg.evaluate(()=>[S.log[0].name,S.tasks[0].f,goalOf(S.tasks[0]),S.currentTask===S.tasks[0].id]),['Leader Docet','p','r',true]);
-await matita(pg,'#fasceOggi','Leader');await pg.keyboard.type('x');await pg.keyboard.press('Escape');assert.deepEqual(await nomi(pg),[['Leader Docet'],['Leader Docet']]);
+await matita(pg,'#tasks','Leader');await pg.keyboard.type('x');await pg.keyboard.press('Escape');assert.deepEqual(await nomi(pg),[['Leader Docet'],['Leader Docet']]);
 // legata solo per nome: il legame resta
 pg=await open({rotta:[{id:'r',name:'Libro'}],tasks:[T('a','libro',1),T('b','Posta',1)]});await pg.locator('#tris .pn').click();await scrivi(pg,'Romanzo');assert.deepEqual(await nomi(pg),[['Romanzo'],['Romanzo','Posta']]);assert.equal(await pg.evaluate(()=>goalOf(S.tasks[0])),'r');
 // nome diverso ma stessa priorità (com'è oggi da Ignazio): la rotta non cambia, un clic li rende uguali
-pg=await open({rotta:[{id:'r',name:'Book Leader'}],tasks:[T('a',lungo,2,{once:true,goal:'r'})]});await matita(pg,'#fasceOggi','Essere');await scrivi(pg,'Capitolo 1');assert.deepEqual(await nomi(pg),[['Book Leader'],['Capitolo 1']]);
-await pg.evaluate(()=>vai('attivita'));await pg.locator('#tasks li.task .nm').click();await pg.getByRole('button',{name:'Usa il nome della rotta'}).click();assert.deepEqual(await nomi(pg),[['Book Leader'],['Book Leader']]);assert.equal(await pg.getByRole('button',{name:'Usa il nome della rotta'}).count(),0);
-await pg.locator('#tasks li.task .ren2').click();await scrivi(pg,'Insieme');assert.deepEqual(await nomi(pg),[['Insieme'],['Insieme']]);
+pg=await open({rotta:[{id:'r',name:'Book Leader'}],tasks:[T('a',lungo,2,{once:true,goal:'r'})]});await matita(pg,'#tasks','Essere');await scrivi(pg,'Capitolo 1');assert.deepEqual(await nomi(pg),[['Book Leader'],['Capitolo 1']]);
+await pg.evaluate(()=>vai('oggi'));await pg.locator('#tasks li.task .nm').click();await pg.getByRole('button',{name:'Usa il nome della rotta'}).click();assert.deepEqual(await nomi(pg),[['Book Leader'],['Book Leader']]);assert.equal(await pg.getByRole('button',{name:'Usa il nome della rotta'}).count(),0);
+await pg.locator('#tasks li.task').getByRole('button',{name:'Rinomina'}).click();await scrivi(pg,'Insieme');assert.deepEqual(await nomi(pg),[['Insieme'],['Insieme']]);
 // divisa in passi: l'attività ha sempre il suo titolo, uguale alla rotta; il passo tiene il nome suo
 pg=await open({rotta:[{id:'r',name:'Libro'}],progetti:[{id:'p',key:null,orig:'Libro',name:'Libro',due:null,nato:D,goal:'r',sua:T('a','Libro',2),passi:[{id:'x',name:'Capitolo',est:1,fatti:0,dal:D,al:D},{id:'y',name:'Bozza',est:1,fatti:0,dal:'2026-12-30',al:'2026-12-30'}]}],tasks:[T('x','Capitolo',1,{once:true,goal:'r',prog:'p'})]});
 const pr=()=>pg.evaluate(()=>[S.rotta[0].name,S.progetti[0].name,S.progetti[0].orig,S.progetti[0].passi[0].name,S.tasks.find(t=>t.id==='x')?.name]);assert.deepEqual(await pr(),['Libro','Libro','Libro','Capitolo','Libro']);
 await pg.locator('#tris .pn').click();await scrivi(pg,'Romanzo');assert.deepEqual(await pr(),['Romanzo','Romanzo','Libro','Capitolo','Romanzo']);
-await matita(pg,'#fasceOggi','Romanzo');await scrivi(pg,'Saggio');assert.deepEqual(await pr(),['Saggio','Saggio','Libro','Capitolo','Saggio']);
+await matita(pg,'#tasks','Romanzo');await scrivi(pg,'Saggio');assert.deepEqual(await pr(),['Saggio','Saggio','Libro','Capitolo','Saggio']);
 // da un promemoria: niente doppioni, legame e durata imparata restano sul titolo vero
 const R=[{key:'rem:x',title:lungo,cal:'q',priority:0,recurs:false,due:at('00:00')}];
-pg=await open({rotta:[{id:'r',name:lungo}]});await sync(pg,R);await pg.evaluate(()=>{propOk(S.props[0],'p')});await matita(pg,'#fasceOggi','Essere');await scrivi(pg,'Leader');
+pg=await open({rotta:[{id:'r',name:lungo}]});await sync(pg,R);await pg.evaluate(()=>{propOk(S.props[0],'p')});await matita(pg,'#tasks','Essere');await scrivi(pg,'Leader');
 await pg.evaluate(()=>{setEst(S.tasks[0],1);setLen(S.tasks[0],50)});await sync(pg,R);await sync(pg,R);
 assert.deepEqual(await nomi(pg),[['Leader'],['Leader']]);assert.deepEqual(await pg.evaluate(()=>[S.props.length,S.tasks[0].src.key,Object.keys(S.learnLen)]),[0,'rem:x',[lungo.toLowerCase()]]);
 await pg.evaluate(()=>setCompleted(S.tasks[0],true));assert.ok(await pg.evaluate(()=>sent.some(m=>m.type==='reminder'&&m.key==='rem:x'&&m.done)));

@@ -8,7 +8,7 @@ App personale per Mac di Ignazio: timer del pomodoro e piano della giornata da C
 - `Support/Outfit-OFL.txt`: licenza del carattere Outfit, incluso in `Kairos.html`.
 - `Sources/Feedback.swift`: salva i feedback scritti nell'app in `~/Kairos/feedback`, sul Mac.
 - `installa.sh`: prima installazione.
-- `tests/*.test.js`: prove di fasce, giorni e passi, ordine, orari, ripresa, impegni e schermate (`node tests/fasce.test.js`, serve Playwright).
+- `tests/*.test.js`: prove di fasce, giorni e passi, ordine, orari, ripresa, impegni, pagina unica e schermate (`node tests/fasce.test.js`, serve Playwright).
 
 **Nuova versione:** aumenta il numero in `Support/Info.plist` (anche `CFBundleVersion`) e aggiungi una riga in `VERSIONS`. GitHub la pubblica e in Kairos compare il pulsante **Aggiorna**.
 

@@ -18,7 +18,7 @@ await sync();
 assert.deepEqual(await props(),['Avere un fisico asciutto','Averna da comprare','Bolletta','Chiamare banca','Imparare lo spagnolo','Innaffiare']);assert.equal(await pg.evaluate(()=>S.tasks.length),0);
 await pg.screenshot({path:tmp+'/c0.png'});
 // pulizia: gli obiettivi sono già segnati, il resto no
-await pg.evaluate(()=>vai('attivita'));await pg.click('#cleanOpen');
+await pg.evaluate(()=>vai('oggi'));await pg.click('#cleanOpen');
 const marked=()=>pg.locator('.crow').evaluateAll(l=>l.filter(x=>x.querySelector('input').checked).map(x=>x.querySelector('span').firstChild.data).sort());
 assert.deepEqual(await marked(),['Avere un fisico asciutto','Imparare lo spagnolo']);await pg.screenshot({path:tmp+'/c1.png'});
 await pg.locator('.crow',{hasText:'spagnolo'}).locator('input').uncheck();assert.equal(await pg.textContent('#cleanYes'),'Escludi 1 promemoria');await pg.click('#cleanYes');

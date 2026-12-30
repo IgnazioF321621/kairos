@@ -20,12 +20,12 @@ await pg.screenshot({path:require('os').tmpdir()+'/p1.png',clip:{x:0,y:0,width:1
 await pg.evaluate(()=>{S.busy=[{key:'x',name:'Riunione',from:780,to:840}];render()});p=await plan();console.log(JSON.stringify(p));
 assert.equal(p.l[0],'Pranzo 14:00-15:00');assert.equal(await clash(),false);
 // salta oggi, poi rimetti
-await pg.locator('.lrow').first().getByText('Salta oggi').click();assert.equal((await plan()).l.length,1);await pg.locator('.lrow').first().getByText('Rimetti oggi').click();
+await pg.locator('#life .lrow').first().getByText('Salta oggi').click();assert.equal((await plan()).l.length,1);await pg.locator('#life .lrow').first().getByText('Rimetti oggi').click();
 await pg.evaluate(()=>{S.busy=[];render()});
 // cambia l'inizio del pranzo: la durata resta di un'ora
-await pg.locator('.lrow input[type=time]').first().fill('12:30');await pg.keyboard.press('Enter');await pg.waitForTimeout(50);await pg.clock.runFor(50);assert.equal((await plan()).l[0],'Pranzo 12:30-13:30');
+await pg.locator('#life .lrow input[type=time]').first().fill('12:30');await pg.keyboard.press('Enter');await pg.waitForTimeout(50);await pg.clock.runFor(50);assert.equal((await plan()).l[0],'Pranzo 12:30-13:30');
 // togli il lunedì
-await pg.locator('.lrow').first().getByTitle('lunedì').click();assert.equal((await plan()).l.length,1);await pg.locator('.lrow').first().getByTitle('lunedì').click();
+await pg.locator('#life .lrow').first().getByTitle('lunedì').click();assert.equal((await plan()).l.length,1);await pg.locator('#life .lrow').first().getByTitle('lunedì').click();
 await pg.click('#lifeAdd');await pg.keyboard.type('Palestra');await pg.keyboard.press('Enter');await pg.clock.runFor(50);assert.equal(await pg.evaluate(()=>S.life.at(-1).name),'Palestra');
 // avviso all'inizio del momento, una volta sola
 await pg.clock.setFixedTime(new Date('2026-12-28T12:30:20+01:00'));await pg.evaluate(()=>{focusTick();focusTick()});

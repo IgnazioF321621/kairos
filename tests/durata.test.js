@@ -19,7 +19,7 @@ await pg.click('#goBtn');await go(30);assert.equal(await clock(),'20:00');assert
 await go(19);assert.equal((await task('Workout')).done,0);await go(1);assert.equal((await task('Workout')).done,1);
 assert.deepEqual(await pg.evaluate(()=>S.log.map(l=>[l.name,l.min])),[['Workout',50]]);
 assert.match(await pg.textContent('#gPom'),/^2 su/);assert.equal(await pg.textContent('#sWeek'),'2');assert.equal(await pg.textContent('#bars .today em'),'2');assert.equal(await pg.textContent('#wkTime'),'50 min');
-await li('Workout').getByRole('button',{name:'Completata'}).click();assert.match(await pg.innerText('#doneList'),/50 min/);
+await li('Workout').getByRole('button',{name:'Completata'}).click();assert.match(await pg.innerText('#tasks .att.done'),/50 min/);
 // l'attività normale resta da 25; allungarla mentre corre allunga subito il timer
 await pg.evaluate(()=>setMode('focus'));assert.equal(await clock(),'25:00');await pg.click('#goBtn');await go(10);await len('Posta',40);assert.equal(await clock(),'30:00');
 await pg.click('#goBtn');await len('Posta',60);assert.equal(await clock(),'50:00');await len('Posta',5);assert.equal(await clock(),'50:00');await pg.click('#resetBtn');assert.equal(await clock(),'05:00');
@@ -29,7 +29,7 @@ await pg.evaluate(x=>focusSync(x),{day:at('00:00'),calOK:true,remOK:true,remDeni
 assert.deepEqual(await pg.evaluate(()=>S.props.map(p=>[p.name,p.est,p.focus??null])),[['workout',1,50],['Bolletta 50 min',2,null]]);
 // partenza dalla barra dei menu e clic sull'elenco: vale la durata dell'attività scelta
 await pg.evaluate(()=>{setMode('focus');focusMenu('task',S.tasks.find(t=>t.name==='Yoga').id)});assert.equal(await clock(),'45:00');await pg.click('#resetBtn');
-const scelgo=n=>pg.evaluate(n=>clicca(S.tasks.find(t=>t.name===n)),n);await scelgo('Posta');assert.equal(await clock(),'05:00');await scelgo('Yoga');assert.equal(await clock(),'45:00');
+const scelgo=n=>pg.evaluate(n=>(scegli(S.tasks.find(t=>t.name===n)),save(),render()),n);await scelgo('Posta');assert.equal(await clock(),'05:00');await scelgo('Yoga');assert.equal(await clock(),'45:00');
 // il giorno dopo la durata resta
 await pg.clock.setFixedTime(new Date('2026-12-29T09:00:00+01:00'));await pg.evaluate(()=>focusTick());assert.deepEqual([(await task('Workout')).est,(await task('Workout')).focus],[1,50]);
 await len('Workout',25);assert.deepEqual([(await task('Workout')).est,(await task('Workout')).focus],[2,undefined]);

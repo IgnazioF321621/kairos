@@ -20,17 +20,16 @@ assert.equal(await text(pg,'#nNow'),'Relazione');assert.equal(await text(pg,'#go
 assert.equal(await text(pg,'#nPerche'),'È il momento giusto: non hai impegni fino alle 16:30 ed è la più importante rimasta.');
 assert.match(await text(pg,'#riassunto'),/^Ti restano due attività, 1h 40 di lavoro\. Finisci alle /);assert.equal(await text(pg,'#nOra'),'14:00');
 // la proposta si vede e si aggiunge senza scorrere la finestra
-const add=pg.locator('#unaProp').locator('.az .si');assert.equal(await add.textContent(),'Pomeriggio');
-const first=await text(pg,'#unaProp b');await add.click();
+const add=pg.locator('#props .prop').first().locator('.acts .ok');assert.equal(await add.textContent(),'Pomeriggio');
+const first=await text(pg,'#props .pn');await pg.locator('#props .pn').first().click();await add.click();
 assert.deepEqual(await pg.evaluate(()=>[S.props.length,S.tasks.length]),[3,3]);assert(await pg.evaluate(n=>S.tasks.some(t=>t.name===n&&slots.get(t)),first));assert.match(await text(pg,'#banner'),/in pomeriggio alle \d\d:\d\d/);
 // domani, elimina e annulla
-await pg.locator('#unaProp').getByRole('button',{name:'Domani'}).click();assert.deepEqual(await pg.evaluate(()=>[S.props.length,S.futuro.length]),[2,1]);
-await pg.locator('#unaProp').getByRole('button',{name:'Escludi'}).click();assert.equal(await pg.evaluate(()=>S.props.length),1);
-await pg.click('#banner button');assert.deepEqual(await pg.evaluate(()=>[S.props.length,Object.keys(S.dismissed).length]),[2,0]);assert.equal(await text(pg,'#nuove'),'2');
-await pg.click('#goProps');assert(await pg.isVisible('#planCard .prop'));assert(!await pg.isVisible('#panel'));
-await pg.click('[data-vai=oggi]');await pg.locator('#unaProp').getByRole('button',{name:'Aggiungi tutte'}).click();assert.equal(await pg.evaluate(()=>S.props.length),0);
-assert.match(await text(pg,'#unaProp'),/Nessuna proposta in attesa/);const n=await pg.evaluate(()=>sent.filter(m=>m.type==='sync').length);
-await pg.locator('#unaProp').getByRole('button',{name:'Sincronizza ora'}).click();assert.equal(await pg.evaluate(()=>sent.filter(m=>m.type==='sync').length),n+1);
+const apro=async n=>{await pg.locator('#props .pn').first().click();await pg.locator('#props .prop').first().getByRole('button',{name:n}).click()};await apro('Domani');assert.deepEqual(await pg.evaluate(()=>[S.props.length,S.futuro.length]),[2,1]);
+await apro('Escludi');assert.equal(await pg.evaluate(()=>S.props.length),1);
+await pg.click('#banner button');assert.deepEqual(await pg.evaluate(()=>[S.props.length,Object.keys(S.dismissed).length]),[2,0]);assert.equal(await text(pg,'#nProps'),'(2)');
+await pg.click('#okAll');assert.equal(await pg.evaluate(()=>S.props.length),0);
+assert.match(await text(pg,'#props'),/Nessuna proposta in attesa/);const n=await pg.evaluate(()=>sent.filter(m=>m.type==='sync').length);
+await pg.click('#syncNow');assert.equal(await pg.evaluate(()=>sent.filter(m=>m.type==='sync').length),n+1);
 // il tempo scorre: anello, linea, ora, tempo dell'attività
 const lit=()=>pg.locator('#tacche .on').count(),line=()=>pg.evaluate(()=>parseFloat(document.querySelector('.ago').style.left));assert.equal(await lit(),60);const l0=await line();
 await pg.click('#goBtn');await go(pg,10);assert.equal(await text(pg,'#clock'),'15:00');assert.equal(await lit(),36);assert((await line())>l0);assert.equal(await text(pg,'#nOra'),'14:10');
@@ -44,7 +43,7 @@ await pg.click('#fattaBtn');assert.equal(await pg.evaluate(()=>S.tasks.find(t=>t
 // pomodori finiti: la domanda è nella schermata principale
 await pg.evaluate(()=>{S.currentTask='b';T.mode='focus';T.endAt=null;finish(true)});assert.match(await text(pg,'#chiedi b'),/«Posta»/);await pg.locator('#chiedi').getByRole('button',{name:'Completata'}).click();assert.equal(await pg.evaluate(()=>S.tasks.find(t=>t.id==='b').completed),true);
 // sezioni
-for(const [v,s] of [['settimana','#weekCard'],['attivita','#taskCard'],['impostazioni','#dFocus'],['oggi','#panel']]){await pg.click(`[data-vai=${v}]`);assert(await pg.isVisible(s),v);assert.equal(await pg.locator('.vista:visible').count(),1)}
+for(const [v,s] of [['settimana','#weekCard'],['impostazioni','#dFocus'],['oggi','#panel']]){await pg.click(`[data-vai=${v}]`);assert(await pg.isVisible(s),v);assert.equal(await pg.locator('.vista:visible').count(),1)}
 // giorno e sera: pulsante per oggi, automatico domani
 const tema=()=>pg.evaluate(()=>document.documentElement.dataset.tema);assert.equal(await tema(),'giorno');await pg.click('#temaBtn');assert.equal(await tema(),'sera');
 await pg.clock.setFixedTime(new Date(at('10:00',29)));await pg.evaluate(()=>focusTick());assert.equal(await tema(),'giorno');await pg.clock.setFixedTime(new Date(at('18:01',29)));await pg.evaluate(()=>focusTick());assert.equal(await tema(),'sera');
@@ -55,6 +54,6 @@ await pg.click('#goBtn');assert.deepEqual(await pg.evaluate(()=>[S.tasks[0]?.id=
 // tutto vuoto: porta a scrivere un'attività. Nomi strani e finestra piccola non rompono la pagina
 pg=await open('10:00',{},{width:420,height:560});await pg.click('#goBtn');assert(await pg.evaluate(()=>document.activeElement.closest('#tasks .agg')&&document.activeElement.tagName==='INPUT'));
 await pg.fill('#tasks .agg input','<img src=x onerror=alert(1)> '+'lunghissimo'.repeat(12));await pg.keyboard.press('Enter');await pg.evaluate(()=>vai('oggi'));
-for(const v of ['oggi','settimana','attivita','impostazioni']){await pg.evaluate(v=>vai(v),v);assert(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'troppo larga: '+v)}assert.equal(await pg.locator('img').count(),0);
+for(const v of ['oggi','settimana','impostazioni']){await pg.evaluate(v=>vai(v),v);assert(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'troppo larga: '+v)}assert.equal(await pg.locator('img').count(),0);
 assert.deepEqual(errs,[]);console.log('dashboard ok');await b.close();
 })().catch(e=>{console.error(e);process.exit(1)});
